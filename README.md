@@ -55,7 +55,7 @@ The same sessions compared directly, in percentage points with 95 % intervals ov
 | simple rule | +0.2 [-0.8, 1.2] | -0.1 [-2.1, 1.5] | -0.1 [-1.0, 0.8] | -24.8 [-27.0, -22.2] |
 | LookBack | -0.6 [-1.8, 0.6] | -71.3 [-73.7, -69.2] | -2.3 [-3.6, -0.9] | -44.8 [-47.3, -41.9] |
 
-At two lines the network shows about 25 fewer unnecessary lists per 100 such sessions than the rule, at practically the same recall.
+At two lines the network shows about 25 fewer unnecessary lists per 100 such sessions than the rule. The difference in recall is -0.1 points [-1.0, 0.8].
 
 What speaks against it: with half a line of error the simple rule is as good. At two lines the network loses 2.3 points of recall against LookBack, at three lines 4.9. When the reader often looks at empty parts of the page, which never happened in training, the rule is better. Training and test use the same simulated reader. In one of three runs, the version without gaze inputs reached no cutoff that met our condition, so its mean covers two runs.
 
