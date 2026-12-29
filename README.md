@@ -48,7 +48,18 @@ A small network (5,633 weights) decides for every changed sentence whether it is
 | Logistic regression | 96.1 % | 66 % | 90.9 % | 68 % |
 | Adaptive LookBack | 95.0 % | 14 % | 89.4 % | 40 % |
 
+The same sessions compared directly, in percentage points with 95 % intervals over templates (`results/adaptive_compare.csv`):
+
+| Adaptive LookBack minus | Recall, 0.5 lines | Lists, 0.5 lines | Recall, 2 lines | Lists, 2 lines |
+|---|---|---|---|---|
+| simple rule | +0.2 [-0.8, 1.2] | -0.1 [-2.1, 1.5] | -0.1 [-1.0, 0.8] | -24.8 [-27.0, -22.2] |
+| LookBack | -0.6 [-1.8, 0.6] | -71.3 [-73.7, -69.2] | -2.3 [-3.6, -0.9] | -44.8 [-47.3, -41.9] |
+
+At two lines the network shows about 25 fewer unnecessary lists per 100 such sessions than the rule, at practically the same recall.
+
 What speaks against it: with half a line of error the simple rule is as good. At two lines the network loses 2.3 points of recall against LookBack, at three lines 4.9. When the reader often looks at empty parts of the page, which never happened in training, the rule is better. Training and test use the same simulated reader. In one of three runs, the version without gaze inputs reached no cutoff that met our condition, so its mean covers two runs.
+
+Training time from the logs (RTX 4000 Ada): 22 to 23 minutes per run for the five extra classifiers, with three runs side by side, and under two seconds for the network.
 
 All conditions, measures, runs and intervals are in `results/adaptive_results.csv` (first test documents and new templates).
 
@@ -103,6 +114,7 @@ python scripts/adaptive_sim.py train dev test
 python scripts/adaptive.py fit          # network, logistic regression, rule, versions with inputs left out
 python scripts/adaptive.py test test
 python scripts/adaptive_sim.py fresh && python scripts/adaptive.py test fresh   # the final test
+python scripts/adaptive_compare.py      # against the rule and LookBack, same sessions, nothing trained or tuned
 python scripts/adaptive_table.py        # results/adaptive_results.csv
 python scripts/adaptive_cost.py         # time and memory
 python scripts/adaptive_export.py       # weights for the browser page

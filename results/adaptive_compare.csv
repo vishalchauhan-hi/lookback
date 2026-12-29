@@ -1,0 +1,13 @@
+gaze_error_lines,policy,compared_with,measure,policy_%,compared_%,difference_points,ci_low,ci_high,seed17,seed29,seed43,templates_with_positive_difference
+0.5,Adaptive,Rule,recall,94.955,94.712,0.243,-0.826,1.203,0.67,0.615,-0.555,7
+0.5,Adaptive,Rule,unnecessary,13.714,13.857,-0.143,-2.059,1.529,-0.025,-0.429,0.025,3
+0.5,Adaptive,LookBack,recall,94.955,95.596,-0.64,-1.828,0.552,-0.179,-0.246,-1.497,4
+0.5,Adaptive,LookBack,unnecessary,13.714,85.058,-71.344,-73.724,-69.151,-72.993,-70.823,-70.217,0
+0.5,Rule,LookBack,recall,94.712,95.596,-0.884,-1.37,-0.398,-0.848,-0.86,-0.942,1
+0.5,Rule,LookBack,unnecessary,13.857,85.058,-71.201,-74.291,-68.102,-72.968,-70.394,-70.242,0
+2,Adaptive,Rule,recall,89.383,89.49,-0.107,-1.007,0.827,-1.204,1.066,-0.184,5
+2,Adaptive,Rule,unnecessary,40.308,65.11,-24.802,-27.027,-22.244,-27.865,-22.968,-23.574,0
+2,Adaptive,LookBack,recall,89.383,91.665,-2.282,-3.572,-0.86,-3.45,-1.017,-2.38,1
+2,Adaptive,LookBack,unnecessary,40.308,85.058,-44.75,-47.326,-41.94,-48.233,-42.479,-43.539,0
+2,Rule,LookBack,recall,89.49,91.665,-2.175,-2.926,-1.514,-2.246,-2.083,-2.195,0
+2,Rule,LookBack,unnecessary,65.11,85.058,-19.948,-21.205,-18.683,-20.369,-19.51,-19.965,0
