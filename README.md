@@ -20,6 +20,10 @@ Open `demo/index.html` in a browser. Nothing to install, no glasses, no camera, 
 
 The page uses the task scores of one trained model (seed 17) for ten of the 100 test documents. While a session is still running it uses the sentence that holds the fact instead of the model score, since the scores exist only for the final text. On the same ten documents it gives 91.5, 93.7 and 95.9 % recall (no gaze, paragraphs, LookBack), and the Python code gives 91.5, 93.4 and 96.2 %.
 
+## The experiment
+
+![The experiment step by step](docs/experiment.png)
+
 ## Results in short
 
 ![Results](docs/results.png)
