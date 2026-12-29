@@ -38,13 +38,13 @@ def axes(x,w,title,xs,xl,lo,hi,yt,yl,xt):
 def mark(x,y,c,k):b.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2" fill="{c}" stroke="{c}"/>' if k=='o' else f'<rect x="{x-1.9:.1f}" y="{y-1.9:.1f}" width="3.8" height="3.8" fill="#fff" stroke="{c}" stroke-width="1"/>' if k=='s' else f'<path d="M{x:.1f} {y-2.6:.1f}l2.5 4.6h-5z" fill="#fff" stroke="{c}" stroke-width="1"/>')
 def line(P,c,d=''):b.append(f'<polyline points="{" ".join(f"{u:.1f},{v:.1f}" for u,v in P)}" fill="none" stroke="{c}" stroke-width="1.4" {"stroke-dasharray=%r"%d if d else ""}/>')
 E=[0,.5,1,1.5,2,3];G=lambda e:r[f'{e:g}'] if f'{e:g}' in r else r[str(float(e))]
-px,py=axes(24,140,'(a) Difference in recall',(-.1,3.1),'gaze offset (lines)',-2,8,(0,2,4,6,8),'points, 95% interval, 6,154 of 10,000 sessions',(0,1,2,3))
-for nm,c,d,k,dx in(('LookBack - No gaze',GR,'1.5 2','s',-1.6),('LookBack - Paragraph',BLUE,'','o',1.6),('Error-aware - LookBack',OR,'5 2','t',0)):
+px,py=axes(24,140,'(a) Difference in recall',(-.1,3.1),'gaze offset (lines)',0,8,(0,2,4,6,8),'points, 95% interval, 6,154 of 10,000 sessions',(0,1,2,3))
+for nm,c,d,k,dx in(('LookBack - No gaze',GR,'1.5 2','s',-1.6),('LookBack - Paragraph',BLUE,'','o',1.6)):
     P=[]
     for e in E:
         D=G(e)['s200']['diff'][nm];X=px(e)+dx;P.append((X,py(100*D['mean'])));b.append(ln(X,py(100*D['ci'][0]),X,py(100*D['ci'][1]),c,.9))
     line(P,c,d);[mark(*p,c,k) for p in P]
-b+=[t(px(1.12),py(7.1),'LookBack over no gaze',6.8,GR,w='bold'),t(px(-.05),py(1.35),'LookBack over',6.8,BLUE,w='bold'),t(px(-.05),py(.45),'paragraph',6.8,BLUE,w='bold'),t(px(.95),py(-1.45),'error-aware over LookBack',6.8,OR,w='bold')]
+b+=[t(px(1.12),py(7.3),'LookBack over no gaze',6.8,GR,w='bold'),t(px(-.05),py(.3),'LookBack over paragraph',6.8,BLUE,w='bold')]
 px,py=axes(200,132,'(b) Wrong visit records',(-.1,3.1),'gaze offset (lines)',0,60,(0,20,40,60),'% of statements',(0,1,2,3))
 for z,k,c,d,m in(('Paragraph','false',OR,'','s'),('Paragraph','lost',OR,'4 2','s'),('LookBack','false',BLUE,'','o'),('LookBack','lost',BLUE,'4 2','o')):
     P=[(px(e),py(100*G(e)['visits'][z][k])) for e in E];line(P,c,d);[mark(*p,c,m) for p in P]
