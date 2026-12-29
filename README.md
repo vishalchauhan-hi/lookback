@@ -28,6 +28,8 @@ In 10,000 simulated sessions with two review slots, LookBack finds 92.9 % of the
 
 On text written and edited by a language model, the classifier finds about two thirds of the changed answers. Simple rules do as well as long as values keep a common format.
 
+In the 3,846 sessions without such an edit, every method that uses the task score still shows something in 86 % of cases, since gaze only changes the order of the list.
+
 ## What is in here
 
 | Folder | Content |
@@ -66,6 +68,10 @@ python scripts/external_labels.py       # the 94 free edits (texts: external.py)
 python scripts/score_ext.py main_17 main_29 main_43 noq_17 base_17
 python scripts/rq1_more.py              # precision, recall, confusion counts, errors by type
 python scripts/build_demo.py            # the browser page
+python scripts/session_log.py           # targets and ranked lists of every session
+python scripts/check_log.py             # main results calculated a second time from that log
+python scripts/split_score.py           # each changed passage scored alone (needs the trained models)
+python scripts/check_demo.py 300        # do the page and the main code rank alike? (needs Chrome)
 ```
 
 `scripts/layout.py` and `scripts/layout_more.py` measure the text with Chrome. Their output is in `data/`, so this step can be skipped.
@@ -76,4 +82,4 @@ In the first version, a deleted sentence could still count as visited in the par
 
 ## Limits
 
-One simulated reader with simple habits. Short generated documents on one screen, none from a company. One language model wrote all AI text. No person has checked the labels of the 94 free edits. The equipment check of the glasses has one wearer and eight dots.
+One simulated reader with simple habits. Short generated documents on one screen, none from a company. One language model wrote all AI text. No person has checked the labels of the 94 free edits; two sessions of the same language model made them. The equipment check of the glasses has one wearer and eight dots.

@@ -1,0 +1,448 @@
+{
+ "0.5": {
+  "sessions": 10000,
+  "with_target": 6154,
+  "without_target": 3846,
+  "without_target_but_needed_edit": 3279,
+  "methods": {
+   "Recency": {
+    "recall": 0.5361859322127597,
+    "other_items": 1.596,
+    "empty_any": 1,
+    "empty_any_runs": [
+     1
+    ],
+    "empty_items": 2
+   },
+   "Gaze only": {
+    "recall": 0.7649746779945387,
+    "other_items": 1.425,
+    "empty_any": 1,
+    "empty_any_runs": [
+     1
+    ],
+    "empty_items": 2
+   },
+   "No gaze": {
+    "recall": 0.8630438746909533,
+    "other_items": 0.8947666666666667,
+    "empty_any": 0.860461085110071,
+    "empty_any_runs": [
+     0.8398335933437338,
+     0.8554342173686947,
+     0.8861154446177847
+    ],
+    "empty_items": 1.2949384642052348
+   },
+   "LookBack": {
+    "recall": 0.9291195129426884,
+    "other_items": 0.8317333333333333,
+    "empty_any": 0.860461085110071,
+    "empty_any_runs": [
+     0.8398335933437338,
+     0.8554342173686947,
+     0.8861154446177847
+    ],
+    "empty_items": 1.2949384642052348
+   },
+   "LookBack, visited hidden": {
+    "recall": 0.9100819297434597,
+    "other_items": 0.0877,
+    "empty_any": 0.09637718842087016,
+    "empty_any_runs": [
+     0.06266250650026,
+     0.08892355694227769,
+     0.1375455018200728
+    ],
+    "empty_items": 0.10547755243543075
+   },
+   "Paragraph": {
+    "recall": 0.8976002434144997,
+    "other_items": 0.8613666666666667,
+    "empty_any": 0.860461085110071,
+    "empty_any_runs": [
+     0.8398335933437338,
+     0.8554342173686947,
+     0.8861154446177847
+    ],
+    "empty_items": 1.2949384642052348
+   },
+   "Paragraph, visited hidden": {
+    "recall": 0.6402074719648905,
+    "other_items": 0.1808,
+    "empty_any": 0.18053388802218756,
+    "empty_any_runs": [
+     0.15418616744669786,
+     0.1749869994799792,
+     0.2124284971398856
+    ],
+    "empty_items": 0.20870168140058937
+   },
+   "Position": {
+    "recall": 0.8858069840478456,
+    "other_items": 0.8711333333333333,
+    "empty_any": 0.860461085110071,
+    "empty_any_runs": [
+     0.8398335933437338,
+     0.8554342173686947,
+     0.8861154446177847
+    ],
+    "empty_items": 1.2949384642052348
+   },
+   "Position, visited hidden": {
+    "recall": 0.3662009102459189,
+    "other_items": 0.05356666666666667,
+    "empty_any": 0.06006240249609984,
+    "empty_any_runs": [
+     0.036401456058242326,
+     0.05408216328653146,
+     0.08970358814352575
+    ],
+    "empty_items": 0.06751603397469232
+   },
+   "Error-aware": {
+    "recall": 0.9250145750992452,
+    "other_items": 0.8363333333333334,
+    "empty_any": 0.860461085110071,
+    "empty_any_runs": [
+     0.8398335933437338,
+     0.8554342173686947,
+     0.8861154446177847
+    ],
+    "empty_items": 1.2949384642052348
+   },
+   "No gaze/rules": {
+    "recall": 0.9321957700632676,
+    "other_items": 0.9349,
+    "empty_any": 0.8939157566302652,
+    "empty_any_runs": [
+     0.8939157566302652
+    ],
+    "empty_items": 1.3829953198127924
+   },
+   "LookBack/rules": {
+    "recall": 0.9868246847770391,
+    "other_items": 0.8757,
+    "empty_any": 0.8939157566302652,
+    "empty_any_runs": [
+     0.8939157566302652
+    ],
+    "empty_items": 1.3829953198127924
+   },
+   "LookBack, visited hidden/rules": {
+    "recall": 0.966836748967781,
+    "other_items": 0.0796,
+    "empty_any": 0.08944357774310972,
+    "empty_any_runs": [
+     0.08944357774310972
+    ],
+    "empty_items": 0.09568382735309412
+   },
+   "Paragraph/rules": {
+    "recall": 0.9612141123422735,
+    "other_items": 0.9015,
+    "empty_any": 0.8939157566302652,
+    "empty_any_runs": [
+     0.8939157566302652
+    ],
+    "empty_items": 1.3829953198127924
+   },
+   "Paragraph, visited hidden/rules": {
+    "recall": 0.6788140560302031,
+    "other_items": 0.1751,
+    "empty_any": 0.17108684347373895,
+    "empty_any_runs": [
+     0.17108684347373895
+    ],
+    "empty_items": 0.1996879875195008
+   },
+   "Position/rules": {
+    "recall": 0.9614726994502442,
+    "other_items": 0.9005,
+    "empty_any": 0.8939157566302652,
+    "empty_any_runs": [
+     0.8939157566302652
+    ],
+    "empty_items": 1.3829953198127924
+   },
+   "Position, visited hidden/rules": {
+    "recall": 0.37561444575514924,
+    "other_items": 0.0368,
+    "empty_any": 0.040821632865314615,
+    "empty_any_runs": [
+     0.040821632865314615
+    ],
+    "empty_items": 0.046801872074883
+   },
+   "Error-aware/rules": {
+    "recall": 0.9832714921737263,
+    "other_items": 0.8784,
+    "empty_any": 0.8939157566302652,
+    "empty_any_runs": [
+     0.8939157566302652
+    ],
+    "empty_items": 1.3829953198127924
+   }
+  },
+  "diff": {
+   "LookBack - Paragraph": {
+    "mean": 0.0315192695281886,
+    "ci": [
+     0.022956164617379805,
+     0.039591889730593285
+    ]
+   },
+   "LookBack - No gaze": {
+    "mean": 0.066075638251735,
+    "ci": [
+     0.05181912965439166,
+     0.08197472782159697
+    ]
+   },
+   "Error-aware - LookBack": {
+    "mean": -0.00410493784344308,
+    "ci": [
+     -0.00624214824532483,
+     -0.001992159588921649
+    ]
+   },
+   "LookBack, visited hidden - LookBack": {
+    "mean": -0.019037583199228603,
+    "ci": [
+     -0.0264368488121814,
+     -0.012655960070558891
+    ]
+   },
+   "LookBack, visited hidden - Paragraph, visited hidden": {
+    "mean": 0.26987445777856917,
+    "ci": [
+     0.23951697315436943,
+     0.29962129383589575
+    ]
+   }
+  }
+ },
+ "2": {
+  "sessions": 10000,
+  "with_target": 6154,
+  "without_target": 3846,
+  "without_target_but_needed_edit": 3279,
+  "methods": {
+   "Recency": {
+    "recall": 0.5361859322127597,
+    "other_items": 1.596,
+    "empty_any": 1,
+    "empty_any_runs": [
+     1
+    ],
+    "empty_items": 2
+   },
+   "Gaze only": {
+    "recall": 0.6085599131331643,
+    "other_items": 1.5317,
+    "empty_any": 1,
+    "empty_any_runs": [
+     1
+    ],
+    "empty_items": 2
+   },
+   "No gaze": {
+    "recall": 0.8630438746909533,
+    "other_items": 0.8947666666666667,
+    "empty_any": 0.860461085110071,
+    "empty_any_runs": [
+     0.8398335933437338,
+     0.8554342173686947,
+     0.8861154446177847
+    ],
+    "empty_items": 1.2949384642052348
+   },
+   "LookBack": {
+    "recall": 0.8975996188356116,
+    "other_items": 0.8623666666666667,
+    "empty_any": 0.860461085110071,
+    "empty_any_runs": [
+     0.8398335933437338,
+     0.8554342173686947,
+     0.8861154446177847
+    ],
+    "empty_items": 1.2949384642052348
+   },
+   "LookBack, visited hidden": {
+    "recall": 0.706193011066106,
+    "other_items": 0.30519999999999997,
+    "empty_any": 0.33766684000693364,
+    "empty_any_runs": [
+     0.3140925637025481,
+     0.3263130525221009,
+     0.37259490379615184
+    ],
+    "empty_items": 0.40050268677413764
+   },
+   "Paragraph": {
+    "recall": 0.8885562513274818,
+    "other_items": 0.8700666666666667,
+    "empty_any": 0.860461085110071,
+    "empty_any_runs": [
+     0.8398335933437338,
+     0.8554342173686947,
+     0.8861154446177847
+    ],
+    "empty_items": 1.2949384642052348
+   },
+   "Paragraph, visited hidden": {
+    "recall": 0.6011551076194087,
+    "other_items": 0.28373333333333334,
+    "empty_any": 0.28965158606344255,
+    "empty_any_runs": [
+     0.26963078523140926,
+     0.2834113364534581,
+     0.3159126365054602
+    ],
+    "empty_items": 0.35066736002773446
+   },
+   "Position": {
+    "recall": 0.8784957727092941,
+    "other_items": 0.8792333333333333,
+    "empty_any": 0.860461085110071,
+    "empty_any_runs": [
+     0.8398335933437338,
+     0.8554342173686947,
+     0.8861154446177847
+    ],
+    "empty_items": 1.2949384642052348
+   },
+   "Position, visited hidden": {
+    "recall": 0.40270901243933466,
+    "other_items": 0.20403333333333334,
+    "empty_any": 0.23478939157566303,
+    "empty_any_runs": [
+     0.21632865314612584,
+     0.22568902756110246,
+     0.2623504940197608
+    ],
+    "empty_items": 0.2699774657652973
+   },
+   "Error-aware": {
+    "recall": 0.9104446757006601,
+    "other_items": 0.8502333333333333,
+    "empty_any": 0.860461085110071,
+    "empty_any_runs": [
+     0.8398335933437338,
+     0.8554342173686947,
+     0.8861154446177847
+    ],
+    "empty_items": 1.2949384642052348
+   },
+   "No gaze/rules": {
+    "recall": 0.9321957700632676,
+    "other_items": 0.9349,
+    "empty_any": 0.8939157566302652,
+    "empty_any_runs": [
+     0.8939157566302652
+    ],
+    "empty_items": 1.3829953198127924
+   },
+   "LookBack/rules": {
+    "recall": 0.9547741231229802,
+    "other_items": 0.9082,
+    "empty_any": 0.8939157566302652,
+    "empty_any_runs": [
+     0.8939157566302652
+    ],
+    "empty_items": 1.3829953198127924
+   },
+   "LookBack, visited hidden/rules": {
+    "recall": 0.7468642222975114,
+    "other_items": 0.3158,
+    "empty_any": 0.34763390535621425,
+    "empty_any_runs": [
+     0.34763390535621425
+    ],
+    "empty_items": 0.4121164846593864
+   },
+   "Paragraph/rules": {
+    "recall": 0.9535955963997831,
+    "other_items": 0.9099,
+    "empty_any": 0.8939157566302652,
+    "empty_any_runs": [
+     0.8939157566302652
+    ],
+    "empty_items": 1.3829953198127924
+   },
+   "Paragraph, visited hidden/rules": {
+    "recall": 0.6377464375286689,
+    "other_items": 0.2936,
+    "empty_any": 0.29433177327093085,
+    "empty_any_runs": [
+     0.29433177327093085
+    ],
+    "empty_items": 0.3621944877795112
+   },
+   "Position/rules": {
+    "recall": 0.9478212162186063,
+    "other_items": 0.9152,
+    "empty_any": 0.8939157566302652,
+    "empty_any_runs": [
+     0.8939157566302652
+    ],
+    "empty_items": 1.3829953198127924
+   },
+   "Position, visited hidden/rules": {
+    "recall": 0.4166386945266075,
+    "other_items": 0.2047,
+    "empty_any": 0.23842953718148727,
+    "empty_any_runs": [
+     0.23842953718148727
+    ],
+    "empty_items": 0.26937077483099325
+   },
+   "Error-aware/rules": {
+    "recall": 0.9667540956191789,
+    "other_items": 0.8947,
+    "empty_any": 0.8939157566302652,
+    "empty_any_runs": [
+     0.8939157566302652
+    ],
+    "empty_items": 1.3829953198127924
+   }
+  },
+  "diff": {
+   "LookBack - Paragraph": {
+    "mean": 0.009043367508129719,
+    "ci": [
+     0.00547396274399965,
+     0.01238073471642449
+    ]
+   },
+   "LookBack - No gaze": {
+    "mean": 0.034555744144658215,
+    "ci": [
+     0.02418396970981649,
+     0.045672265675078504
+    ]
+   },
+   "Error-aware - LookBack": {
+    "mean": 0.012845056865048632,
+    "ci": [
+     0.009831687150469648,
+     0.01578975300637907
+    ]
+   },
+   "LookBack, visited hidden - LookBack": {
+    "mean": -0.1914066077695055,
+    "ci": [
+     -0.21711221309894801,
+     -0.1671677657944397
+    ]
+   },
+   "LookBack, visited hidden - Paragraph, visited hidden": {
+    "mean": 0.1050379034466973,
+    "ci": [
+     0.09140029795055787,
+     0.11996171992578245
+    ]
+   }
+  }
+ }
+}

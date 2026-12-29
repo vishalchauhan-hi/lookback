@@ -39,3 +39,9 @@ Correction made on 2026-12-29 after an internal review, with the results known:
 - In the first version a deleted sentence counted as "not visited" for LookBack, but the paragraph and position records could still count it as visited. This made the baselines weaker. All policies now follow the same rule. The first version gave a lead over paragraphs of 5.0 points [3.8, 6.3]; those results stay in results/*_first_version.json.
 - Shares of wrong visit records now leave out deleted sentences.
 - The score threshold is shared by all policies and was chosen for LookBack on the development documents. scripts/own_threshold.py checks what happens if every policy gets its own best threshold.
+
+Added on 2026-12-30 after a second external review, with the results known. No model was trained again and no main number changed.
+- scripts/session_log.py writes the targets and the full ranked lists of all 10,000 sessions at offsets of 0.5 and 2 lines. scripts/check_log.py calculates the main results a second time from this log, without the code of the simulation, and counts what is shown in the 3,846 sessions without a target.
+- scripts/split_score.py scores each changed passage of an AI-written revision alone and keeps the highest score. Exploratory.
+- scripts/check_demo.py gives the same sessions to the browser page and to the main code. This showed that the page ordered nearly equal scores differently. After the correction, 899 of 900 lists are the same at each offset.
+- The free edits were labelled a second time by a new Claude session that did not see the first labels (data/external_second_labels.json).

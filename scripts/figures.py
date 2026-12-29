@@ -38,7 +38,7 @@ def axes(x,w,title,xs,xl,lo,hi,yt,yl,xt):
 def mark(x,y,c,k):b.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2" fill="{c}" stroke="{c}"/>' if k=='o' else f'<rect x="{x-1.9:.1f}" y="{y-1.9:.1f}" width="3.8" height="3.8" fill="#fff" stroke="{c}" stroke-width="1"/>' if k=='s' else f'<path d="M{x:.1f} {y-2.6:.1f}l2.5 4.6h-5z" fill="#fff" stroke="{c}" stroke-width="1"/>')
 def line(P,c,d=''):b.append(f'<polyline points="{" ".join(f"{u:.1f},{v:.1f}" for u,v in P)}" fill="none" stroke="{c}" stroke-width="1.4" {"stroke-dasharray=%r"%d if d else ""}/>')
 E=[0,.5,1,1.5,2,3];G=lambda e:r[f'{e:g}'] if f'{e:g}' in r else r[str(float(e))]
-px,py=axes(24,140,'(a) Difference in recall',(-.1,3.1),'gaze offset (lines)',-2,8,(0,2,4,6,8),'points, with 95% interval',(0,1,2,3))
+px,py=axes(24,140,'(a) Difference in recall',(-.1,3.1),'gaze offset (lines)',-2,8,(0,2,4,6,8),'points, 95% interval, 6,154 of 10,000 sessions',(0,1,2,3))
 for nm,c,d,k,dx in(('LookBack - No gaze',GR,'1.5 2','s',-1.6),('LookBack - Paragraph',BLUE,'','o',1.6),('Error-aware - LookBack',OR,'5 2','t',0)):
     P=[]
     for e in E:

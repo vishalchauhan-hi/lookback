@@ -1,0 +1,14 @@
+{
+ "0.5": {
+  "sessions": 300,
+  "same_targets": 300,
+  "lists": 900,
+  "same_lists": 899
+ },
+ "2": {
+  "sessions": 300,
+  "same_targets": 300,
+  "lists": 900,
+  "same_lists": 899
+ }
+}
