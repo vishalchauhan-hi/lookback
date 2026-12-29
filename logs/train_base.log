@@ -1,0 +1,9 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+[transformers] [1mDebertaV2ForSequenceClassification LOAD REPORT[0m from: microsoft/deberta-v3-base
+Key                                     | Status     | 
+----------------------------------------+------------+-
+base_17 0 0.9613 88
+base_17 1 0.9902 183
+base_17 2 0.9913 279
+base_17 3 0.9935 374
+DONE base_17 382.54556703567505 7.214372864

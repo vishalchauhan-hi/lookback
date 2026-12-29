@@ -1,0 +1,31 @@
+{
+ "thr": {
+  "Task only/main_17": 0.02,
+  "Task only/main_29": 0.02,
+  "Task only/main_43": 0.02,
+  "Position/main_17": 0.02,
+  "Position/main_29": 0.1,
+  "Position/main_43": 0.02,
+  "Paragraph/main_17": 0.02,
+  "Paragraph/main_29": 0.02,
+  "Paragraph/main_43": 0.02,
+  "LookBack/main_17": 0.02,
+  "LookBack/main_29": 0.02,
+  "LookBack/main_43": 0.02,
+  "Error-aware/main_17": 0.02,
+  "Error-aware/main_29": 0.02,
+  "Error-aware/main_43": 0.02
+ },
+ "recall": {
+  "Task only": 0.8677096568802225,
+  "Position": 0.8862963135806667,
+  "Paragraph": 0.902247982103308,
+  "LookBack": 0.9349346099987548,
+  "Error-aware": 0.9307755050863014
+ },
+ "lead": [
+  0.032686627895446886,
+  0.02433821288495771,
+  0.041076686990760974
+ ]
+}

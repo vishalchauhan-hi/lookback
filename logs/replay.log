@@ -1,0 +1,47 @@
+REPLAY DONE {'main_17': 0.05, 'main_29': 0.1, 'main_43': 0.05, 'rules': 0.5, 'tfidf': 0.05, 'truth': 0.7} 0.1 [3846, 4464, 1514, 176] 5.29
+Recency 0.536 1.6 2.0
+Gaze only 0.765 1.43 2.0
+Oracle 0.992 0.0 0.78
+Task only/main_17 0.877 0.85 1.54
+LookBack/main_17 0.933 0.8 1.54
+Paragraph/main_17 0.89 0.84 1.54
+Position/main_17 0.885 0.85 1.54
+Arrival/main_17 0.932 0.8 1.54
+Error-aware/main_17 0.929 0.8 1.54
+LookBack strict/main_17 0.913 0.06 0.79
+Task only/main_29 0.851 0.9 1.56
+LookBack/main_29 0.919 0.83 1.56
+Paragraph/main_29 0.869 0.88 1.56
+Position/main_29 0.859 0.89 1.56
+Arrival/main_29 0.919 0.83 1.56
+Error-aware/main_29 0.916 0.83 1.56
+LookBack strict/main_29 0.9 0.08 0.8
+Task only/main_43 0.862 0.94 1.61
+LookBack/main_43 0.935 0.86 1.61
+Paragraph/main_43 0.879 0.92 1.61
+Position/main_43 0.87 0.93 1.61
+Arrival/main_43 0.935 0.86 1.61
+Error-aware/main_43 0.93 0.87 1.61
+LookBack strict/main_43 0.916 0.12 0.85
+Task only/rules 0.932 0.93 1.65
+LookBack/rules 0.987 0.88 1.65
+Paragraph/rules 0.937 0.93 1.65
+Position/rules 0.946 0.92 1.65
+Arrival/rules 0.986 0.88 1.65
+Error-aware/rules 0.983 0.88 1.65
+LookBack strict/rules 0.967 0.08 0.84
+Task only/tfidf 0.508 1.52 1.93
+LookBack/tfidf 0.697 1.38 1.93
+Paragraph/tfidf 0.551 1.49 1.93
+Position/tfidf 0.533 1.5 1.93
+Arrival/tfidf 0.696 1.38 1.93
+Error-aware/tfidf 0.686 1.39 1.93
+LookBack strict/tfidf 0.687 0.77 1.31
+Task only/truth 0.948 0.82 1.56
+LookBack/truth 0.99 0.78 1.56
+Paragraph/truth 0.954 0.82 1.56
+Position/truth 0.962 0.81 1.56
+Arrival/truth 0.99 0.78 1.56
+Error-aware/truth 0.99 0.78 1.56
+LookBack strict/truth 0.97 0.0 0.77
+{'LookBack': {'wrong': 0.022161643697309302, 'missed': 0.0022415328399914025, 'n': [19809, 32567]}, 'Paragraph': {'wrong': 0.45802413044575696, 'missed': 0.12629348727239229, 'n': [19809, 32567]}, 'Position': {'wrong': 0.9988389116058357, 'missed': 0.0003684711517794086, 'n': [19809, 32567]}, 'Arrival': {'wrong': 0.025846837296178506, 'missed': 0.0017502379709521908, 'n': [19809, 32567]}}

@@ -1,0 +1,104 @@
+Counter({'edits': 240, 'edits of ok docs': 216, 'kept': 163, 'docs': 120, 'docs ok': 108, 'kept one': 56, 'edit rejected': 53, 'kept one+rewrite': 45, 'kept rewrite': 39, 'kept two': 23}) Counter({'edit q': 19, 'edit t': 18, 'edit n': 10, 'edit w': 8, 'edit g': 7, 'doc t': 6, 'edit c': 5, 'doc g': 5, 'edit p': 4, 'doc c': 3, 'doc q': 2, 'doc w': 1, 'doc n': 1}) 1141 163
+SCORED
+0 1841
+96 1841
+192 1841
+288 1841
+384 1841
+480 1841
+576 1841
+672 1841
+768 1841
+864 1841
+960 1841
+1056 1841
+1152 1841
+1248 1841
+1344 1841
+1440 1841
+1536 1841
+1632 1841
+1728 1841
+1824 1841
+EXTQWEN DONE
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+{"tokens": {"median": 101.0, "max": 159, "over256": 0}, "tokens_external": {"median": 162.0, "max": 425}, "tokens_known": {"median": 135.0, "max": 314}, "params_m": 141.89645, "small_cuda_batch1_ms": {"median": 11.872409988427535, "p90": 12.427237577503547}, "small_cuda_batch16_ms": {"median": 87.55758349434473, "p90": 97.86984393722378}, "small_gpu_peak_gb": 0.83031808, "small_cpu_batch1_ms": {"median": 45.42673449032009, "p90": 49.95221358840354}, "small_cpu_batch16_ms": {"median": 878.3354364859406, "p90": 900.8718113589566}, "qwen_two_answers_ms": {"median": 906.0476465092506, "p90": 1238.005207007518}, "qwen_gpu_peak_gb": 6.0243968, "gpu": "NVIDIA RTX 4000 Ada Generation", "note": "GPU shared with another training job during the measurement"}
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+[transformers] [1mDebertaV2ForSequenceClassification LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     | 
+----------------------------------------+------------+-
+lm_predictions.lm_head.bias             | UNEXPECTED | 
+mask_predictions.dense.weight           | UNEXPECTED | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED | 
+mask_predictions.classifier.bias        | UNEXPECTED | 
+mask_predictions.dense.bias             | UNEXPECTED | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED | 
+mask_predictions.classifier.weight      | UNEXPECTED | 
+pooler.dense.bias                       | MISSING    | 
+classifier.weight                       | MISSING    | 
+pooler.dense.weight                     | MISSING    | 
+classifier.bias                         | MISSING    | 
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+main_17 0.4608812746621526 0.12295735715791829 0.9497312762373326
+main_17 0.05146383688114821 0.037769357281563914 0.9880569661002412
+main_17 0.017354051938063945 0.06105382273059141 0.9835701963361538
+main_17 0.009342352677267164 0.0321078990529625 0.9902284268092882
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+[transformers] [1mDebertaV2ForSequenceClassification LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     | 
+----------------------------------------+------------+-
+lm_predictions.lm_head.dense.bias       | UNEXPECTED | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED | 
+mask_predictions.dense.bias             | UNEXPECTED | 
+lm_predictions.lm_head.bias             | UNEXPECTED | 
+mask_predictions.classifier.bias        | UNEXPECTED | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED | 
+mask_predictions.dense.weight           | UNEXPECTED | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED | 
+mask_predictions.classifier.weight      | UNEXPECTED | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED | 
+pooler.dense.bias                       | MISSING    | 
+pooler.dense.weight                     | MISSING    | 
+classifier.weight                       | MISSING    | 
+classifier.bias                         | MISSING    | 
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+main_29 0.5600196999159588 0.2732579010351434 0.8981324278438031
+main_29 0.15589054309982497 0.07566531216425097 0.9719555603494769
+main_29 0.05517530669072631 0.07078652336368524 0.9760401827916236
+main_29 0.027789872500060753 0.05673410622795495 0.9804208218033729
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+[transformers] [1mDebertaV2ForSequenceClassification LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     | 
+----------------------------------------+------------+-
+mask_predictions.classifier.weight      | UNEXPECTED | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED | 
+lm_predictions.lm_head.bias             | UNEXPECTED | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED | 
+mask_predictions.dense.weight           | UNEXPECTED | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED | 
+mask_predictions.classifier.bias        | UNEXPECTED | 
+mask_predictions.dense.bias             | UNEXPECTED | 
+classifier.weight                       | MISSING    | 
+classifier.bias                         | MISSING    | 
+pooler.dense.weight                     | MISSING    | 
+pooler.dense.bias                       | MISSING    | 
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+main_43 0.6557856177448467 0.595114293862993 0.624249159852875
+main_43 0.47307725684942714 0.14924276269333922 0.946192819108867
+main_43 0.07410729197921694 0.053874796995610395 0.9848636212272577
+main_43 0.0422677790618555 0.05019724981257914 0.9869791666666666
+NIGHT DONE

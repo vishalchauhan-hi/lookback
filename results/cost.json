@@ -1,0 +1,40 @@
+{
+ "tokens": {
+  "median": 101.0,
+  "max": 159,
+  "over256": 0
+ },
+ "tokens_external": {
+  "median": 162.0,
+  "max": 425
+ },
+ "tokens_known": {
+  "median": 135.0,
+  "max": 314
+ },
+ "params_m": 141.89645,
+ "small_cuda_batch1_ms": {
+  "median": 11.872409988427535,
+  "p90": 12.427237577503547
+ },
+ "small_cuda_batch16_ms": {
+  "median": 87.55758349434473,
+  "p90": 97.86984393722378
+ },
+ "small_gpu_peak_gb": 0.83031808,
+ "small_cpu_batch1_ms": {
+  "median": 45.42673449032009,
+  "p90": 49.95221358840354
+ },
+ "small_cpu_batch16_ms": {
+  "median": 878.3354364859406,
+  "p90": 900.8718113589566
+ },
+ "qwen_two_answers_ms": {
+  "median": 906.0476465092506,
+  "p90": 1238.005207007518
+ },
+ "qwen_gpu_peak_gb": 6.0243968,
+ "gpu": "NVIDIA RTX 4000 Ada Generation",
+ "note": "GPU shared with another training job during the measurement"
+}

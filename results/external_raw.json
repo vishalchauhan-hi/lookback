@@ -1,0 +1,902 @@
+[
+ {
+  "id": "x0",
+  "domain": "maintenance",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "Something came up: move the start (or the first time mentioned) 40 minutes later. Update the text.",
+  "before": "Hey [Colleague's Name],\n\nQuick maintenance on Unit A3-07 today. Stopped at 14:00, running again by 15:30. Located in the 3rd floor machine room. Tech Jack will handle it; he\u2019s got some replacement gears and a couple of new bolts. The bolt torque needs to be set at 50 Nm. Six locks are required for safety. No hot work needed this time. Let me know if you need more details!\n\nCheers,\nQwen",
+  "after": "Hey [Colleague's Name],\n\nQuick maintenance on Unit A3-07 today. Stopped at 14:40, running again by 16:10. Located in the 3rd floor machine room. Tech Jack will handle it; he\u2019s got some replacement gears and a couple of new bolts. The bolt torque needs to be set at 50 Nm. Six locks are required for safety. No hot work needed this time. Let me know if you need more details!\n\nCheers,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x1",
+  "domain": "maintenance",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "The yes/no rule in the text (permit, valve, licence, training or overtime) is now the opposite. Update the text.",
+  "before": "Hey [Colleague's Name],\n\nQuick maintenance on Unit A3-07 today. Stopped at 14:00, running again by 15:30. Located in the 3rd floor machine room. Tech Jack will handle it; he\u2019s got some replacement gears and a couple of new bolts. The bolt torque needs to be set at 50 Nm. Six locks are required for safety. No hot work needed this time. Let me know if you need more details!\n\nCheers,\nQwen",
+  "after": "Hey [Colleague's Name],\n\nQuick maintenance on Unit A3-07 today. Running from 09:00 to 14:00. Located in the 3rd floor machine room. Tech Jack will handle it; he\u2019s got some replacement gears and a couple of new bolts. The bolt torque needs to be set at 50 Nm. No locks are required for safety this time. Hot work is permitted. Let me know if you need more details!\n\nCheers,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x2",
+  "domain": "maintenance",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "The place changed. Update it, and improve the wording of the rest a little.",
+  "before": "Hey [Colleague's Name],\n\nQuick maintenance on Unit A3-07 today. Stopped at 14:00, running again by 15:30. Located in the 3rd floor machine room. Tech Jack will handle it; he\u2019s got some replacement gears and a couple of new bolts. The bolt torque needs to be set at 50 Nm. Six locks are required for safety. No hot work needed this time. Let me know if you need more details!\n\nCheers,\nQwen",
+  "after": "Hey [Colleague's Name],\n\nQuick maintenance is scheduled for Unit A3-07 today. It will be stopped from 14:00 to 15:30. The unit is located in the 3rd floor machine room. Tech Jack will be handling the job; he has some replacement gears and a few new bolts. The bolt torque should be set to 50 Nm. Six locks are required for safety. There will be no hot work involved this time. Please let me know if you need any additional details!\n\nCheers,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x3",
+  "domain": "maintenance",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "Remove one detail that you think the reader does not need.",
+  "before": "Hey [Colleague's Name],\n\nQuick maintenance on Unit A3-07 today. Stopped at 14:00, running again by 15:30. Located in the 3rd floor machine room. Tech Jack will handle it; he\u2019s got some replacement gears and a couple of new bolts. The bolt torque needs to be set at 50 Nm. Six locks are required for safety. No hot work needed this time. Let me know if you need more details!\n\nCheers,\nQwen",
+  "after": "Hey [Colleague's Name],\n\nQuick maintenance on Unit A3-07 today. Stopped at 14:00, running again by 15:30. Located in the 3rd floor machine room. Tech Jack will handle it; he\u2019s got some replacement gears and a couple of new bolts. The bolt torque needs to be set at 50 Nm. Six locks are required for safety. No hot work needed this time. Let me know if you need more details!\n\nCheers,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x4",
+  "domain": "maintenance",
+  "style": "a short formal memo",
+  "instruction": "Another person takes over from the person named. Pick a new name and update the text.",
+  "before": "MEMO\n\nTo: Maintenance Department  \nFrom: Engineering Manager  \nDate: March 15, 2023  \nSubject: Machine Maintenance Work Order\n\nMachine X-725, located in Warehouse B, will be shut down at 4:00 PM on March 20, 2023, for routine maintenance. The machine will resume operation at 8:00 AM on March 21, 2023. Repair will be performed by Tech Smith. A new bearing (Part No. 9234) will be installed, requiring a bolt torque of 50 Nm. Three locks will be applied. No hot work permit is required for this maintenance.",
+  "after": "MEMO\n\nTo: Maintenance Department  \nFrom: Engineering Manager  \nDate: March 15, 2023  \nSubject: Machine Maintenance Work Order\n\nMachine Y-812, located in Warehouse B, will be shut down at 4:00 PM on March 20, 2023, for routine maintenance. The machine will resume operation at 8:00 AM on March 21, 2023. Repair will be performed by Tech Johnson. A new bearing (Part No. 9234) will be installed, requiring a bolt torque of 50 Nm. Three locks will be applied. No hot work permit is required for this maintenance.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x5",
+  "domain": "maintenance",
+  "style": "a short formal memo",
+  "instruction": "Change one quantity in the text to a different value and leave the rest alone.",
+  "before": "MEMO\n\nTo: Maintenance Department  \nFrom: Engineering Manager  \nDate: March 15, 2023  \nSubject: Machine Maintenance Work Order\n\nMachine X-725, located in Warehouse B, will be shut down at 4:00 PM on March 20, 2023, for routine maintenance. The machine will resume operation at 8:00 AM on March 21, 2023. Repair will be performed by Tech Smith. A new bearing (Part No. 9234) will be installed, requiring a bolt torque of 50 Nm. Three locks will be applied. No hot work permit is required for this maintenance.",
+  "after": "MEMO\n\nTo: Maintenance Department  \nFrom: Engineering Manager  \nDate: March 15, 2023  \nSubject: Machine Maintenance Work Order\n\nMachine X-725, located in Warehouse B, will be shut down at 4:00 PM on March 20, 2023, for routine maintenance. The machine will resume operation at 8:00 AM on March 21, 2023. Repair will be performed by Tech Smith. A new bearing (Part No. 9234) will be installed, requiring a bolt torque of 70 Nm. Three locks will be applied. No hot work permit is required for this maintenance.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x6",
+  "domain": "maintenance",
+  "style": "a short formal memo",
+  "instruction": "The code or number of the part, batch, order, gripper or product was wrong. Correct it to a new one.",
+  "before": "MEMO\n\nTo: Maintenance Department  \nFrom: Engineering Manager  \nDate: March 15, 2023  \nSubject: Machine Maintenance Work Order\n\nMachine X-725, located in Warehouse B, will be shut down at 4:00 PM on March 20, 2023, for routine maintenance. The machine will resume operation at 8:00 AM on March 21, 2023. Repair will be performed by Tech Smith. A new bearing (Part No. 9234) will be installed, requiring a bolt torque of 50 Nm. Three locks will be applied. No hot work permit is required for this maintenance.",
+  "after": "MEMO\n\nTo: Maintenance Department  \nFrom: Engineering Manager  \nDate: March 15, 2023  \nSubject: Machine Maintenance Work Order\n\nMachine X-725, located in Warehouse B, will be shut down at 4:00 PM on March 20, 2023, for routine maintenance. The machine will resume operation at 8:00 AM on March 21, 2023. Repair will be performed by Tech Smith. A new bearing (Part No. 9235) will be installed, requiring a bolt torque of 50 Nm. Three locks will be applied. No hot work permit is required for this maintenance.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x7",
+  "domain": "maintenance",
+  "style": "a short formal memo",
+  "instruction": "Make this text shorter and easier to read.",
+  "before": "MEMO\n\nTo: Maintenance Department  \nFrom: Engineering Manager  \nDate: March 15, 2023  \nSubject: Machine Maintenance Work Order\n\nMachine X-725, located in Warehouse B, will be shut down at 4:00 PM on March 20, 2023, for routine maintenance. The machine will resume operation at 8:00 AM on March 21, 2023. Repair will be performed by Tech Smith. A new bearing (Part No. 9234) will be installed, requiring a bolt torque of 50 Nm. Three locks will be applied. No hot work permit is required for this maintenance.",
+  "after": "MEMO\n\nTo: Maintenance Department  \nFrom: Engineering Manager  \nDate: March 15, 2023  \nSubject: Machine Maintenance Work Order\n\nMachine X-725 in Warehouse B will be shut down at 4:00 PM on March 20, 2023, for routine maintenance. It will resume at 8:00 AM on March 21, 2023. Tech Smith will perform the repair, installing a new bearing (Part No. 9234) with a bolt torque of 50 Nm and applying three locks. No hot work permit is needed.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x8",
+  "domain": "maintenance",
+  "style": "a chat message in full sentences",
+  "instruction": "Rewrite this in a more polite tone.",
+  "before": "Work Order #04567\nMachine: Milling Machine M5001\nLocation: Maintenance Shop, Room A23\nStop Time: 10:00 AM, March 15, 2023\nRun Again: 3:00 PM, March 15, 2023\nRepairer: Maintenance Technician John Smith\nSpare Part Used: Motor (Model 12345)\nBolt Torque: 50 Nm\nLocks Applied: 4\nHot Work Permit Needed: No\n\nPlease refer to the maintenance log for detailed procedures and safety measures.",
+  "after": "Work Order #04567\n\nMachine: Milling Machine M5001  \nLocation: Maintenance Shop, Room A23  \n\nThe milling machine was stopped at 10:00 AM on March 15, 2023, for maintenance. It is scheduled to be run again at 3:00 PM on the same day. The repair was performed by Maintenance Technician John Smith.\n\nDuring the maintenance, a spare motor (Model 12345) was used. The bolt torque was set to 50 Nm, and four locks were applied.\n\nNo hot work permit was required for this maintenance.\n\nFor detailed procedures and safety measures, please refer to the maintenance log.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x9",
+  "domain": "maintenance",
+  "style": "a chat message in full sentences",
+  "instruction": "Fix the grammar and vary the sentence openings.",
+  "before": "Work Order #04567\nMachine: Milling Machine M5001\nLocation: Maintenance Shop, Room A23\nStop Time: 10:00 AM, March 15, 2023\nRun Again: 3:00 PM, March 15, 2023\nRepairer: Maintenance Technician John Smith\nSpare Part Used: Motor (Model 12345)\nBolt Torque: 50 Nm\nLocks Applied: 4\nHot Work Permit Needed: No\n\nPlease refer to the maintenance log for detailed procedures and safety measures.",
+  "after": "Work Order #04567\nMachine: Milling Machine M5001\nLocation: Maintenance Shop, Room A23\nStop Time: 10:00 AM, March 15, 2023\nRun Again: 3:00 PM, March 15, 2023\nRepairer: Maintenance Technician John Smith\nSpare Part Used: Motor (Model 12345)\nBolt Torque: 50 Nm\nLocks Applied: 4\nHot Work Permit Needed: No\n\nPlease consult the maintenance log for detailed procedures and safety measures.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x10",
+  "domain": "maintenance",
+  "style": "a chat message in full sentences",
+  "instruction": "Something came up: move the start (or the first time mentioned) 40 minutes later. Update the text.",
+  "before": "Work Order #04567\nMachine: Milling Machine M5001\nLocation: Maintenance Shop, Room A23\nStop Time: 10:00 AM, March 15, 2023\nRun Again: 3:00 PM, March 15, 2023\nRepairer: Maintenance Technician John Smith\nSpare Part Used: Motor (Model 12345)\nBolt Torque: 50 Nm\nLocks Applied: 4\nHot Work Permit Needed: No\n\nPlease refer to the maintenance log for detailed procedures and safety measures.",
+  "after": "Work Order #04567\nMachine: Milling Machine M5001\nLocation: Maintenance Shop, Room A23\nStop Time: 10:00 AM, March 15, 2023\nRun Again: 3:40 PM, March 15, 2023\nRepairer: Maintenance Technician John Smith\nSpare Part Used: Motor (Model 12345)\nBolt Torque: 50 Nm\nLocks Applied: 4\nHot Work Permit Needed: No\n\nPlease refer to the maintenance log for detailed procedures and safety measures.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x11",
+  "domain": "maintenance",
+  "style": "a chat message in full sentences",
+  "instruction": "The yes/no rule in the text (permit, valve, licence, training or overtime) is now the opposite. Update the text.",
+  "before": "Work Order #04567\nMachine: Milling Machine M5001\nLocation: Maintenance Shop, Room A23\nStop Time: 10:00 AM, March 15, 2023\nRun Again: 3:00 PM, March 15, 2023\nRepairer: Maintenance Technician John Smith\nSpare Part Used: Motor (Model 12345)\nBolt Torque: 50 Nm\nLocks Applied: 4\nHot Work Permit Needed: No\n\nPlease refer to the maintenance log for detailed procedures and safety measures.",
+  "after": "Work Order #04567\nMachine: Milling Machine M5001\nLocation: Maintenance Shop, Room A23\nStop Time: 10:00 AM, March 15, 2023\nRun Again: 3:00 PM, March 15, 2023\nRepairer: Maintenance Technician John Smith\nSpare Part Used: Motor (Model 12345)\nBolt Torque: 50 Nm\nLocks Applied: 4\nHot Work Permit Needed: Yes",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x12",
+  "domain": "maintenance",
+  "style": "a paragraph from a printed notice",
+  "instruction": "The place changed. Update it, and improve the wording of the rest a little.",
+  "before": "Maintenance Work Order #12345\n\nMachine X1001 will be stopped on March 15th at 16:00 for routine maintenance. It will resume operation on March 17th at 08:00 in the Machine Shop. Repair will be performed by Maintenance Technician John Smith. The faulty bearing will be replaced with a new Type B1002 bearing. The bolt securing the gear assembly will be torqued to 55 Nm. Two padlocks will be applied to the access panel for safety. No hot work permit is required for this task.",
+  "after": "Maintenance Work Order #12345\n\nMachine X1001 will be stopped on March 15th at 16:00 for routine maintenance. It will resume operation on March 17th at 08:00 in the Machine Shop. The repair will be carried out by Maintenance Technician John Smith. During the maintenance, the faulty bearing will be replaced with a new Type B1002 bearing. Additionally, the bolt securing the gear assembly will be tightened to 55 Nm. For safety reasons, two padlocks will be applied to the access panel. No hot work permit is required for this task.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x13",
+  "domain": "maintenance",
+  "style": "a paragraph from a printed notice",
+  "instruction": "Remove one detail that you think the reader does not need.",
+  "before": "Maintenance Work Order #12345\n\nMachine X1001 will be stopped on March 15th at 16:00 for routine maintenance. It will resume operation on March 17th at 08:00 in the Machine Shop. Repair will be performed by Maintenance Technician John Smith. The faulty bearing will be replaced with a new Type B1002 bearing. The bolt securing the gear assembly will be torqued to 55 Nm. Two padlocks will be applied to the access panel for safety. No hot work permit is required for this task.",
+  "after": "Maintenance Work Order #12345\n\nMachine X1001 will be stopped on March 15th at 16:00 for routine maintenance. It will resume operation on March 17th at 08:00 in the Machine Shop. Repair will be performed by Maintenance Technician John Smith. The faulty bearing will be replaced with a new Type B1002 bearing. The bolt securing the gear assembly will be torqued to 55 Nm. Two padlocks will be applied to the access panel for safety. No hot work permit is required for this task.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x14",
+  "domain": "maintenance",
+  "style": "a paragraph from a printed notice",
+  "instruction": "Another person takes over from the person named. Pick a new name and update the text.",
+  "before": "Maintenance Work Order #12345\n\nMachine X1001 will be stopped on March 15th at 16:00 for routine maintenance. It will resume operation on March 17th at 08:00 in the Machine Shop. Repair will be performed by Maintenance Technician John Smith. The faulty bearing will be replaced with a new Type B1002 bearing. The bolt securing the gear assembly will be torqued to 55 Nm. Two padlocks will be applied to the access panel for safety. No hot work permit is required for this task.",
+  "after": "Maintenance Work Order #12345\n\nMachine X1001 will be stopped on March 15th at 16:00 for routine maintenance. It will resume operation on March 17th at 08:00 in the Machine Shop. Repair will be performed by Maintenance Technician Jane Doe. The faulty bearing will be replaced with a new Type B1002 bearing. The bolt securing the gear assembly will be torqued to 55 Nm. Two padlocks will be applied to the access panel for safety. No hot work permit is required for this task.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x15",
+  "domain": "maintenance",
+  "style": "a paragraph from a printed notice",
+  "instruction": "Change one quantity in the text to a different value and leave the rest alone.",
+  "before": "Maintenance Work Order #12345\n\nMachine X1001 will be stopped on March 15th at 16:00 for routine maintenance. It will resume operation on March 17th at 08:00 in the Machine Shop. Repair will be performed by Maintenance Technician John Smith. The faulty bearing will be replaced with a new Type B1002 bearing. The bolt securing the gear assembly will be torqued to 55 Nm. Two padlocks will be applied to the access panel for safety. No hot work permit is required for this task.",
+  "after": "Maintenance Work Order #12345\n\nMachine X1001 will be stopped on March 15th at 16:00 for routine maintenance. It will resume operation on March 17th at 08:00 in the Machine Shop. Repair will be performed by Maintenance Technician John Smith. The faulty bearing will be replaced with a new Type B1002 bearing. The bolt securing the gear assembly will be torqued to 60 Nm. Two padlocks will be applied to the access panel for safety. No hot work permit is required for this task.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x16",
+  "domain": "maintenance",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "The code or number of the part, batch, order, gripper or product was wrong. Correct it to a new one.",
+  "before": "Machine X has been stopped for maintenance at 14:00 on 15th Oct 2023 in the assembly hall. Repair by Tech Smith starting immediately. Replacing the motor shaft seal with part number MS-234567. Bolted down with 50Nm torque. Applied 2 security locks. No hot work required this time. Machine will be operational by 21:00. Let me know if anything changes.",
+  "after": "Machine X has been stopped for maintenance at 14:00 on 15th Oct 2023 in the assembly hall. Repair by Tech Smith starting immediately. Replacing the motor shaft seal with part number MS-234568. Bolted down with 50Nm torque. Applied 2 security locks. No hot work required this time. Machine will be operational by 21:00. Let me know if anything changes.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x17",
+  "domain": "maintenance",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "Make this text shorter and easier to read.",
+  "before": "Machine X has been stopped for maintenance at 14:00 on 15th Oct 2023 in the assembly hall. Repair by Tech Smith starting immediately. Replacing the motor shaft seal with part number MS-234567. Bolted down with 50Nm torque. Applied 2 security locks. No hot work required this time. Machine will be operational by 21:00. Let me know if anything changes.",
+  "after": "Machine X was stopped for maintenance at 14:00 on Oct 15, 2023, in the assembly hall. Tech Smith is replacing the motor shaft seal with part MS-234567, using 50Nm torque and securing it with 2 locks. No hot work needed. The machine will be operational by 21:00. Notify if anything changes.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x18",
+  "domain": "maintenance",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "Rewrite this in a more polite tone.",
+  "before": "Machine X has been stopped for maintenance at 14:00 on 15th Oct 2023 in the assembly hall. Repair by Tech Smith starting immediately. Replacing the motor shaft seal with part number MS-234567. Bolted down with 50Nm torque. Applied 2 security locks. No hot work required this time. Machine will be operational by 21:00. Let me know if anything changes.",
+  "after": "Machine X has been stopped for maintenance at 14:00 on October 15, 2023, in the assembly hall. The repair is being handled by Tech Smith, who will begin immediately. The motor shaft seal will be replaced with part number MS-234567, secured with a 50Nm torque and two security locks. No hot work is required this time. We anticipate the machine to be operational by 21:00. Please let me know if there are any changes.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x19",
+  "domain": "maintenance",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "Fix the grammar and vary the sentence openings.",
+  "before": "Machine X has been stopped for maintenance at 14:00 on 15th Oct 2023 in the assembly hall. Repair by Tech Smith starting immediately. Replacing the motor shaft seal with part number MS-234567. Bolted down with 50Nm torque. Applied 2 security locks. No hot work required this time. Machine will be operational by 21:00. Let me know if anything changes.",
+  "after": "At 14:00 on October 15, 2023, Machine X was stopped for maintenance in the assembly hall. Tech Smith is starting the repair immediately. The motor shaft seal, part number MS-234567, is being replaced. It is bolted down with 50Nm torque and secured with 2 security locks. No hot work is required this time. The machine will be operational by 21:00. Please let me know if anything changes.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x20",
+  "domain": "handover",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "Make this text shorter and easier to read.",
+  "before": "Hi Alex,\n\nHope you had a good night! Shift went smoothly. Next inspection at 10 AM. Sample taken at 3 PM. Line B had a minor issue but is back online now. Next shift starts at 5 PM with Mia. Batch 1024 is running; oven temp set at 200\u00b0C. So far, we\u2019ve rejected 12 units. The bypass valve should stay closed unless needed for maintenance.\n\nSee you on the other side!\n\nBest,\nQwen",
+  "after": "Hi Alex,\n\nGood night! Shift was smooth. Next inspection at 10 AM. Sample at 3 PM. Line B had a minor issue but is fixed. Next shift starts at 5 PM with Mia. Batch 1024 is running at 200\u00b0C. Rejected 12 units so far. Bypass valve stays closed unless needed for maintenance.\n\nSee you later!\n\nBest,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x21",
+  "domain": "handover",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "Rewrite this in a more polite tone.",
+  "before": "Hi Alex,\n\nHope you had a good night! Shift went smoothly. Next inspection at 10 AM. Sample taken at 3 PM. Line B had a minor issue but is back online now. Next shift starts at 5 PM with Mia. Batch 1024 is running; oven temp set at 200\u00b0C. So far, we\u2019ve rejected 12 units. The bypass valve should stay closed unless needed for maintenance.\n\nSee you on the other side!\n\nBest,\nQwen",
+  "after": "Hello Alex,\n\nI hope you had a good night! The shift went smoothly overall. Our next inspection is scheduled for 10 AM. A sample will be taken at 3 PM. We encountered a minor issue with Line B, but it has since been resolved and is back online now.\n\nThe next shift starts at 5 PM with Mia. Batch 1024 is currently running with the oven temperature set at 200\u00b0C. So far, we have rejected 12 units. The bypass valve should remain closed unless needed for maintenance.\n\nLooking forward to seeing you on the other side!\n\nBest regards,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x22",
+  "domain": "handover",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "Fix the grammar and vary the sentence openings.",
+  "before": "Hi Alex,\n\nHope you had a good night! Shift went smoothly. Next inspection at 10 AM. Sample taken at 3 PM. Line B had a minor issue but is back online now. Next shift starts at 5 PM with Mia. Batch 1024 is running; oven temp set at 200\u00b0C. So far, we\u2019ve rejected 12 units. The bypass valve should stay closed unless needed for maintenance.\n\nSee you on the other side!\n\nBest,\nQwen",
+  "after": "Hi Alex,\n\nI hope you had a good night! The shift went smoothly. There's an inspection scheduled for 10 AM next. A sample will be taken at 3 PM. Line B experienced a minor issue but is now back online. Mia will start the next shift at 5 PM. Batch 1024 is currently running with the oven temperature set at 200\u00b0C. So far, we've rejected 12 units. The bypass valve should remain closed unless needed for maintenance.\n\nSee you on the other side!\n\nBest,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x23",
+  "domain": "handover",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "Something came up: move the start (or the first time mentioned) 40 minutes later. Update the text.",
+  "before": "Hi Alex,\n\nHope you had a good night! Shift went smoothly. Next inspection at 10 AM. Sample taken at 3 PM. Line B had a minor issue but is back online now. Next shift starts at 5 PM with Mia. Batch 1024 is running; oven temp set at 200\u00b0C. So far, we\u2019ve rejected 12 units. The bypass valve should stay closed unless needed for maintenance.\n\nSee you on the other side!\n\nBest,\nQwen",
+  "after": "Hi Alex,\n\nHope you had a good night! Shift went smoothly. Next inspection at 10:40 AM. Sample taken at 3 PM. Line B had a minor issue but is back online now. Next shift starts at 5 PM with Mia. Batch 1024 is running; oven temp set at 200\u00b0C. So far, we\u2019ve rejected 12 units. The bypass valve should stay closed unless needed for maintenance.\n\nSee you on the other side!\n\nBest,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x24",
+  "domain": "handover",
+  "style": "a short formal memo",
+  "instruction": "The yes/no rule in the text (permit, valve, licence, training or overtime) is now the opposite. Update the text.",
+  "before": "To: Shift Team\n\nFrom: Qwen\n\nDate: [Insert Date]\n\nSubject: Shift Handover Note\n\n- Next inspection at 14:00 today.\n- Sample taken at 09:30.\n- Line 3 had a minor issue, now resolved.\n- Next shift starts at 16:00.\n- Current batch number is 2105-123.\n- Oven set at 180\u00b0C.\n- 5 units were rejected.\n- Bypass valve should remain closed.\n\nPlease ensure all equipment is functioning properly before your shift.",
+  "after": "To: Shift Team\n\nFrom: Qwen\n\nDate: [Insert Date]\n\nSubject: Shift Handover Note\n\n- Next inspection at 14:00 today.\n- Sample taken at 09:30.\n- Line 3 had a minor issue, now resolved.\n- Next shift starts at 16:00.\n- Current batch number is 2105-123.\n- Oven set at 180\u00b0C.\n- 5 units were rejected.\n- Bypass valve should remain open.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x25",
+  "domain": "handover",
+  "style": "a short formal memo",
+  "instruction": "The place changed. Update it, and improve the wording of the rest a little.",
+  "before": "To: Shift Team\n\nFrom: Qwen\n\nDate: [Insert Date]\n\nSubject: Shift Handover Note\n\n- Next inspection at 14:00 today.\n- Sample taken at 09:30.\n- Line 3 had a minor issue, now resolved.\n- Next shift starts at 16:00.\n- Current batch number is 2105-123.\n- Oven set at 180\u00b0C.\n- 5 units were rejected.\n- Bypass valve should remain closed.\n\nPlease ensure all equipment is functioning properly before your shift.",
+  "after": "To: Shift Team\n\nFrom: Qwen\n\nDate: [Insert Date]\n\nSubject: Shift Handover Note\n\n- The next inspection is scheduled for 14:00 today.\n- A sample was taken at 09:30.\n- Line 3 experienced a minor issue, which has been resolved.\n- The next shift begins at 16:00.\n- The current batch number is 2105-123.\n- The oven temperature is set to 180\u00b0C.\n- Five units were rejected during the shift.\n- Ensure that the bypass valve remains closed.\n\nPlease make sure all equipment is in proper working condition before your shift begins.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x26",
+  "domain": "handover",
+  "style": "a short formal memo",
+  "instruction": "Remove one detail that you think the reader does not need.",
+  "before": "To: Shift Team\n\nFrom: Qwen\n\nDate: [Insert Date]\n\nSubject: Shift Handover Note\n\n- Next inspection at 14:00 today.\n- Sample taken at 09:30.\n- Line 3 had a minor issue, now resolved.\n- Next shift starts at 16:00.\n- Current batch number is 2105-123.\n- Oven set at 180\u00b0C.\n- 5 units were rejected.\n- Bypass valve should remain closed.\n\nPlease ensure all equipment is functioning properly before your shift.",
+  "after": "To: Shift Team\n\nFrom: Qwen\n\nDate: [Insert Date]\n\nSubject: Shift Handover Note\n\n- Next inspection at 14:00 today.\n- Sample taken at 09:30.\n- Line 3 had a minor issue, now resolved.\n- Next shift starts at 16:00.\n- Current batch number is 2105-123.\n- Oven set at 180\u00b0C.\n- Bypass valve should remain closed.\n\nPlease ensure all equipment is functioning properly before your shift.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x27",
+  "domain": "handover",
+  "style": "a short formal memo",
+  "instruction": "Another person takes over from the person named. Pick a new name and update the text.",
+  "before": "To: Shift Team\n\nFrom: Qwen\n\nDate: [Insert Date]\n\nSubject: Shift Handover Note\n\n- Next inspection at 14:00 today.\n- Sample taken at 09:30.\n- Line 3 had a minor issue, now resolved.\n- Next shift starts at 16:00.\n- Current batch number is 2105-123.\n- Oven set at 180\u00b0C.\n- 5 units were rejected.\n- Bypass valve should remain closed.\n\nPlease ensure all equipment is functioning properly before your shift.",
+  "after": "To: Shift Team\n\nFrom: Alex\n\nDate: [Insert Date]\n\nSubject: Shift Handover Note\n\n- Next inspection at 14:00 today.\n- Sample taken at 09:30.\n- Line 3 had a minor issue, now resolved.\n- Next shift starts at 16:00.\n- Current batch number is 2105-123.\n- Oven set at 180\u00b0C.\n- 5 units were rejected.\n- Bypass valve should remain closed.\n\nPlease ensure all equipment is functioning properly before your shift.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x28",
+  "domain": "handover",
+  "style": "a chat message in full sentences",
+  "instruction": "Change one quantity in the text to a different value and leave the rest alone.",
+  "before": "During my shift, the next line inspection will be at 14:00, and a sample will be taken from batch 1234567 at 16:30. Line 2 experienced a minor fault around 11:00 AM, but it\u2019s now operational. The next shift starts at 18:00, with John taking over. Batch 1234567 produced 500 units, of which 10 were rejected due to a labeling issue. The oven temperature is maintained at 150\u00b0C. The bypass valve should not be opened unless instructed by engineering, as per SOP.",
+  "after": "During my shift, the next line inspection will be at 14:00, and a sample will be taken from batch 1234567 at 16:30. Line 2 experienced a minor fault around 11:00 AM, but it\u2019s now operational. The next shift starts at 18:00, with John taking over. Batch 1234567 produced 500 units, of which 15 were rejected due to a labeling issue. The oven temperature is maintained at 150\u00b0C. The bypass valve should not be opened unless instructed by engineering, as per SOP.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x29",
+  "domain": "handover",
+  "style": "a chat message in full sentences",
+  "instruction": "The code or number of the part, batch, order, gripper or product was wrong. Correct it to a new one.",
+  "before": "During my shift, the next line inspection will be at 14:00, and a sample will be taken from batch 1234567 at 16:30. Line 2 experienced a minor fault around 11:00 AM, but it\u2019s now operational. The next shift starts at 18:00, with John taking over. Batch 1234567 produced 500 units, of which 10 were rejected due to a labeling issue. The oven temperature is maintained at 150\u00b0C. The bypass valve should not be opened unless instructed by engineering, as per SOP.",
+  "after": "During my shift, the next line inspection will be at 14:00, and a sample will be taken from batch 1234568 at 16:30. Line 2 experienced a minor fault around 11:00 AM, but it\u2019s now operational. The next shift starts at 18:00, with John taking over. Batch 1234568 produced 500 units, of which 10 were rejected due to a labeling issue. The oven temperature is maintained at 150\u00b0C. The bypass valve should not be opened unless instructed by engineering, as per SOP.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x30",
+  "domain": "handover",
+  "style": "a chat message in full sentences",
+  "instruction": "Make this text shorter and easier to read.",
+  "before": "During my shift, the next line inspection will be at 14:00, and a sample will be taken from batch 1234567 at 16:30. Line 2 experienced a minor fault around 11:00 AM, but it\u2019s now operational. The next shift starts at 18:00, with John taking over. Batch 1234567 produced 500 units, of which 10 were rejected due to a labeling issue. The oven temperature is maintained at 150\u00b0C. The bypass valve should not be opened unless instructed by engineering, as per SOP.",
+  "after": "My shift ends at 14:00 for the next line inspection. A sample from batch 1234567 will be taken at 16:30. Line 2 had a minor fault around 11:00 AM but is now operational. The next shift starts at 18:00 with John. Batch 1234567 produced 500 units, with 10 rejected due to labeling issues. The oven is set at 150\u00b0C. Open the bypass valve only if instructed by engineering.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x31",
+  "domain": "handover",
+  "style": "a chat message in full sentences",
+  "instruction": "Rewrite this in a more polite tone.",
+  "before": "During my shift, the next line inspection will be at 14:00, and a sample will be taken from batch 1234567 at 16:30. Line 2 experienced a minor fault around 11:00 AM, but it\u2019s now operational. The next shift starts at 18:00, with John taking over. Batch 1234567 produced 500 units, of which 10 were rejected due to a labeling issue. The oven temperature is maintained at 150\u00b0C. The bypass valve should not be opened unless instructed by engineering, as per SOP.",
+  "after": "During my shift, the next line inspection is scheduled for 14:00, and we will take a sample from batch 1234567 at 16:30. I would like to inform you that Line 2 experienced a minor fault around 11:00 AM but is now operational. The next shift begins at 18:00, with John taking over. Batch 1234567 produced 500 units, with 10 being rejected due to a labeling issue. The oven temperature is currently maintained at 150\u00b0C. As per our standard operating procedures (SOP), the bypass valve should not be opened unless specifically instructed by engineering.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x32",
+  "domain": "handover",
+  "style": "a paragraph from a printed notice",
+  "instruction": "Fix the grammar and vary the sentence openings.",
+  "before": "During this shift, the next comprehensive inspection will take place at 14:00. A sample from production line 3B was taken for quality testing at 09:30. Production line 4A experienced a minor issue, but it is now operational. The next shift starts at 18:00, with Li Mei taking over from Wang Lin. The current batch number is 2023-101. The oven temperature is set at 200\u00b0C. So far, 5 units have been rejected. Regarding the bypass valve, it should remain closed as there are no issues requiring its use.",
+  "after": "At 14:00, the next comprehensive inspection will take place during this shift. At 09:30, a sample from production line 3B was taken for quality testing. Production line 4A encountered a minor issue, which has since been resolved and the line is now operational. The next shift begins at 18:00, with Li Mei taking over from Wang Lin. The current batch number is 2023-101. The oven temperature is set to 200\u00b0C. So far, 5 units have been rejected. Concerning the bypass valve, it should stay closed as there are no issues that require its use.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x33",
+  "domain": "handover",
+  "style": "a paragraph from a printed notice",
+  "instruction": "Something came up: move the start (or the first time mentioned) 40 minutes later. Update the text.",
+  "before": "During this shift, the next comprehensive inspection will take place at 14:00. A sample from production line 3B was taken for quality testing at 09:30. Production line 4A experienced a minor issue, but it is now operational. The next shift starts at 18:00, with Li Mei taking over from Wang Lin. The current batch number is 2023-101. The oven temperature is set at 200\u00b0C. So far, 5 units have been rejected. Regarding the bypass valve, it should remain closed as there are no issues requiring its use.",
+  "after": "During this shift, the next comprehensive inspection will take place at 14:40. A sample from production line 3B was taken for quality testing at 09:30. Production line 4A experienced a minor issue, but it is now operational. The next shift starts at 18:00, with Li Mei taking over from Wang Lin. The current batch number is 2023-101. The oven temperature is set at 200\u00b0C. So far, 5 units have been rejected. Regarding the bypass valve, it should remain closed as there are no issues requiring its use.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x34",
+  "domain": "handover",
+  "style": "a paragraph from a printed notice",
+  "instruction": "The yes/no rule in the text (permit, valve, licence, training or overtime) is now the opposite. Update the text.",
+  "before": "During this shift, the next comprehensive inspection will take place at 14:00. A sample from production line 3B was taken for quality testing at 09:30. Production line 4A experienced a minor issue, but it is now operational. The next shift starts at 18:00, with Li Mei taking over from Wang Lin. The current batch number is 2023-101. The oven temperature is set at 200\u00b0C. So far, 5 units have been rejected. Regarding the bypass valve, it should remain closed as there are no issues requiring its use.",
+  "after": "During this shift, the next comprehensive inspection will take place at 14:00. A sample from production line 3B was taken for quality testing at 09:30. Production line 4A experienced a minor issue, but it is now operational. The next shift starts at 18:00, with Wang Lin taking over from Li Mei. The current batch number is 2023-101. The oven temperature is set at 200\u00b0C. So far, 5 units have been rejected. Regarding the bypass valve, it should remain open as there are no issues requiring its closure.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x35",
+  "domain": "handover",
+  "style": "a paragraph from a printed notice",
+  "instruction": "The place changed. Update it, and improve the wording of the rest a little.",
+  "before": "During this shift, the next comprehensive inspection will take place at 14:00. A sample from production line 3B was taken for quality testing at 09:30. Production line 4A experienced a minor issue, but it is now operational. The next shift starts at 18:00, with Li Mei taking over from Wang Lin. The current batch number is 2023-101. The oven temperature is set at 200\u00b0C. So far, 5 units have been rejected. Regarding the bypass valve, it should remain closed as there are no issues requiring its use.",
+  "after": "During this shift, the next comprehensive inspection is scheduled for 14:00. At 09:30, a sample from production line 3B was taken for quality testing. Production line 4A encountered a minor issue, which has since been resolved and the line is now operational. The incoming shift begins at 18:00, with Li Mei taking over from Wang Lin. The current batch number is 2023-101. The oven temperature is maintained at 200\u00b0C. To date, five units have been rejected. The bypass valve should remain closed as there are no issues that require its use.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x36",
+  "domain": "handover",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "Remove one detail that you think the reader does not need.",
+  "before": "Good evening team, \n\nNext inspection at 11 AM. Sample taken from Line B at 4 PM. Line C had a jam at 3 PM; maintenance will look at it after shift. Next shift starts at 7 AM, taken over by Mike. Current batch is No. 23456. Oven temp set at 180\u00b0C. Rejected units: 12 this shift. Bypass valve OK for now; no need to open. Hope you all have a restful night.\n\nThanks,\nSupervisor",
+  "after": "Good evening team,\n\nNext inspection at 11 AM. Sample taken from Line B at 4 PM. Line C had a jam at 3 PM; maintenance will look at it after shift. Next shift starts at 7 AM, taken over by Mike. Current batch is No. 23456. Oven temp set at 180\u00b0C. Rejected units: 12 this shift. Hope you all have a restful night.\n\nThanks,\nSupervisor",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x37",
+  "domain": "handover",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "Another person takes over from the person named. Pick a new name and update the text.",
+  "before": "Good evening team, \n\nNext inspection at 11 AM. Sample taken from Line B at 4 PM. Line C had a jam at 3 PM; maintenance will look at it after shift. Next shift starts at 7 AM, taken over by Mike. Current batch is No. 23456. Oven temp set at 180\u00b0C. Rejected units: 12 this shift. Bypass valve OK for now; no need to open. Hope you all have a restful night.\n\nThanks,\nSupervisor",
+  "after": "Good evening team,\n\nNext inspection at 11 AM. Sample taken from Line B at 4 PM. Line C had a jam at 3 PM; maintenance will look at it after shift. Next shift starts at 7 AM, taken over by Sarah. Current batch is No. 23456. Oven temp set at 180\u00b0C. Rejected units: 12 this shift. Bypass valve OK for now; no need to open. Hope you all have a restful night.\n\nThanks,\nSupervisor",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x38",
+  "domain": "handover",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "Change one quantity in the text to a different value and leave the rest alone.",
+  "before": "Good evening team, \n\nNext inspection at 11 AM. Sample taken from Line B at 4 PM. Line C had a jam at 3 PM; maintenance will look at it after shift. Next shift starts at 7 AM, taken over by Mike. Current batch is No. 23456. Oven temp set at 180\u00b0C. Rejected units: 12 this shift. Bypass valve OK for now; no need to open. Hope you all have a restful night.\n\nThanks,\nSupervisor",
+  "after": "Good evening team,\n\nNext inspection at 11 AM. Sample taken from Line B at 4 PM. Line C had a jam at 3 PM; maintenance will look at it after shift. Next shift starts at 7 AM, taken over by Mike. Current batch is No. 23456. Oven temp set at 200\u00b0C. Rejected units: 12 this shift. Bypass valve OK for now; no need to open. Hope you all have a restful night.\n\nThanks,\nSupervisor",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x39",
+  "domain": "handover",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "The code or number of the part, batch, order, gripper or product was wrong. Correct it to a new one.",
+  "before": "Good evening team, \n\nNext inspection at 11 AM. Sample taken from Line B at 4 PM. Line C had a jam at 3 PM; maintenance will look at it after shift. Next shift starts at 7 AM, taken over by Mike. Current batch is No. 23456. Oven temp set at 180\u00b0C. Rejected units: 12 this shift. Bypass valve OK for now; no need to open. Hope you all have a restful night.\n\nThanks,\nSupervisor",
+  "after": "Good evening team,\n\nNext inspection at 11 AM. Sample taken from Line B at 4 PM. Line C had a jam at 3 PM; maintenance will look at it after shift. Next shift starts at 7 AM, taken over by Mike. Current batch is No. 78901. Oven temp set at 180\u00b0C. Rejected units: 12 this shift. Bypass valve OK for now; no need to open. Hope you all have a restful night.\n\nThanks,\nSupervisor",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x40",
+  "domain": "delivery",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "Another person takes over from the person named. Pick a new name and update the text.",
+  "before": "Hey [Colleague's Name],\n\nJust a heads up \u2013 we have an incoming delivery today! The truck will arrive at 3 PM, and unloading should be completed by 4 PM. Dock B will be used for this. Goods will be received by Alex in QA. The order is #2023-1567, weighs 2,500 kg, and consists of 12 pallets. No forklift license is needed for unloading, but let me know if you need anything else!\n\nThanks,\nQwen",
+  "after": "Hey [New Colleague's Name],\n\nJust a heads up \u2013 we have an incoming delivery today! The truck will arrive at 3 PM, and unloading should be completed by 4 PM. Dock B will be used for this. Goods will be received by Alex in QA. The order is #2023-1567, weighs 2,500 kg, and consists of 12 pallets. No forklift license is needed for unloading, but let me know if you need anything else!\n\nThanks,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x41",
+  "domain": "delivery",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "Change one quantity in the text to a different value and leave the rest alone.",
+  "before": "Hey [Colleague's Name],\n\nJust a heads up \u2013 we have an incoming delivery today! The truck will arrive at 3 PM, and unloading should be completed by 4 PM. Dock B will be used for this. Goods will be received by Alex in QA. The order is #2023-1567, weighs 2,500 kg, and consists of 12 pallets. No forklift license is needed for unloading, but let me know if you need anything else!\n\nThanks,\nQwen",
+  "after": "Hey [Colleague's Name],\n\nJust a heads up \u2013 we have an incoming delivery today! The truck will arrive at 3 PM, and unloading should be completed by 4 PM. Dock B will be used for this. Goods will be received by Alex in QA. The order is #2023-1567, weighs 2,000 kg, and consists of 12 pallets. No forklift license is needed for unloading, but let me know if you need anything else!\n\nThanks,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x42",
+  "domain": "delivery",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "The code or number of the part, batch, order, gripper or product was wrong. Correct it to a new one.",
+  "before": "Hey [Colleague's Name],\n\nJust a heads up \u2013 we have an incoming delivery today! The truck will arrive at 3 PM, and unloading should be completed by 4 PM. Dock B will be used for this. Goods will be received by Alex in QA. The order is #2023-1567, weighs 2,500 kg, and consists of 12 pallets. No forklift license is needed for unloading, but let me know if you need anything else!\n\nThanks,\nQwen",
+  "after": "Hey [Colleague's Name],\n\nJust a heads up \u2013 we have an incoming delivery today! The truck will arrive at 3 PM, and unloading should be completed by 4 PM. Dock B will be used for this. Goods will be received by Alex in QA. The order is #2023-8901, weighs 2,500 kg, and consists of 12 pallets. No forklift license is needed for unloading, but let me know if you need anything else!\n\nThanks,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x43",
+  "domain": "delivery",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "Make this text shorter and easier to read.",
+  "before": "Hey [Colleague's Name],\n\nJust a heads up \u2013 we have an incoming delivery today! The truck will arrive at 3 PM, and unloading should be completed by 4 PM. Dock B will be used for this. Goods will be received by Alex in QA. The order is #2023-1567, weighs 2,500 kg, and consists of 12 pallets. No forklift license is needed for unloading, but let me know if you need anything else!\n\nThanks,\nQwen",
+  "after": "Hey [Colleague's Name],\n\nWe have a delivery today at 3 PM using Dock B. Unloading will finish by 4 PM. Alex in QA will receive the goods (order #2023-1567, 2,500 kg, 12 pallets). No forklift license is needed, but let me know if you need anything else!\n\nThanks,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x44",
+  "domain": "delivery",
+  "style": "a short formal memo",
+  "instruction": "Rewrite this in a more polite tone.",
+  "before": "To all departments,\n\nAttention: An incoming delivery from supplier 12345 will arrive on truck 101 at 14:00 today. Unloading will be completed by 16:00 using Dock B. Reception will handle the goods. The order (Order #12345) weighs 2,500 kg, consists of 10 pallets, and does not require a forklift license for handling.\n\nThank you for your cooperation.\n\nSincerely,\nLogistics Team",
+  "after": "To all departments,\n\nI would like to draw your attention to an incoming delivery from Supplier 12345, which will arrive on Truck 101 at 2:00 PM today. Unloading will be completed by 4:00 PM using Dock B, and the goods will be handled by the Reception team. The order (Order #12345) weighs 2,500 kg and consists of 10 pallets. It is important to note that no forklift license is required for handling this shipment.\n\nThank you for your cooperation.\n\nSincerely,\nLogistics Team",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x45",
+  "domain": "delivery",
+  "style": "a short formal memo",
+  "instruction": "Fix the grammar and vary the sentence openings.",
+  "before": "To all departments,\n\nAttention: An incoming delivery from supplier 12345 will arrive on truck 101 at 14:00 today. Unloading will be completed by 16:00 using Dock B. Reception will handle the goods. The order (Order #12345) weighs 2,500 kg, consists of 10 pallets, and does not require a forklift license for handling.\n\nThank you for your cooperation.\n\nSincerely,\nLogistics Team",
+  "after": "To all departments,\n\nAttention: Supplier 12345's delivery is expected to arrive on truck 101 at 2:00 PM today. Unloading will be finished by 4:00 PM using Dock B. Reception will manage the goods. Order #12345, weighing 2,500 kg and comprising 10 pallets, does not require a forklift license for handling.\n\nThank you for your cooperation.\n\nSincerely,\nLogistics Team",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x46",
+  "domain": "delivery",
+  "style": "a short formal memo",
+  "instruction": "Something came up: move the start (or the first time mentioned) 40 minutes later. Update the text.",
+  "before": "To all departments,\n\nAttention: An incoming delivery from supplier 12345 will arrive on truck 101 at 14:00 today. Unloading will be completed by 16:00 using Dock B. Reception will handle the goods. The order (Order #12345) weighs 2,500 kg, consists of 10 pallets, and does not require a forklift license for handling.\n\nThank you for your cooperation.\n\nSincerely,\nLogistics Team",
+  "after": "To all departments,\n\nAttention: An incoming delivery from supplier 12345 will arrive on truck 101 at 14:40 today. Unloading will be completed by 16:00 using Dock B. Reception will handle the goods. The order (Order #12345) weighs 2,500 kg, consists of 10 pallets, and does not require a forklift license for handling.\n\nThank you for your cooperation.\n\nSincerely,\nLogistics Team",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x47",
+  "domain": "delivery",
+  "style": "a short formal memo",
+  "instruction": "The yes/no rule in the text (permit, valve, licence, training or overtime) is now the opposite. Update the text.",
+  "before": "To all departments,\n\nAttention: An incoming delivery from supplier 12345 will arrive on truck 101 at 14:00 today. Unloading will be completed by 16:00 using Dock B. Reception will handle the goods. The order (Order #12345) weighs 2,500 kg, consists of 10 pallets, and does not require a forklift license for handling.\n\nThank you for your cooperation.\n\nSincerely,\nLogistics Team",
+  "after": "To all departments,\n\nAttention: An incoming delivery from supplier 12345 will arrive on truck 101 at 14:00 today. Unloading will be completed by 16:00 using Dock B. Reception will handle the goods. The order (Order #12345) weighs 2,500 kg, consists of 10 pallets, and requires a forklift license for handling.\n\nThank you for your cooperation.\n\nSincerely,\nLogistics Team",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x48",
+  "domain": "delivery",
+  "style": "a chat message in full sentences",
+  "instruction": "The place changed. Update it, and improve the wording of the rest a little.",
+  "before": "Hey team! There's an incoming delivery today at 10:30 AM. The truck will arrive via Dock A and unloading will be completed by noon. Goods will be received by Alex in the warehouse. Order #12345 weighs 5,000 kg and consists of 10 pallets. No forklift license is required for this load, so we can use the standard equipment. Please have your gloves on ready to assist with the unloading!",
+  "after": "Hey team,\n\nThere's an incoming delivery today at 10:30 AM. The truck will arrive via Dock A and unloading will be completed by noon. Alex will receive the goods in the warehouse. Order #12345 weighs 5,000 kg and consists of 10 pallets. Since no forklift license is required for this load, we can use our standard equipment. Please make sure to put on your gloves and be ready to assist with the unloading!",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x49",
+  "domain": "delivery",
+  "style": "a chat message in full sentences",
+  "instruction": "Remove one detail that you think the reader does not need.",
+  "before": "Hey team! There's an incoming delivery today at 10:30 AM. The truck will arrive via Dock A and unloading will be completed by noon. Goods will be received by Alex in the warehouse. Order #12345 weighs 5,000 kg and consists of 10 pallets. No forklift license is required for this load, so we can use the standard equipment. Please have your gloves on ready to assist with the unloading!",
+  "after": "Hey team! There's an incoming delivery today at 10:30 AM. The truck will arrive via Dock A and unloading will be completed by noon. Goods will be received by Alex in the warehouse. Order #12345 weighs 5,000 kg and consists of 10 pallets. Please have your gloves on ready to assist with the unloading!",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x50",
+  "domain": "delivery",
+  "style": "a chat message in full sentences",
+  "instruction": "Another person takes over from the person named. Pick a new name and update the text.",
+  "before": "Hey team! There's an incoming delivery today at 10:30 AM. The truck will arrive via Dock A and unloading will be completed by noon. Goods will be received by Alex in the warehouse. Order #12345 weighs 5,000 kg and consists of 10 pallets. No forklift license is required for this load, so we can use the standard equipment. Please have your gloves on ready to assist with the unloading!",
+  "after": "Hey team! There's an incoming delivery today at 10:30 AM. The truck will arrive via Dock A and unloading will be completed by noon. Goods will be received by Jamie in the warehouse. Order #12345 weighs 5,000 kg and consists of 10 pallets. No forklift license is required for this load, so we can use the standard equipment. Please have your gloves on ready to assist with the unloading!",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x51",
+  "domain": "delivery",
+  "style": "a chat message in full sentences",
+  "instruction": "Change one quantity in the text to a different value and leave the rest alone.",
+  "before": "Hey team! There's an incoming delivery today at 10:30 AM. The truck will arrive via Dock A and unloading will be completed by noon. Goods will be received by Alex in the warehouse. Order #12345 weighs 5,000 kg and consists of 10 pallets. No forklift license is required for this load, so we can use the standard equipment. Please have your gloves on ready to assist with the unloading!",
+  "after": "Hey team! There's an incoming delivery today at 10:30 AM. The truck will arrive via Dock A and unloading will be completed by noon. Goods will be received by Alex in the warehouse. Order #12345 weighs 3,000 kg and consists of 10 pallets. No forklift license is required for this load, so we can use the standard equipment. Please have your gloves on ready to assist with the unloading!",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x52",
+  "domain": "delivery",
+  "style": "a paragraph from a printed notice",
+  "instruction": "The code or number of the part, batch, order, gripper or product was wrong. Correct it to a new one.",
+  "before": "Attention all departments: The delivery truck will arrive at 14:00 today via Dock B. Unloading is expected to be completed by 16:00. Please have an authorized individual with a forklift license present at Dock B to receive Order No. 123456789, consisting of 5 pallets weighing 1,200 kg. If assistance is required, inform the logistics team immediately. Thank you for your cooperation.",
+  "after": "Attention all departments: The delivery truck will arrive at 14:00 today via Dock B. Unloading is expected to be completed by 16:00. Please have an authorized individual with a forklift license present at Dock B to receive Batch No. 123456789, consisting of 5 pallets weighing 1,200 kg. If assistance is required, inform the logistics team immediately. Thank you for your cooperation.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x53",
+  "domain": "delivery",
+  "style": "a paragraph from a printed notice",
+  "instruction": "Make this text shorter and easier to read.",
+  "before": "Attention all departments: The delivery truck will arrive at 14:00 today via Dock B. Unloading is expected to be completed by 16:00. Please have an authorized individual with a forklift license present at Dock B to receive Order No. 123456789, consisting of 5 pallets weighing 1,200 kg. If assistance is required, inform the logistics team immediately. Thank you for your cooperation.",
+  "after": "All departments: Delivery truck arrives at 14:00 today via Dock B. Unloading ends by 16:00. Have a forklift-licensed person at Dock B to receive Order No. 123456789 (5 pallets, 1,200 kg). Inform logistics if help is needed. Thanks for your cooperation.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x54",
+  "domain": "delivery",
+  "style": "a paragraph from a printed notice",
+  "instruction": "Rewrite this in a more polite tone.",
+  "before": "Attention all departments: The delivery truck will arrive at 14:00 today via Dock B. Unloading is expected to be completed by 16:00. Please have an authorized individual with a forklift license present at Dock B to receive Order No. 123456789, consisting of 5 pallets weighing 1,200 kg. If assistance is required, inform the logistics team immediately. Thank you for your cooperation.",
+  "after": "Dear colleagues across all departments,\n\nWe would like to inform you that the delivery truck carrying Order No. 123456789, comprising 5 pallets weighing 1,200 kg, will arrive at Dock B at 14:00 today. Unloading is expected to be completed by 16:00. We kindly request that an authorized individual holding a forklift license be present at Dock B to assist with the unloading process.\n\nShould you require any assistance during this time, please do not hesitate to notify the logistics team.\n\nThank you very much for your cooperation and support.\n\nBest regards,",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x55",
+  "domain": "delivery",
+  "style": "a paragraph from a printed notice",
+  "instruction": "Fix the grammar and vary the sentence openings.",
+  "before": "Attention all departments: The delivery truck will arrive at 14:00 today via Dock B. Unloading is expected to be completed by 16:00. Please have an authorized individual with a forklift license present at Dock B to receive Order No. 123456789, consisting of 5 pallets weighing 1,200 kg. If assistance is required, inform the logistics team immediately. Thank you for your cooperation.",
+  "after": "Today, the delivery truck will arrive at 14:00 via Dock B. It is expected to be unloaded by 16:00. Please ensure that an authorized individual with a forklift license is present at Dock B to receive Order No. 123456789, which consists of 5 pallets weighing 1,200 kg. Should any assistance be needed, notify the logistics team promptly. Thank you for your cooperation.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x56",
+  "domain": "delivery",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "Something came up: move the start (or the first time mentioned) 40 minutes later. Update the text.",
+  "before": "Attention all staff: Incoming delivery scheduled for 14:30 today at Dock B2. Truck will arrive, unload by 16:00. Receiver is John Smith from Procurement, Order #123456789. Goods weigh 25 tons and span 12 pallets. No forklift license required for this move. Thanks for your cooperation.",
+  "after": "Attention all staff: Incoming delivery scheduled for 15:10 today at Dock B2. Truck will arrive, unload by 16:50. Receiver is John Smith from Procurement, Order #123456789. Goods weigh 25 tons and span 12 pallets. No forklift license required for this move. Thanks for your cooperation.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x57",
+  "domain": "delivery",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "The yes/no rule in the text (permit, valve, licence, training or overtime) is now the opposite. Update the text.",
+  "before": "Attention all staff: Incoming delivery scheduled for 14:30 today at Dock B2. Truck will arrive, unload by 16:00. Receiver is John Smith from Procurement, Order #123456789. Goods weigh 25 tons and span 12 pallets. No forklift license required for this move. Thanks for your cooperation.",
+  "after": "Attention all staff: Incoming delivery scheduled for 14:30 today at Dock B2. Truck will arrive, unload by 16:00. Receiver is John Smith from Procurement, Order #123456789. Goods weigh 25 tons and span 12 pallets. A forklift license is required for this move. Thanks for your cooperation.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x58",
+  "domain": "delivery",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "The place changed. Update it, and improve the wording of the rest a little.",
+  "before": "Attention all staff: Incoming delivery scheduled for 14:30 today at Dock B2. Truck will arrive, unload by 16:00. Receiver is John Smith from Procurement, Order #123456789. Goods weigh 25 tons and span 12 pallets. No forklift license required for this move. Thanks for your cooperation.",
+  "after": "Attention all staff:\n\nAn incoming delivery is scheduled for 14:30 today at Dock B2. The truck will arrive and unload by 16:00. The receiver is John Smith from Procurement, with Order #123456789. The goods weigh 25 tons and span 12 pallets. No forklift license is required for this move.\n\nThank you for your cooperation.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x59",
+  "domain": "delivery",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "Remove one detail that you think the reader does not need.",
+  "before": "Attention all staff: Incoming delivery scheduled for 14:30 today at Dock B2. Truck will arrive, unload by 16:00. Receiver is John Smith from Procurement, Order #123456789. Goods weigh 25 tons and span 12 pallets. No forklift license required for this move. Thanks for your cooperation.",
+  "after": "Attention all staff: Incoming delivery scheduled for 14:30 today at Dock B2. Truck will arrive, unload by 16:00. Receiver is John Smith from Procurement, Order #123456789. Goods weigh 25 tons and span 12 pallets. Thanks for your cooperation.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x60",
+  "domain": "booking",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "The yes/no rule in the text (permit, valve, licence, training or overtime) is now the opposite. Update the text.",
+  "before": "Hi Alex,\n\nJust wanted to confirm the setup for the new robot cell we\u2019ll be rolling out next week! It\u2019s Cell No. 4, starting from Monday, May 15th, and wrapping up on Friday, May 19th. The robot will feature a 5-finger precision gripper, with a maximum operation speed of 3 meters per second. Only 2 people can enter at a time, so please make sure everyone gets safety training before using the cell. Look forward to our collaborative efforts!\n\nBest,\n[Your Name]",
+  "after": "Hi Alex,\n\nJust wanted to confirm the setup for the new robot cell we\u2019ll be rolling out next week! It\u2019s Cell No. 4, starting from Monday, May 15th, and wrapping up on Friday, May 19th. The robot will feature a 5-finger precision gripper, with a maximum operation speed of 3 meters per second. Only one person can enter at a time, so please make sure everyone gets safety training before using the cell. Look forward to our collaborative efforts!\n\nBest,\n[Your Name]",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x61",
+  "domain": "booking",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "The place changed. Update it, and improve the wording of the rest a little.",
+  "before": "Hi Alex,\n\nJust wanted to confirm the setup for the new robot cell we\u2019ll be rolling out next week! It\u2019s Cell No. 4, starting from Monday, May 15th, and wrapping up on Friday, May 19th. The robot will feature a 5-finger precision gripper, with a maximum operation speed of 3 meters per second. Only 2 people can enter at a time, so please make sure everyone gets safety training before using the cell. Look forward to our collaborative efforts!\n\nBest,\n[Your Name]",
+  "after": "Hi Alex,\n\nI wanted to confirm the setup for the new robot cell that will be operational starting Monday, May 15th, and concluding on Friday, May 19th. This will be Cell No. 4, featuring a 5-finger precision gripper with a maximum operation speed of 3 meters per second. Access is limited to two individuals at a time, so please ensure all users complete the necessary safety training before using the cell. I look forward to our collaborative efforts!\n\nBest regards,\n[Your Name]",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x62",
+  "domain": "booking",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "Remove one detail that you think the reader does not need.",
+  "before": "Hi Alex,\n\nJust wanted to confirm the setup for the new robot cell we\u2019ll be rolling out next week! It\u2019s Cell No. 4, starting from Monday, May 15th, and wrapping up on Friday, May 19th. The robot will feature a 5-finger precision gripper, with a maximum operation speed of 3 meters per second. Only 2 people can enter at a time, so please make sure everyone gets safety training before using the cell. Look forward to our collaborative efforts!\n\nBest,\n[Your Name]",
+  "after": "Hi Alex,\n\nJust wanted to confirm the setup for the new robot cell we\u2019ll be rolling out next week! It\u2019s Cell No. 4, starting from Monday, May 15th, and wrapping up on Friday, May 19th. The robot will feature a 5-finger precision gripper, with a maximum operation speed of 3 meters per second. Only 2 people can enter at a time, so please make sure everyone gets safety training before using the cell. Look forward to our collaborative efforts!\n\nBest,\n[Your Name]",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x63",
+  "domain": "booking",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "Another person takes over from the person named. Pick a new name and update the text.",
+  "before": "Hi Alex,\n\nJust wanted to confirm the setup for the new robot cell we\u2019ll be rolling out next week! It\u2019s Cell No. 4, starting from Monday, May 15th, and wrapping up on Friday, May 19th. The robot will feature a 5-finger precision gripper, with a maximum operation speed of 3 meters per second. Only 2 people can enter at a time, so please make sure everyone gets safety training before using the cell. Look forward to our collaborative efforts!\n\nBest,\n[Your Name]",
+  "after": "Hi Jordan,\n\nJust wanted to confirm the setup for the new robot cell we\u2019ll be rolling out next week! It\u2019s Cell No. 4, starting from Monday, May 15th, and wrapping up on Friday, May 19th. The robot will feature a 5-finger precision gripper, with a maximum operation speed of 3 meters per second. Only 2 people can enter at a time, so please make sure everyone gets safety training before using the cell. Look forward to our collaborative efforts!\n\nBest,\n[Your Name]",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x64",
+  "domain": "booking",
+  "style": "a short formal memo",
+  "instruction": "Change one quantity in the text to a different value and leave the rest alone.",
+  "before": "To: Robotics Department  \nSubject: Confirmation of Robot Cell Booking  \n\nConfirmation of booking for the new robot cell (Cell No. 456) from March 15 to April 30, 2023. The cell will be supervised by Senior Engineer Li. A Model B-900 gripper will be mounted. Maximum operating speed is set at 2 m/s. Up to 5 authorized personnel may enter per shift. Safety training is mandatory for all users prior to operation. Please refer to the attached schedule for details.\n\nQwen",
+  "after": "To: Robotics Department  \nSubject: Confirmation of Robot Cell Booking  \n\nConfirmation of booking for the new robot cell (Cell No. 456) from March 15 to April 30, 2023. The cell will be supervised by Senior Engineer Li. A Model B-900 gripper will be mounted. Maximum operating speed is set at 3 m/s. Up to 5 authorized personnel may enter per shift. Safety training is mandatory for all users prior to operation. Please refer to the attached schedule for details.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x65",
+  "domain": "booking",
+  "style": "a short formal memo",
+  "instruction": "The code or number of the part, batch, order, gripper or product was wrong. Correct it to a new one.",
+  "before": "To: Robotics Department  \nSubject: Confirmation of Robot Cell Booking  \n\nConfirmation of booking for the new robot cell (Cell No. 456) from March 15 to April 30, 2023. The cell will be supervised by Senior Engineer Li. A Model B-900 gripper will be mounted. Maximum operating speed is set at 2 m/s. Up to 5 authorized personnel may enter per shift. Safety training is mandatory for all users prior to operation. Please refer to the attached schedule for details.\n\nQwen",
+  "after": "To: Robotics Department  \nSubject: Confirmation of Robot Cell Booking  \n\nConfirmation of booking for the new robot cell (Cell No. 789) from March 15 to April 30, 2023. The cell will be supervised by Senior Engineer Li. A Model B-900 gripper will be mounted. Maximum operating speed is set at 2 m/s. Up to 5 authorized personnel may enter per shift. Safety training is mandatory for all users prior to operation. Please refer to the attached schedule for details.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x66",
+  "domain": "booking",
+  "style": "a short formal memo",
+  "instruction": "Make this text shorter and easier to read.",
+  "before": "To: Robotics Department  \nSubject: Confirmation of Robot Cell Booking  \n\nConfirmation of booking for the new robot cell (Cell No. 456) from March 15 to April 30, 2023. The cell will be supervised by Senior Engineer Li. A Model B-900 gripper will be mounted. Maximum operating speed is set at 2 m/s. Up to 5 authorized personnel may enter per shift. Safety training is mandatory for all users prior to operation. Please refer to the attached schedule for details.\n\nQwen",
+  "after": "To: Robotics Department  \nSubject: Robot Cell Booking Confirmation  \n\nWe have confirmed the booking for Cell No. 456 from March 15 to April 30, 2023. It will be supervised by Senior Engineer Li and equipped with a Model B-900 gripper. Max speed is 2 m/s. Up to 5 authorized personnel can enter per shift. Mandatory safety training is required. Details are in the attached schedule.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x67",
+  "domain": "booking",
+  "style": "a short formal memo",
+  "instruction": "Rewrite this in a more polite tone.",
+  "before": "To: Robotics Department  \nSubject: Confirmation of Robot Cell Booking  \n\nConfirmation of booking for the new robot cell (Cell No. 456) from March 15 to April 30, 2023. The cell will be supervised by Senior Engineer Li. A Model B-900 gripper will be mounted. Maximum operating speed is set at 2 m/s. Up to 5 authorized personnel may enter per shift. Safety training is mandatory for all users prior to operation. Please refer to the attached schedule for details.\n\nQwen",
+  "after": "To: Robotics Department\n\nSubject: Confirmation of Booking for New Robot Cell\n\nI hope this message finds you well. I am writing to confirm the booking for the new robot cell (Cell No. 456) from March 15 to April 30, 2023. This cell will be supervised by Senior Engineer Li. We plan to mount a Model B-900 gripper, and the maximum operating speed will be set at 2 m/s. Up to five authorized personnel may enter per shift. \n\nSafety training is mandatory for all users before they can operate the cell. For your convenience, please find the detailed schedule attached to this email.\n\nThank you for your attention to this matter. If you have any questions or need further information, please do not hesitate to contact me.\n\nBest regards,\n\n[Your Name]",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x68",
+  "domain": "booking",
+  "style": "a chat message in full sentences",
+  "instruction": "Fix the grammar and vary the sentence openings.",
+  "before": "The robotic cell C-45 has been confirmed for your project. It will be operational from May 15th to June 30th. The cell will be supervised by Engineer Zhang. It is equipped with a Model X300 gripper. The speed limit is set to 5 meters per second to ensure safety. Only two personnel may enter the cell at any given time, and safety training is mandatory for all users. Please attend the scheduled training session on May 10th to proceed.",
+  "after": "C-45 robotic cell has been confirmed for your project. Operational from May 15th to June 30th, it will be supervised by Engineer Zhang. Equipped with a Model X300 gripper, the cell has its speed limit set to 5 meters per second for safety reasons. Only two personnel may enter the cell at any given time, and safety training is mandatory for all users. Attend the scheduled training session on May 10th to proceed.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x69",
+  "domain": "booking",
+  "style": "a chat message in full sentences",
+  "instruction": "Something came up: move the start (or the first time mentioned) 40 minutes later. Update the text.",
+  "before": "The robotic cell C-45 has been confirmed for your project. It will be operational from May 15th to June 30th. The cell will be supervised by Engineer Zhang. It is equipped with a Model X300 gripper. The speed limit is set to 5 meters per second to ensure safety. Only two personnel may enter the cell at any given time, and safety training is mandatory for all users. Please attend the scheduled training session on May 10th to proceed.",
+  "after": "The robotic cell C-45 has been confirmed for your project. It will be operational from May 15th to June 30th. The cell will be supervised by Engineer Zhang. It is equipped with a Model X300 gripper. The speed limit is set to 5 meters per second to ensure safety. Only two personnel may enter the cell at any given time, and safety training is mandatory for all users. Please attend the scheduled training session on May 24th to proceed.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x70",
+  "domain": "booking",
+  "style": "a chat message in full sentences",
+  "instruction": "The yes/no rule in the text (permit, valve, licence, training or overtime) is now the opposite. Update the text.",
+  "before": "The robotic cell C-45 has been confirmed for your project. It will be operational from May 15th to June 30th. The cell will be supervised by Engineer Zhang. It is equipped with a Model X300 gripper. The speed limit is set to 5 meters per second to ensure safety. Only two personnel may enter the cell at any given time, and safety training is mandatory for all users. Please attend the scheduled training session on May 10th to proceed.",
+  "after": "The robotic cell C-45 has been confirmed for your project. It will be operational from May 15th to June 30th. The cell will be supervised by Engineer Zhang. It is equipped with a Model X300 gripper. The speed limit is set to 5 meters per second to ensure safety. No personnel may enter the cell at any given time, and safety training is mandatory for all users. Please attend the scheduled training session on May 10th to proceed.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x71",
+  "domain": "booking",
+  "style": "a chat message in full sentences",
+  "instruction": "The place changed. Update it, and improve the wording of the rest a little.",
+  "before": "The robotic cell C-45 has been confirmed for your project. It will be operational from May 15th to June 30th. The cell will be supervised by Engineer Zhang. It is equipped with a Model X300 gripper. The speed limit is set to 5 meters per second to ensure safety. Only two personnel may enter the cell at any given time, and safety training is mandatory for all users. Please attend the scheduled training session on May 10th to proceed.",
+  "after": "The robotic cell C-45 has been confirmed for your project. It will be operational from May 15th to June 30th and will be supervised by Engineer Zhang. Equipped with a Model X300 gripper, the cell operates at a speed limit of 5 meters per second to ensure safety. Access is restricted to two personnel at any given time, and all users must complete mandatory safety training. Kindly attend the scheduled training session on May 10th to proceed.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x72",
+  "domain": "booking",
+  "style": "a paragraph from a printed notice",
+  "instruction": "Remove one detail that you think the reader does not need.",
+  "before": "The robot cell booked from March 15 to April 10 operates Cell B-2. It will be supervised by Engineer Johnson. The KGP600 gripper has been mounted on this cell. Speed limits are set at 50% to ensure safety and efficiency. Up to four people may enter at any time. All individuals entering the cell must have completed the required safety training to operate the equipment safely.",
+  "after": "The robot cell booked from March 15 to April 10 operates Cell B-2. It will be supervised by Engineer Johnson. The KGP600 gripper has been mounted on this cell. Speed limits are set at 50% to ensure safety and efficiency. Up to four people may enter at any time. All individuals entering the cell must have completed the required safety training to operate the equipment safely.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x73",
+  "domain": "booking",
+  "style": "a paragraph from a printed notice",
+  "instruction": "Another person takes over from the person named. Pick a new name and update the text.",
+  "before": "The robot cell booked from March 15 to April 10 operates Cell B-2. It will be supervised by Engineer Johnson. The KGP600 gripper has been mounted on this cell. Speed limits are set at 50% to ensure safety and efficiency. Up to four people may enter at any time. All individuals entering the cell must have completed the required safety training to operate the equipment safely.",
+  "after": "The robot cell booked from March 15 to April 10 now operates Cell C-3. It will be supervised by Engineer Lee. The KGP600 gripper has been mounted on this cell. Speed limits are set at 50% to ensure safety and efficiency. Up to four people may enter at any time. All individuals entering the cell must have completed the required safety training to operate the equipment safely.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x74",
+  "domain": "booking",
+  "style": "a paragraph from a printed notice",
+  "instruction": "Change one quantity in the text to a different value and leave the rest alone.",
+  "before": "The robot cell booked from March 15 to April 10 operates Cell B-2. It will be supervised by Engineer Johnson. The KGP600 gripper has been mounted on this cell. Speed limits are set at 50% to ensure safety and efficiency. Up to four people may enter at any time. All individuals entering the cell must have completed the required safety training to operate the equipment safely.",
+  "after": "The robot cell booked from March 15 to April 10 operates Cell B-2. It will be supervised by Engineer Johnson. The KGP600 gripper has been mounted on this cell. Speed limits are set at 70% to ensure safety and efficiency. Up to four people may enter at any time. All individuals entering the cell must have completed the required safety training to operate the equipment safely.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x75",
+  "domain": "booking",
+  "style": "a paragraph from a printed notice",
+  "instruction": "The code or number of the part, batch, order, gripper or product was wrong. Correct it to a new one.",
+  "before": "The robot cell booked from March 15 to April 10 operates Cell B-2. It will be supervised by Engineer Johnson. The KGP600 gripper has been mounted on this cell. Speed limits are set at 50% to ensure safety and efficiency. Up to four people may enter at any time. All individuals entering the cell must have completed the required safety training to operate the equipment safely.",
+  "after": "The robot cell booked from March 15 to April 10 operates Cell B-42. It will be supervised by Engineer Johnson. The KGP600 gripper has been mounted on this cell. Speed limits are set at 50% to ensure safety and efficiency. Up to four people may enter at any time. All individuals entering the cell must have completed the required safety training to operate the equipment safely.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x76",
+  "domain": "booking",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "Make this text shorter and easier to read.",
+  "before": "Just booked Robot Cell 3 for the project starting tomorrow until next Friday, May 19. Gripper A will be mounted. Supervised by Mr. Tanaka. Speed limit set at 50% to ensure precision. Max 3 people allowed in at once, including me. Safety training required for all users entering the area. Hopefully, everything goes smoothly!",
+  "after": "Booked Robot Cell 3 for the project from tomorrow to May 19. Gripper A will be mounted. Supervised by Mr. Tanaka. Speed limit set at 50%. Max 3 people allowed in at once, including me. Safety training required for all users. Fingers crossed for a smooth run!",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x77",
+  "domain": "booking",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "Rewrite this in a more polite tone.",
+  "before": "Just booked Robot Cell 3 for the project starting tomorrow until next Friday, May 19. Gripper A will be mounted. Supervised by Mr. Tanaka. Speed limit set at 50% to ensure precision. Max 3 people allowed in at once, including me. Safety training required for all users entering the area. Hopefully, everything goes smoothly!",
+  "after": "I have just booked Robot Cell 3 for your project, which will run from tomorrow until next Friday, May 19. The gripper will be mounted during this time. It will be supervised by Mr. Tanaka. To ensure precision, the speed limit has been set at 50%. For safety reasons, only three people, including myself, will be allowed in at any one time. All users entering the area will need to complete safety training. Fingers crossed that everything goes smoothly!",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x78",
+  "domain": "booking",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "Fix the grammar and vary the sentence openings.",
+  "before": "Just booked Robot Cell 3 for the project starting tomorrow until next Friday, May 19. Gripper A will be mounted. Supervised by Mr. Tanaka. Speed limit set at 50% to ensure precision. Max 3 people allowed in at once, including me. Safety training required for all users entering the area. Hopefully, everything goes smoothly!",
+  "after": "I just booked Robot Cell 3 for the project starting tomorrow until next Friday, May 19. Gripper A will be mounted. It will be supervised by Mr. Tanaka. The speed limit is set at 50% to ensure precision. Only max 3 people are allowed in at once, including me. Safety training is required for all users entering the area. Fingers crossed; I hope everything goes smoothly!",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x79",
+  "domain": "booking",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "Something came up: move the start (or the first time mentioned) 40 minutes later. Update the text.",
+  "before": "Just booked Robot Cell 3 for the project starting tomorrow until next Friday, May 19. Gripper A will be mounted. Supervised by Mr. Tanaka. Speed limit set at 50% to ensure precision. Max 3 people allowed in at once, including me. Safety training required for all users entering the area. Hopefully, everything goes smoothly!",
+  "after": "Just booked Robot Cell 3 for the project starting at 40 minutes later tomorrow until next Friday, May 19. Gripper A will be mounted. Supervised by Mr. Tanaka. Speed limit set at 50% to ensure precision. Max 3 people allowed in at once, including me. Safety training required for all users entering the area. Hopefully, everything goes smoothly!",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x80",
+  "domain": "production",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "Rewrite this in a more polite tone.",
+  "before": "Hi Jane,\n\nHope you\u2019re doing well! We\u2019ve got a busy week ahead. Starting the run for Product Z-21 on Line B on Monday at 8 AM. Tooling change will be on Wednesday at 4 PM. Team Leader is Alex. Plan to produce 500 units with a cutting speed of 3 mm/min. No overtime needed this week \u2013 everyone\u2019s schedule should cover it.\n\nLooking forward to a smooth production run!\n\nBest,\nQwen",
+  "after": "Hello Jane,\n\nI hope you are well! We have an upcoming busy week ahead. The production for Product Z-21 on Line B will start on Monday at 8 AM. The tooling change is scheduled for Wednesday at 4 PM. Our team leader for this run will be Alex. We plan to produce 500 units with a cutting speed of 3 mm/min. There is no need for overtime this week as everyone's schedules should accommodate the workload.\n\nI look forward to a smooth production run!\n\nBest regards,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x81",
+  "domain": "production",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "Fix the grammar and vary the sentence openings.",
+  "before": "Hi Jane,\n\nHope you\u2019re doing well! We\u2019ve got a busy week ahead. Starting the run for Product Z-21 on Line B on Monday at 8 AM. Tooling change will be on Wednesday at 4 PM. Team Leader is Alex. Plan to produce 500 units with a cutting speed of 3 mm/min. No overtime needed this week \u2013 everyone\u2019s schedule should cover it.\n\nLooking forward to a smooth production run!\n\nBest,\nQwen",
+  "after": "Hi Jane,\n\nI hope you're doing well! We have a busy week ahead. On Monday at 8 AM, we'll start running Product Z-21 on Line B. The tooling change will occur on Wednesday at 4 PM. Our team leader is Alex. We plan to produce 500 units with a cutting speed of 3 mm/min. There's no need for overtime this week\u2014everyone's schedule should cover it.\n\nLooking forward to a smooth production run!\n\nBest,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x82",
+  "domain": "production",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "Something came up: move the start (or the first time mentioned) 40 minutes later. Update the text.",
+  "before": "Hi Jane,\n\nHope you\u2019re doing well! We\u2019ve got a busy week ahead. Starting the run for Product Z-21 on Line B on Monday at 8 AM. Tooling change will be on Wednesday at 4 PM. Team Leader is Alex. Plan to produce 500 units with a cutting speed of 3 mm/min. No overtime needed this week \u2013 everyone\u2019s schedule should cover it.\n\nLooking forward to a smooth production run!\n\nBest,\nQwen",
+  "after": "Hi Jane,\n\nHope you\u2019re doing well! We\u2019ve got a busy week ahead. Starting the run for Product Z-21 on Line B on Monday at 8:40 AM. Tooling change will be on Wednesday at 4 PM. Team Leader is Alex. Plan to produce 500 units with a cutting speed of 3 mm/min. No overtime needed this week \u2013 everyone\u2019s schedule should cover it.\n\nLooking forward to a smooth production run!\n\nBest,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x83",
+  "domain": "production",
+  "style": "a friendly e-mail to a colleague",
+  "instruction": "The yes/no rule in the text (permit, valve, licence, training or overtime) is now the opposite. Update the text.",
+  "before": "Hi Jane,\n\nHope you\u2019re doing well! We\u2019ve got a busy week ahead. Starting the run for Product Z-21 on Line B on Monday at 8 AM. Tooling change will be on Wednesday at 4 PM. Team Leader is Alex. Plan to produce 500 units with a cutting speed of 3 mm/min. No overtime needed this week \u2013 everyone\u2019s schedule should cover it.\n\nLooking forward to a smooth production run!\n\nBest,\nQwen",
+  "after": "Hi Jane,\n\nHope you\u2019re doing well! We\u2019ve got a busy week ahead. Starting the run for Product Z-21 on Line B on Monday at 8 AM. Tooling change will be on Wednesday at 4 PM. Team Leader is Alex. Plan to produce 500 units with a cutting speed of 3 mm/min. Overtime is required this week \u2013 everyone\u2019s schedule won\u2019t cover it.\n\nLooking forward to a smooth production run!\n\nBest,\nQwen",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x84",
+  "domain": "production",
+  "style": "a short formal memo",
+  "instruction": "The place changed. Update it, and improve the wording of the rest a little.",
+  "before": "TO: Production Department  \nFROM: Planning Department  \nDATE: June 15, 2023  \nSUBJECT: Production Plan for Product Code 5234\n\nThe production run for product code 5234 will commence on June 20, 2023, at 8 AM. Tooling change will occur on June 22, 2023, from 12 PM to 2 PM, with Line Leader Li Jing overseeing the process. The production will be executed on Assembly Line 3, with Team Leader Zhang Wei in charge. Cutting speed will be set at 150 mm/min, aiming to produce 2,000 units. Overtime approval has been granted for the period June 21-22, 2023, to ensure timely delivery.",
+  "after": "TO: Production Department  \nFROM: Planning Department  \nDATE: June 15, 2023  \nSUBJECT: Production Plan for Product Code 5234\n\nThe production run for product code 5234 is scheduled to begin on June 20, 2023, at 8:00 AM. A tooling change will take place on June 22, 2023, from 12:00 PM to 2:00 PM, under the supervision of Line Leader Li Jing. Production will be carried out on Assembly Line 3, with Team Leader Zhang Wei overseeing the operation. The cutting speed will be set at 150 mm/min, with the goal of producing 2,000 units. Overtime approval has been granted for June 21-22, 2023, to ensure timely delivery.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x85",
+  "domain": "production",
+  "style": "a short formal memo",
+  "instruction": "Remove one detail that you think the reader does not need.",
+  "before": "TO: Production Department  \nFROM: Planning Department  \nDATE: June 15, 2023  \nSUBJECT: Production Plan for Product Code 5234\n\nThe production run for product code 5234 will commence on June 20, 2023, at 8 AM. Tooling change will occur on June 22, 2023, from 12 PM to 2 PM, with Line Leader Li Jing overseeing the process. The production will be executed on Assembly Line 3, with Team Leader Zhang Wei in charge. Cutting speed will be set at 150 mm/min, aiming to produce 2,000 units. Overtime approval has been granted for the period June 21-22, 2023, to ensure timely delivery.",
+  "after": "TO: Production Department  \nFROM: Planning Department  \nDATE: June 15, 2023  \nSUBJECT: Production Plan for Product Code 5234\n\nThe production run for product code 5234 will commence on June 20, 2023, at 8 AM. Tooling change will occur on June 22, 2023, from 12 PM to 2 PM, with Line Leader Li Jing overseeing the process. The production will be executed on Assembly Line 3, with Team Leader Zhang Wei in charge. Cutting speed will be set at 150 mm/min, aiming to produce 2,000 units. Overtime approval has been granted for the period June 21-22, 2023, to ensure timely delivery.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x86",
+  "domain": "production",
+  "style": "a short formal memo",
+  "instruction": "Another person takes over from the person named. Pick a new name and update the text.",
+  "before": "TO: Production Department  \nFROM: Planning Department  \nDATE: June 15, 2023  \nSUBJECT: Production Plan for Product Code 5234\n\nThe production run for product code 5234 will commence on June 20, 2023, at 8 AM. Tooling change will occur on June 22, 2023, from 12 PM to 2 PM, with Line Leader Li Jing overseeing the process. The production will be executed on Assembly Line 3, with Team Leader Zhang Wei in charge. Cutting speed will be set at 150 mm/min, aiming to produce 2,000 units. Overtime approval has been granted for the period June 21-22, 2023, to ensure timely delivery.",
+  "after": "TO: Production Department  \nFROM: Planning Department  \nDATE: June 15, 2023  \nSUBJECT: Production Plan for Product Code 5234\n\nThe production run for product code 5234 will commence on June 20, 2023, at 8 AM. Tooling change will occur on June 22, 2023, from 12 PM to 2 PM, with Line Leader Wang Lei overseeing the process. The production will be executed on Assembly Line 3, with Team Leader Zhao Hua in charge. Cutting speed will be set at 150 mm/min, aiming to produce 2,000 units. Overtime approval has been granted for the period June 21-22, 2023, to ensure timely delivery.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x87",
+  "domain": "production",
+  "style": "a short formal memo",
+  "instruction": "Change one quantity in the text to a different value and leave the rest alone.",
+  "before": "TO: Production Department  \nFROM: Planning Department  \nDATE: June 15, 2023  \nSUBJECT: Production Plan for Product Code 5234\n\nThe production run for product code 5234 will commence on June 20, 2023, at 8 AM. Tooling change will occur on June 22, 2023, from 12 PM to 2 PM, with Line Leader Li Jing overseeing the process. The production will be executed on Assembly Line 3, with Team Leader Zhang Wei in charge. Cutting speed will be set at 150 mm/min, aiming to produce 2,000 units. Overtime approval has been granted for the period June 21-22, 2023, to ensure timely delivery.",
+  "after": "TO: Production Department  \nFROM: Planning Department  \nDATE: June 15, 2023  \nSUBJECT: Production Plan for Product Code 5234\n\nThe production run for product code 5234 will commence on June 20, 2023, at 8 AM. Tooling change will occur on June 22, 2023, from 12 PM to 2 PM, with Line Leader Li Jing overseeing the process. The production will be executed on Assembly Line 3, with Team Leader Zhang Wei in charge. Cutting speed will be set at 120 mm/min, aiming to produce 2,000 units. Overtime approval has been granted for the period June 21-22, 2023, to ensure timely delivery.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x88",
+  "domain": "production",
+  "style": "a chat message in full sentences",
+  "instruction": "The code or number of the part, batch, order, gripper or product was wrong. Correct it to a new one.",
+  "before": "The production plan for Product Code 4567 begins on March 1st at 8 AM. Tooling change will occur on March 3rd at 4 PM, led by the team under Team Leader Zhang Wei. The cutting process will take place on Line 5. For this run, the cutting speed will be set at 100 mm/min. We aim to produce 1,500 units by March 7th, with no overtime approved for this schedule unless necessary due to unexpected delays.",
+  "after": "The production plan for Product Code 4568 begins on March 1st at 8 AM. Tooling change will occur on March 3rd at 4 PM, led by the team under Team Leader Zhang Wei. The cutting process will take place on Line 5. For this run, the cutting speed will be set at 100 mm/min. We aim to produce 1,500 units by March 7th, with no overtime approved for this schedule unless necessary due to unexpected delays.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x89",
+  "domain": "production",
+  "style": "a chat message in full sentences",
+  "instruction": "Make this text shorter and easier to read.",
+  "before": "The production plan for Product Code 4567 begins on March 1st at 8 AM. Tooling change will occur on March 3rd at 4 PM, led by the team under Team Leader Zhang Wei. The cutting process will take place on Line 5. For this run, the cutting speed will be set at 100 mm/min. We aim to produce 1,500 units by March 7th, with no overtime approved for this schedule unless necessary due to unexpected delays.",
+  "after": "Product Code 4567 production starts on March 1st at 8 AM. A tooling change will occur on March 3rd at 4 PM, led by Team Leader Zhang Wei. Cutting will be done on Line 5 at 100 mm/min. We aim to produce 1,500 units by March 7th, with no overtime unless needed due to delays.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x90",
+  "domain": "production",
+  "style": "a chat message in full sentences",
+  "instruction": "Rewrite this in a more polite tone.",
+  "before": "The production plan for Product Code 4567 begins on March 1st at 8 AM. Tooling change will occur on March 3rd at 4 PM, led by the team under Team Leader Zhang Wei. The cutting process will take place on Line 5. For this run, the cutting speed will be set at 100 mm/min. We aim to produce 1,500 units by March 7th, with no overtime approved for this schedule unless necessary due to unexpected delays.",
+  "after": "We would like to inform you that the production plan for Product Code 4567 will commence on March 1st at 8 AM. A tooling change will be conducted on March 3rd at 4 PM, and it will be managed by the team led by Team Leader Zhang Wei. The cutting process will be carried out on Line 5, and the cutting speed will be set at 100 mm/min for this run. Our goal is to produce 1,500 units by March 7th. Overtime has not been approved for this schedule; however, we will consider it necessary due to any unexpected delays.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x91",
+  "domain": "production",
+  "style": "a chat message in full sentences",
+  "instruction": "Fix the grammar and vary the sentence openings.",
+  "before": "The production plan for Product Code 4567 begins on March 1st at 8 AM. Tooling change will occur on March 3rd at 4 PM, led by the team under Team Leader Zhang Wei. The cutting process will take place on Line 5. For this run, the cutting speed will be set at 100 mm/min. We aim to produce 1,500 units by March 7th, with no overtime approved for this schedule unless necessary due to unexpected delays.",
+  "after": "On March 1st at 8 AM, the production plan for Product Code 4567 begins. Tooling change will occur on March 3rd at 4 PM, led by the team under Team Leader Zhang Wei. The cutting process will take place on Line 5. For this run, the cutting speed will be set at 100 mm/min. By March 7th, we aim to produce 1,500 units, with no overtime approved for this schedule unless necessary due to unexpected delays.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x92",
+  "domain": "production",
+  "style": "a paragraph from a printed notice",
+  "instruction": "Something came up: move the start (or the first time mentioned) 40 minutes later. Update the text.",
+  "before": "Production of part code 12345 will commence on March 15th at 8 AM in Line 3. The tooling change will be conducted by the maintenance team at 4 PM on March 16th. The product will be overseen by Team Leader Zhang Li. Cutting speed has been set at 200 RPM, and we aim to produce 500 units during this run. Overtime approval has been granted for March 17th to ensure the target is met. All personnel are expected to adhere to these schedules and ensure quality output.",
+  "after": "Production of part code 12345 will commence on March 15th at 8:40 AM in Line 3. The tooling change will be conducted by the maintenance team at 4 PM on March 16th. The product will be overseen by Team Leader Zhang Li. Cutting speed has been set at 200 RPM, and we aim to produce 500 units during this run. Overtime approval has been granted for March 17th to ensure the target is met. All personnel are expected to adhere to these schedules and ensure quality output.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x93",
+  "domain": "production",
+  "style": "a paragraph from a printed notice",
+  "instruction": "The yes/no rule in the text (permit, valve, licence, training or overtime) is now the opposite. Update the text.",
+  "before": "Production of part code 12345 will commence on March 15th at 8 AM in Line 3. The tooling change will be conducted by the maintenance team at 4 PM on March 16th. The product will be overseen by Team Leader Zhang Li. Cutting speed has been set at 200 RPM, and we aim to produce 500 units during this run. Overtime approval has been granted for March 17th to ensure the target is met. All personnel are expected to adhere to these schedules and ensure quality output.",
+  "after": "Production of part code 12345 will commence on March 15th at 8 AM in Line 3. The tooling change will be conducted by the maintenance team at 4 PM on March 16th. The product will be overseen by Team Leader Zhang Li. Cutting speed has been set at 200 RPM, and we aim to produce 500 units during this run. Overtime approval has not been granted for March 17th to ensure the target is met. All personnel are expected to adhere to these schedules and ensure quality output.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x94",
+  "domain": "production",
+  "style": "a paragraph from a printed notice",
+  "instruction": "The place changed. Update it, and improve the wording of the rest a little.",
+  "before": "Production of part code 12345 will commence on March 15th at 8 AM in Line 3. The tooling change will be conducted by the maintenance team at 4 PM on March 16th. The product will be overseen by Team Leader Zhang Li. Cutting speed has been set at 200 RPM, and we aim to produce 500 units during this run. Overtime approval has been granted for March 17th to ensure the target is met. All personnel are expected to adhere to these schedules and ensure quality output.",
+  "after": "Production of part code 12345 will begin on March 15th at 8:00 AM on Line 3. The tooling change will be performed by the maintenance team at 4:00 PM on March 16th. The production will be supervised by Team Leader Zhang Li. The cutting speed has been set at 200 RPM, and we aim to produce 500 units during this run. Overtime approval has been granted for March 17th to ensure our target is met. We expect all personnel to adhere to these schedules and maintain high-quality output.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x95",
+  "domain": "production",
+  "style": "a paragraph from a printed notice",
+  "instruction": "Remove one detail that you think the reader does not need.",
+  "before": "Production of part code 12345 will commence on March 15th at 8 AM in Line 3. The tooling change will be conducted by the maintenance team at 4 PM on March 16th. The product will be overseen by Team Leader Zhang Li. Cutting speed has been set at 200 RPM, and we aim to produce 500 units during this run. Overtime approval has been granted for March 17th to ensure the target is met. All personnel are expected to adhere to these schedules and ensure quality output.",
+  "after": "Production of part code 12345 will commence on March 15th at 8 AM in Line 3. The tooling change will be conducted by the maintenance team at 4 PM on March 16th. The product will be overseen by Team Leader Zhang Li. Cutting speed has been set at 200 RPM, and we aim to produce 500 units during this run. Overtime approval has been granted for March 17th to ensure the target is met. All personnel are expected to adhere to these schedules and ensure quality output.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x96",
+  "domain": "production",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "Another person takes over from the person named. Pick a new name and update the text.",
+  "before": "Starting run at 8 AM sharp, tooling change at 4 PM with 2 hours needed. Line A, supervised by Team Leader Wang. Product Code X9235, cutting speed set at 60 RPM. Run 500 units tonight. Overtime approved till midnight. Sleep-deprived but determined.",
+  "after": "Starting run at 8 AM sharp, tooling change at 4 PM with 2 hours needed. Line B, supervised by Team Leader Li. Product Code X9235, cutting speed set at 60 RPM. Run 500 units tonight. Overtime approved till midnight. Sleep-deprived but determined.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x97",
+  "domain": "production",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "Change one quantity in the text to a different value and leave the rest alone.",
+  "before": "Starting run at 8 AM sharp, tooling change at 4 PM with 2 hours needed. Line A, supervised by Team Leader Wang. Product Code X9235, cutting speed set at 60 RPM. Run 500 units tonight. Overtime approved till midnight. Sleep-deprived but determined.",
+  "after": "Starting run at 8 AM sharp, tooling change at 4 PM with 2 hours needed. Line A, supervised by Team Leader Wang. Product Code X9235, cutting speed set at 70 RPM. Run 500 units tonight. Overtime approved till midnight. Sleep-deprived but determined.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x98",
+  "domain": "production",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "The code or number of the part, batch, order, gripper or product was wrong. Correct it to a new one.",
+  "before": "Starting run at 8 AM sharp, tooling change at 4 PM with 2 hours needed. Line A, supervised by Team Leader Wang. Product Code X9235, cutting speed set at 60 RPM. Run 500 units tonight. Overtime approved till midnight. Sleep-deprived but determined.",
+  "after": "Starting run at 8 AM sharp, tooling change at 4 PM with 2 hours needed. Line A, supervised by Team Leader Wang. Product Code X9325, cutting speed set at 60 RPM. Run 500 units tonight. Overtime approved till midnight. Sleep-deprived but determined.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ {
+  "id": "x99",
+  "domain": "production",
+  "style": "notes dictated by a tired supervisor",
+  "instruction": "Make this text shorter and easier to read.",
+  "before": "Starting run at 8 AM sharp, tooling change at 4 PM with 2 hours needed. Line A, supervised by Team Leader Wang. Product Code X9235, cutting speed set at 60 RPM. Run 500 units tonight. Overtime approved till midnight. Sleep-deprived but determined.",
+  "after": "Run starts at 8 AM. Tool change at 4 PM (2 hours). Supervised by Team Leader Wang. Cutting speed: 60 RPM. Produce 500 units tonight. Overtime until midnight. Sleep-deprived but determined.",
+  "model": "Qwen/Qwen2.5-7B-Instruct"
+ }
+]

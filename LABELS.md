@@ -1,0 +1,7 @@
+# Where the labels come from
+
+**Templates (8,000 pairs) and known answers (1,141 pairs).** A program holds the facts of each document. A label is 1 if the answer computed from the facts differs before and after the edit. No person or model judges anything.
+
+For the known-answers test, Qwen2.5-7B-Instruct writes and revises the text. The parser in `scripts/known.py` keeps a pair only if every current fact is in the text and no second value of the same type is. Of 120 texts it kept 108, and of 240 revisions 163. Of the 77 others, 24 belonged to a rejected text and 53 failed the check themselves. Reasons are counted in `results/known_counts.json`. The parser favours values in common formats, which helps the rule-based baseline.
+
+**Free edits (751 pairs).** These labels were made by a language model, Claude Opus 5.6 (`claude-opus-5-6`), on 29 December 2026 in an interactive session. There was no fixed prompt template. The model was shown the instruction, the text before and after each edit and the changed sentences (`scripts/show_external.py` prints exactly this) and wrote down, for each of the eight questions, whether the answer had changed, and whether the instruction had asked for it. This was done before any prediction was computed. The result is the table in `scripts/external_labels.py`. One pair was left out as unclear (`x52-c`: "Order No." became "Batch No." with the same number). **No person has checked these labels.** 11 edits changed 13 answers without being asked to: nine changed one answer, two (`x1`, `x99`) changed two.

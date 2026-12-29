@@ -1,0 +1,106 @@
+REPLAY2 DONE {'main_17': 0.05, 'main_29': 0.1, 'main_43': 0.05, 'rules': 0.5, 'tfidf': 0.05, 'truth': 0.7} 0.1 [3846, 4464, 1514, 176] 5.29
+Recency 0.536 1.6 2.0
+Gaze only 0.765 1.43 2.0
+Oracle 0.992 0.0 0.78
+Task only/main_17 0.877 0.85 1.54
+LookBack/main_17 0.933 0.8 1.54
+Paragraph/main_17 0.904 0.83 1.54
+Position/main_17 0.896 0.83 1.54
+Arrival/main_17 0.932 0.8 1.54
+Error-aware/main_17 0.929 0.8 1.54
+LookBack strict/main_17 0.913 0.06 0.79
+Paragraph strict/main_17 0.644 0.16 0.7
+Position strict/main_17 0.368 0.04 0.37
+Arrival strict/main_17 0.911 0.06 0.79
+Task only B1/main_17 0.583 0.5 0.93
+LookBack B1/main_17 0.815 0.35 0.93
+Paragraph B1/main_17 0.703 0.41 0.93
+Task only B3/main_17 0.94 0.99 1.75
+LookBack B3/main_17 0.943 0.99 1.75
+Paragraph B3/main_17 0.941 0.99 1.75
+Task only/main_29 0.851 0.9 1.56
+LookBack/main_29 0.919 0.83 1.56
+Paragraph/main_29 0.887 0.86 1.56
+Position/main_29 0.875 0.87 1.56
+Arrival/main_29 0.919 0.83 1.56
+Error-aware/main_29 0.916 0.83 1.56
+LookBack strict/main_29 0.9 0.08 0.8
+Paragraph strict/main_29 0.633 0.18 0.71
+Position strict/main_29 0.364 0.05 0.38
+Arrival strict/main_29 0.898 0.08 0.8
+Task only B1/main_29 0.543 0.53 0.93
+LookBack B1/main_29 0.797 0.36 0.93
+Paragraph B1/main_29 0.677 0.44 0.93
+Task only B3/main_29 0.923 1.04 1.78
+LookBack B3/main_29 0.93 1.03 1.78
+Paragraph B3/main_29 0.927 1.03 1.78
+Task only/main_43 0.862 0.94 1.61
+LookBack/main_43 0.935 0.86 1.61
+Paragraph/main_43 0.902 0.9 1.61
+Position/main_43 0.887 0.91 1.61
+Arrival/main_43 0.935 0.86 1.61
+Error-aware/main_43 0.93 0.87 1.61
+LookBack strict/main_43 0.916 0.12 0.85
+Paragraph strict/main_43 0.643 0.21 0.75
+Position strict/main_43 0.367 0.08 0.41
+Arrival strict/main_43 0.914 0.12 0.85
+Task only B1/main_43 0.542 0.55 0.95
+LookBack B1/main_43 0.81 0.37 0.95
+Paragraph B1/main_43 0.688 0.45 0.95
+Task only B3/main_43 0.939 1.12 1.87
+LookBack B3/main_43 0.947 1.11 1.87
+Paragraph B3/main_43 0.943 1.11 1.87
+Task only/rules 0.932 0.93 1.65
+LookBack/rules 0.987 0.88 1.65
+Paragraph/rules 0.961 0.9 1.65
+Position/rules 0.961 0.9 1.65
+Arrival/rules 0.986 0.88 1.65
+Error-aware/rules 0.983 0.88 1.65
+LookBack strict/rules 0.967 0.08 0.84
+Paragraph strict/rules 0.679 0.18 0.74
+Position strict/rules 0.376 0.04 0.37
+Arrival strict/rules 0.964 0.08 0.84
+Task only B1/rules 0.663 0.49 0.96
+LookBack B1/rules 0.855 0.36 0.96
+Paragraph B1/rules 0.772 0.41 0.96
+Task only B3/rules 0.994 1.13 1.93
+LookBack B3/rules 1.0 1.12 1.93
+Paragraph B3/rules 0.998 1.13 1.93
+Task only/tfidf 0.508 1.52 1.93
+LookBack/tfidf 0.697 1.38 1.93
+Paragraph/tfidf 0.608 1.44 1.93
+Position/tfidf 0.58 1.46 1.93
+Arrival/tfidf 0.696 1.38 1.93
+Error-aware/tfidf 0.686 1.39 1.93
+LookBack strict/tfidf 0.687 0.77 1.31
+Paragraph strict/tfidf 0.49 0.73 1.14
+Position strict/tfidf 0.33 0.41 0.7
+Arrival strict/tfidf 0.686 0.77 1.31
+Task only B1/tfidf 0.262 0.78 1.0
+LookBack B1/tfidf 0.483 0.64 1.0
+Paragraph B1/tfidf 0.378 0.7 1.0
+Task only B3/tfidf 0.655 2.17 2.69
+LookBack B3/tfidf 0.761 2.08 2.69
+Paragraph B3/tfidf 0.713 2.12 2.69
+Task only/truth 0.948 0.82 1.56
+LookBack/truth 0.99 0.78 1.56
+Paragraph/truth 0.973 0.79 1.56
+Position/truth 0.975 0.79 1.56
+Arrival/truth 0.99 0.78 1.56
+Error-aware/truth 0.99 0.78 1.56
+LookBack strict/truth 0.97 0.0 0.77
+Paragraph strict/truth 0.682 0.11 0.68
+Position strict/truth 0.376 0.0 0.34
+Arrival strict/truth 0.967 0.0 0.77
+Task only B1/truth 0.706 0.44 0.94
+LookBack B1/truth 0.869 0.33 0.94
+Paragraph B1/truth 0.799 0.37 0.94
+Task only B3/truth 0.997 0.94 1.74
+LookBack B3/truth 1.0 0.93 1.74
+Paragraph B3/truth 0.999 0.94 1.74
+{'LookBack': {'wrong': 0.029015201586252478, 'missed': 0.0022415328399914025, 'n': [15130, 32567]}, 'Paragraph': {'wrong': 0.3972240581625909, 'missed': 0.12629348727239229, 'n': [15130, 32567]}, 'Position': {'wrong': 0.998876404494382, 'missed': 0.0003684711517794086, 'n': [15130, 32567]}, 'Arrival': {'wrong': 0.03384005287508262, 'missed': 0.0017502379709521908, 'n': [15130, 32567]}}
+CHECK new {'No gaze': 0.8630438746909533, 'Paragraph': 0.8976002434144996, 'LookBack': 0.9291195129426881, 'Error-aware': 0.9250145750992452} 
+CHECK old {'No gaze': 0.8630438746909533, 'Paragraph': 0.8976002434144997, 'LookBack': 0.9291195129426884, 'Error-aware': 0.9250145750992452}
+offset done
+drift done
+MORE DONE

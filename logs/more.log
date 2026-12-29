@@ -1,0 +1,5 @@
+CHECK new {'No gaze': 0.8630438746909533, 'Paragraph': 0.8790468664017863, 'LookBack': 0.9291195129426881, 'Error-aware': 0.9250145750992452} 
+CHECK old {'No gaze': 0.8630438746909533, 'Paragraph': 0.8790468664017862, 'LookBack': 0.9291195129426884, 'Error-aware': 0.9250145750992452}
+offset done
+drift done
+MORE DONE
