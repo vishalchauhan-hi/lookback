@@ -1,383 +1,392 @@
-"""Adaptive LookBack: training, choice of settings on development documents, tests. python scripts/adaptive.py fit | test SPLIT"""
+"""Adaptive LookBack: training, choice of the cutoffs on development documents, and tests.
 
-import json, pickle, sys, time, numpy as np, torch
+python scripts/adaptive.py fit          # writes models/adaptive.pkl
+python scripts/adaptive.py test test    # or: test fresh; writes results/adaptive_<split>.json
+"""
+
+from __future__ import annotations
+
+import pickle
+import sys
+import time
+
+import numpy as np
+import torch
 from sklearn.linear_model import LogisticRegression
-from adaptive_sim import NAMES, COND, SEED
 
-THR = json.load(open("results/replay.json"))["thr"]
-LOG = [
-    "sentence_s",
-    "paragraph_s",
-    "soft_s",
-    "near1_s",
-    "near2_s",
-    "near3_s",
-    "before_s",
-    "nearest",
-    "since_edit",
-]
-GROUP = dict(
-    gaze=["sentence_s", "paragraph_s", "soft_s", "near1_s", "near2_s", "near3_s", "nearest", "before_s"],
-    surroundings=["paragraph_s", "soft_s", "near1_s", "near2_s", "near3_s", "nearest"],
-    quality=["cover_since", "cover_all", "spread", "off_text"],
-    edit_and_text=["since_edit", "n_edits", "deleted", "length", "line", "in_paragraph", "n_changed"],
-    task=["task"],
-)
-dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+from adaptive_sim import CONDITIONS
+from lookback.corpus import MODELS, ROOT, SEEDS, load_json, save_json
+from lookback.inputs import NAMES, transform
+from lookback.session import LATEST
+from lookback.stats import resamples
 
-
-def load(split, cond):
-    z = dict(np.load(f"data/adaptive_{split}_{cond}.npz", allow_pickle=False))
-    S = len(z["doc"])
-    c = np.bincount(z["session"], minlength=S)
-    st = np.concatenate([[0], np.cumsum(c)[:-1]])
-    z["col"] = np.arange(len(z["y"])) - st[z["session"]]
-    z["S"] = S
-    z["M"] = int(c.max())
-    z["nt"] = np.bincount(z["session"], z["y"], minlength=S)
-    return z
+MODEL_FILE = ROOT / "models/adaptive.pkl"
+THRESHOLDS = [load_json("results/replay.json")["thr"][model] for model in MODELS]
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+VISIT_S = 0.2
+UNVISITED_FIRST = 10  # added to the score (at most 1) of statements without a visit
+SLOTS = 2
+TUNING = ("0.5", "2")  # gaze offsets of the development sessions on which every policy is tuned
+ALLOWED_LOSS = 0.02  # recall below LookBack that tuning accepts
+CUTOFFS = np.concatenate([np.arange(0.005, 0.1, 0.005), np.arange(0.1, 0.96, 0.01)])
+HIDE_AFTER_S = (0.2, 0.3, 0.4, 0.6, 0.8, 1.0, 1.5, 2.0, 3.0, 99.0)
+MAX_BESIDE_TEXT = (0.0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 1.0)
+# inputs removed together in the ablation
+GROUPS = {
+    "gaze": ("sentence_s", "paragraph_s", "soft_s", "near1_s", "near2_s", "near3_s", "nearest", "before_s"),
+    "surroundings": ("paragraph_s", "soft_s", "near1_s", "near2_s", "near3_s", "nearest"),
+    "quality": ("cover_since", "cover_all", "spread", "off_text"),
+    "edit_and_text": ("since_edit", "n_edits", "deleted", "length", "line", "in_paragraph", "n_changed"),
+    "task": ("task",),
+}
+Data = dict[str, np.ndarray]
 
 
-def inputs(z, s, drop=()):
-    X = z["X"].astype("f8").copy()
-    for n in LOG:
-        X[:, NAMES.index(n)] = np.log1p(5 * X[:, NAMES.index(n)])
-    p = np.clip(z["p"][:, s], 1e-5, 1 - 1e-5)
-    X = np.column_stack([X, np.log(p / (1 - p)), z["p"][:, s]])
-    cols = NAMES + ["task", "task"]
-    return X[:, [c not in drop for c in cols]]
+def load(split: str, condition: str, kind: str = "adaptive") -> Data:
+    """Rows of one simulated set, with the place of each row in its session and the targets per session."""
+    data = dict(np.load(ROOT / f"data/{kind}_{split}_{condition}.npz", allow_pickle=False))
+    data["S"] = sessions = len(data["doc"])
+    rows = np.bincount(data["session"], minlength=sessions)
+    first = np.concatenate([[0], np.cumsum(rows)[:-1]])
+    data["col"] = np.arange(len(data["y"])) - first[data["session"]]
+    data["M"] = int(rows.max())
+    data["nt"] = np.bincount(data["session"], data["y"], minlength=sessions)
+    return data
 
 
 class Net(torch.nn.Module):
-    def __init__(s, n):
+    """Two hidden layers of 64 units; the output is the logit of "this statement is a target"."""
+
+    def __init__(self, inputs: int):
         super().__init__()
-        s.f = torch.nn.Sequential(
-            torch.nn.Linear(n, 64),
-            torch.nn.ReLU(),
-            torch.nn.Dropout(0.1),
-            torch.nn.Linear(64, 64),
-            torch.nn.ReLU(),
-            torch.nn.Dropout(0.1),
-            torch.nn.Linear(64, 1),
-        )
+        nn = torch.nn
+        self.f = nn.Sequential(
+            nn.Linear(inputs, 64), nn.ReLU(), nn.Dropout(0.1),
+            nn.Linear(64, 64), nn.ReLU(), nn.Dropout(0.1),
+            nn.Linear(64, 1),
+        )  # fmt: skip
 
-    def forward(s, x):
-        return s.f(x)[:, 0]
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.f(x)[:, 0]
 
 
-def fit(tr, dv, s, drop=()):
-    torch.manual_seed(SEED[s])
-    X, V = inputs(tr, s, drop), inputs(dv, s, drop)
-    mu, sd = X.mean(0), X.std(0) + 1e-9
-    T = lambda a: torch.tensor(a, dtype=torch.float32, device=dev)
-    X, V = T((X - mu) / sd), T((V - mu) / sd)
-    y, yv = T(tr["y"]), T(dv["y"])
-    m = Net(X.shape[1]).to(dev)
-    o = torch.optim.AdamW(m.parameters(), lr=2e-3, weight_decay=1e-3)
-    best = 9
-    bad = 0
-    B = 4096
-    t = time.time()
-    L = torch.nn.functional.binary_cross_entropy_with_logits
-    for ep in range(60):
-        m.train()
-        for i in torch.randperm(len(X), device=dev).split(B):
-            o.zero_grad()
-            L(m(X[i]), y[i]).backward()
-            o.step()
-        m.eval()
+def tensor(values: np.ndarray) -> torch.Tensor:
+    return torch.tensor(values, dtype=torch.float32, device=DEVICE)
+
+
+def fit_network(train: Data, dev: Data, run: int, leave_out: tuple[str, ...] = ()) -> dict:
+    """Train on simulated sessions; stop when the development loss has not improved for 8 epochs."""
+    torch.manual_seed(SEEDS[run])
+    x = transform(train["X"], train["p"][:, run], leave_out)
+    x_dev = transform(dev["X"], dev["p"][:, run], leave_out)
+    mean, sd = x.mean(0), x.std(0) + 1e-9
+    x, x_dev, y, y_dev = map(tensor, ((x - mean) / sd, (x_dev - mean) / sd, train["y"], dev["y"]))
+    net = Net(x.shape[1]).to(DEVICE)
+    optimizer = torch.optim.AdamW(net.parameters(), lr=2e-3, weight_decay=1e-3)
+    loss = torch.nn.functional.binary_cross_entropy_with_logits
+    best, waited, start = 9.0, 0, time.time()
+    for epoch in range(60):
+        net.train()
+        for batch in torch.randperm(len(x), device=DEVICE).split(4096):
+            optimizer.zero_grad()
+            loss(net(x[batch]), y[batch]).backward()
+            optimizer.step()
+        net.eval()
         with torch.no_grad():
-            v = L(m(V), yv).item()
-        if v < best - 1e-5:
-            best = v
-            bad = 0
-            w = {k: q.detach().cpu().clone() for k, q in m.state_dict().items()}
-            e = ep
+            dev_loss = loss(net(x_dev), y_dev).item()
+        if dev_loss < best - 1e-5:
+            best, best_epoch, waited = dev_loss, epoch, 0
+            weights = {name: value.detach().cpu().clone() for name, value in net.state_dict().items()}
         else:
-            bad += 1
-            if bad == 8:
+            waited += 1
+            if waited == 8:
                 break
-    return dict(w=w, mu=mu, sd=sd, drop=list(drop), dev_loss=best, epoch=e, seconds=time.time() - t)
+    return {
+        "w": weights, "mu": mean, "sd": sd, "drop": list(leave_out),
+        "dev_loss": best, "epoch": best_epoch, "seconds": time.time() - start,
+    }  # fmt: skip
 
 
-def prob(f, z, s):
-    m = Net(len(f["mu"])).to(dev)
-    m.load_state_dict(f["w"])
-    m.eval()
+def network_probability(fitted: dict, data: Data, run: int) -> np.ndarray:
+    net = Net(len(fitted["mu"])).to(DEVICE)
+    net.load_state_dict(fitted["w"])
+    net.eval()
+    x = transform(data["X"], data["p"][:, run], tuple(fitted["drop"]))
     with torch.no_grad():
-        return (
-            torch.sigmoid(
-                m(
-                    torch.tensor(
-                        (inputs(z, s, f["drop"]) - f["mu"]) / f["sd"], dtype=torch.float32, device=dev
-                    )
-                )
-            )
-            .cpu()
-            .numpy()
-        )
+        return torch.sigmoid(net(tensor((x - fitted["mu"]) / fitted["sd"]))).cpu().numpy()
 
 
-def top2(z, key, ok):
-    """positions of the at most two items shown per session: (sessions x 2) hit, shown, key"""
-    K = np.full((z["S"], max(2, z["M"])), -np.inf)
-    K[z["session"][ok], z["col"][ok]] = key[ok]
-    Y = np.zeros(K.shape, bool)
-    Y[z["session"], z["col"]] = z["y"]
-    i = np.argsort(-K, 1, kind="stable")[:, :2]
-    k = np.take_along_axis(K, i, 1)
-    sh = np.isfinite(k)
-    return np.take_along_axis(Y, i, 1) & sh, sh, k, i
+def fit_logistic(train: Data, run: int, mean: np.ndarray, sd: np.ndarray) -> dict:
+    x = (transform(train["X"], train["p"][:, run]) - mean) / sd
+    model = LogisticRegression(max_iter=2000).fit(x, train["y"])
+    return {"coef": model.coef_[0], "b": float(model.intercept_[0]), "mu": mean, "sd": sd}
 
 
-def per_template(z, hit, sh):
-    """per template: recall (mean over documents of the mean over sessions), and the counts for everything else"""
-    F = len(z["fams"])
-    nt = z["nt"]
-    h = hit.sum(1)
-    n = sh.sum(1)
-    w = nt > 0
-    D = len(z["docs"])
-    r = np.bincount(z["doc"][w], h[w] / nt[w], D) / np.maximum(1, np.bincount(z["doc"][w], minlength=D))
-    has = np.bincount(z["doc"][w], minlength=D) > 0
-    fd = z["fam"][:: z["S"] // D]
-    rec = np.bincount(fd[has], r[has], F) / np.bincount(fd[has], minlength=F)
-    b = lambda v: np.bincount(z["fam"], v, F)
-    return dict(
-        rec=rec,
-        empty=b((~w) & (n > 0)),
-        none=b(~w),
-        hit=b(h),
-        shown=b(n),
-        miss=b(nt - h),
-        ses=b(np.ones(z["S"])),
+def logistic_probability(fitted: dict, data: Data, run: int) -> np.ndarray:
+    x = (transform(data["X"], data["p"][:, run]) - fitted["mu"]) / fitted["sd"]
+    return 1 / (1 + np.exp(-(x @ fitted["coef"] + fitted["b"])))
+
+
+def fill_slots(data: Data, key: np.ndarray, allowed: np.ndarray) -> tuple[np.ndarray, ...]:
+    """The two allowed rows with the highest key per session.
+    Returns, each as sessions x 2: is a target, slot is filled, key."""
+    table = np.full((data["S"], max(SLOTS, data["M"])), -np.inf)
+    table[data["session"][allowed], data["col"][allowed]] = key[allowed]
+    target = np.zeros(table.shape, bool)
+    target[data["session"], data["col"]] = data["y"]
+    top = np.argsort(-table, 1, kind="stable")[:, :SLOTS]
+    keys = np.take_along_axis(table, top, 1)
+    filled = np.isfinite(keys)
+    return np.take_along_axis(target, top, 1) & filled, filled, keys
+
+
+def cut(slots: tuple[np.ndarray, ...], cutoff: float) -> tuple[np.ndarray, np.ndarray]:
+    """Leave out items below the cutoff."""
+    hit, filled, keys = slots
+    filled = filled & (keys >= cutoff)
+    return hit & filled, filled
+
+
+def per_template(data: Data, hit: np.ndarray, filled: np.ndarray) -> dict[str, np.ndarray]:
+    """Per template: recall (sessions averaged by document) and the counts behind the other measures."""
+    templates, documents, targets = len(data["fams"]), len(data["docs"]), data["nt"]
+    hits, items, relevant = hit.sum(1), filled.sum(1), targets > 0
+    doc = data["doc"][relevant]
+    sessions = np.bincount(doc, minlength=documents)
+    by_document = np.bincount(doc, hits[relevant] / targets[relevant], documents) / np.maximum(1, sessions)
+    family = data["fam"][:: data["S"] // documents][sessions > 0]
+    recall = np.bincount(family, by_document[sessions > 0], templates) / np.bincount(
+        family, minlength=templates
     )
 
+    def count(values: np.ndarray) -> np.ndarray:
+        return np.bincount(data["fam"], values, templates)
 
-def stats(q, I=None):
-    a = lambda k: q[k][I] if I is not None else q[k][None]
-    s = lambda k: a(k).sum(1)
-    tp, fp, fn = s("hit"), s("shown") - s("hit"), s("miss")
-    return dict(
-        recall=a("rec").mean(1),
-        unnecessary=s("empty") / s("none"),
-        precision=tp / np.maximum(1, s("shown")),
-        items=s("shown") / s("ses"),
-        f2=5 * tp / (5 * tp + 4 * fn + fp),
-    )
-
-
-tie = lambda z: z["last"] / 1e6
+    return {
+        "rec": recall,
+        "empty": count(~relevant & (items > 0)),  # unnecessary lists
+        "none": count(~relevant),
+        "hit": count(hits),
+        "shown": count(items),
+        "miss": count(targets - hits),
+        "ses": count(np.ones(data["S"])),
+    }
 
 
-def base(z, s, name, h=0.2, u=9.0):
-    p = z["p"][:, s]
-    ok = p >= THR[f"main_{SEED[s]}"]
-    g = z["X"][:, NAMES.index("sentence_s")] + 1e-6
-    gp = z["X"][:, NAMES.index("paragraph_s")] + 1e-6
-    key = p + tie(z)
-    if name == "No gaze":
-        return top2(z, key, ok)
-    if name == "Paragraph":
-        return top2(z, key + 10 * (gp < 0.2), ok)
+def measures(counts: dict[str, np.ndarray], draws: np.ndarray | None = None) -> dict[str, np.ndarray]:
+    """The reported measures, once over all templates or once per row of bootstrap draws."""
+
+    def pick(name: str) -> np.ndarray:
+        return counts[name][None] if draws is None else counts[name][draws]
+
+    def total(name: str) -> np.ndarray:
+        return pick(name).sum(1)
+
+    hits, false, missed = total("hit"), total("shown") - total("hit"), total("miss")
+    return {
+        "recall": pick("rec").mean(1),
+        "unnecessary": total("empty") / total("none"),
+        "precision": hits / np.maximum(1, total("shown")),
+        "items": total("shown") / total("ses"),
+        "f2": 5 * hits / (5 * hits + 4 * missed + false),
+    }
+
+
+def column(data: Data, name: str) -> np.ndarray:
+    return data["X"][:, NAMES.index(name)]
+
+
+def fixed_policy(
+    data: Data, run: int, name: str, hide_after: float = VISIT_S, max_beside: float = 9.0
+) -> tuple[np.ndarray, np.ndarray]:
+    """The policies without training. "Rule" hides a statement after `hide_after` seconds of gaze,
+    unless more than `max_beside` of the samples lie outside the text."""
+    score = data["p"][:, run]
+    relevant = score >= THRESHOLDS[run]
+    # inputs are stored in single precision: 1e-6 keeps ten samples of 20 ms at 0.2 s
+    on_statement = column(data, "sentence_s") + 1e-6
+    on_paragraph = column(data, "paragraph_s") + 1e-6
+    key = score + data["last"] * LATEST
     if name == "Visited hidden":
-        return top2(z, key, ok & (g < 0.2))
+        return fill_slots(data, key, relevant & (on_statement < VISIT_S))[:2]
+    if name == "Paragraph":
+        key = key + UNVISITED_FIRST * (on_paragraph < VISIT_S)
+    elif name != "No gaze":
+        key = key + UNVISITED_FIRST * (on_statement < VISIT_S)
     if name == "Rule":
-        ok = ok & ((g < h) | (z["X"][:, NAMES.index("off_text")] > u))
-    return top2(z, key + 10 * (g < 0.2), ok)
+        relevant = relevant & ((on_statement < hide_after) | (column(data, "off_text") > max_beside))
+    return fill_slots(data, key, relevant)[:2]
 
 
-HS = (0.2, 0.3, 0.4, 0.6, 0.8, 1.0, 1.5, 2.0, 3.0, 99.0)
-US = (0.0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 1.0)
-TH = np.concatenate([np.arange(0.005, 0.1, 0.005), np.arange(0.1, 0.96, 0.01)])
+def tune(options, dev: dict[str, Data], lookback: list[float]) -> tuple | None:
+    """The option with the fewest unnecessary lists whose recall stays close to LookBack at both offsets.
 
-
-def cut(t, c):
-    h, sh, k, i = t
-    sh = sh & (k >= c)
-    return h & sh, sh
-
-
-def choose(opts, D, s, lb):
-    """fewest unnecessary lists at 0.5 and 2 lines with recall at most 2 points below LookBack at both"""
+    options: (setting, function(data, condition) -> hits and filled slots)
+    Returns (mean unnecessary share, setting, recalls, shares).
+    """
     best = None
-    for o, f in opts:
-        v = [stats(per_template(D[c], *f(D[c], c))) for c in ("0.5", "2")]
-        if all(v[j]["recall"][0] >= lb[j] - 0.02 for j in (0, 1)):
-            u = np.mean([x["unnecessary"][0] for x in v])
-            if best is None or u < best[0] - 1e-12:
-                best = (
-                    float(u),
-                    o,
-                    [float(x["recall"][0]) for x in v],
-                    [float(x["unnecessary"][0]) for x in v],
-                )
+    for setting, policy in options:
+        found = [measures(per_template(dev[c], *policy(dev[c], c))) for c in TUNING]
+        if all(m["recall"][0] >= r - ALLOWED_LOSS for m, r in zip(found, lookback, strict=True)):
+            shares = [float(m["unnecessary"][0]) for m in found]
+            if best is None or np.mean(shares) < best[0] - 1e-12:
+                best = (float(np.mean(shares)), setting, [float(m["recall"][0]) for m in found], shares)
     return best
 
 
-def do_fit():
-    tr, dv = load("train", "mix"), load("dev", "mix")
-    D = {c: load("dev", c) for c in COND}
-    M = dict(net=[], log=[], theta={}, rule=[], abl={})
-    print("items", len(tr["y"]), "share of targets", tr["y"].mean(), flush=True)
-    for s in range(3):
-        lb = [stats(per_template(D[c], *base(D[c], s, "LookBack")[:2]))["recall"][0] for c in ("0.5", "2")]
-        f = fit(tr, dv, s)
-        M["net"].append(f)
+def recall_of_lookback(dev: dict[str, Data], run: int) -> list[float]:
+    return [
+        measures(per_template(dev[c], *fixed_policy(dev[c], run, "LookBack")))["recall"][0] for c in TUNING
+    ]
 
-        def pick(P):
-            t2 = {c: top2(D[c], P[c], np.ones(len(P[c]), bool)) for c in ("0.5", "2")}
-            return choose([(float(c0), lambda z, c, c0=c0: cut(t2[c], c0)) for c0 in TH], D, s, lb)
 
-        M["theta"].setdefault("net", []).append(pick({c: prob(f, D[c], s) for c in ("0.5", "2")}))
-        X = inputs(tr, s)
-        l = LogisticRegression(max_iter=2000).fit((X - f["mu"]) / f["sd"], tr["y"])
-        l = dict(coef=l.coef_[0], b=float(l.intercept_[0]), mu=f["mu"], sd=f["sd"])
-        M["log"].append(l)
-        M["theta"].setdefault("log", []).append(pick({c: lprob(l, D[c], s) for c in ("0.5", "2")}))
-        M["rule"].append(
-            choose(
-                [((h, u), lambda z, c, h=h, u=u: base(z, s, "Rule", h, u)[:2]) for h in HS for u in US],
-                D,
-                s,
-                lb,
-            )
+def tune_cutoff(probability: dict[str, np.ndarray], dev: dict[str, Data], lookback: list[float]):
+    slots = {c: fill_slots(dev[c], p, np.ones(len(p), bool)) for c, p in probability.items()}
+    options = ((float(v), lambda _, c, v=v: cut(slots[c], v)) for v in CUTOFFS)
+    return tune(options, dev, lookback)
+
+
+def fit() -> None:
+    train, mixed_dev = load("train", "mix"), load("dev", "mix")
+    dev = {c: load("dev", c) for c in TUNING}
+    # keys as in checkpoints/adaptive.json; theta: tuned cutoffs, abl: networks without a group of inputs
+    models = {
+        "net": [],
+        "log": [],
+        "theta": {"net": [], "log": []},
+        "rule": [],
+        "abl": {g: [] for g in GROUPS},
+    }
+    print(len(train["y"]), "statements, share of targets", train["y"].mean(), flush=True)
+    for run, seed in enumerate(SEEDS):
+        lookback = recall_of_lookback(dev, run)
+
+        def tuned(probability, fitted, run=run, lookback=lookback):
+            return tune_cutoff({c: probability(fitted, dev[c], run) for c in TUNING}, dev, lookback)
+
+        network = fit_network(train, mixed_dev, run)
+        logistic = fit_logistic(train, run, network["mu"], network["sd"])
+        models["net"].append(network)
+        models["log"].append(logistic)
+        models["theta"]["net"].append(tuned(network_probability, network))
+        models["theta"]["log"].append(tuned(logistic_probability, logistic))
+        rules = (
+            ((h, u), lambda data, _, run=run, h=h, u=u: fixed_policy(data, run, "Rule", h, u))
+            for h in HIDE_AFTER_S
+            for u in MAX_BESIDE_TEXT
         )
-        for g, dr in GROUP.items():
-            a = fit(tr, dv, s, dr)
-            a["theta"] = pick({c: prob(a, D[c], s) for c in ("0.5", "2")})
-            M["abl"].setdefault(g, []).append(a)
-        print(
-            SEED[s],
-            "LookBack dev",
-            [round(x, 4) for x in lb],
-            "loss",
-            round(f["dev_loss"], 4),
-            "epoch",
-            f["epoch"],
-            round(f["seconds"]),
-            "s | net",
-            M["theta"]["net"][s],
-            "| logistic",
-            M["theta"]["log"][s],
-            "| rule",
-            M["rule"][s],
-            "\n  ablation",
-            {
-                g: (
-                    round(M["abl"][g][s]["dev_loss"], 4),
-                    M["abl"][g][s]["theta"] and M["abl"][g][s]["theta"][3],
-                )
-                for g in GROUP
-            },
-            flush=True,
-        )
-    M["gb"] = torch.cuda.max_memory_allocated() / 1e9 if dev.type == "cuda" else 0
-    pickle.dump(M, open("models/adaptive.pkl", "wb"))
-    print("FIT DONE", M["gb"])
+        models["rule"].append(tune(rules, dev, lookback))
+        for group, names in GROUPS.items():
+            smaller = fit_network(train, mixed_dev, run, names)
+            smaller["theta"] = tuned(network_probability, smaller)
+            models["abl"][group].append(smaller)
+        print(seed, "development loss", round(network["dev_loss"], 4), "cutoffs", models["theta"]["net"][run],
+              models["theta"]["log"][run], models["rule"][run], flush=True)  # fmt: skip
+    models["gb"] = torch.cuda.max_memory_allocated() / 1e9 if DEVICE.type == "cuda" else 0
+    MODEL_FILE.write_bytes(pickle.dumps(models))
 
 
-def lprob(l, z, s):
-    return 1 / (1 + np.exp(-(((inputs(z, s) - l["mu"]) / l["sd"]) @ l["coef"] + l["b"])))
+def load_models() -> dict:
+    return pickle.loads(MODEL_FILE.read_bytes())
 
 
-def ece(p, y, n=10):
-    b = np.minimum((p * n).astype(int), n - 1)
-    return float(
-        sum(abs(p[b == i].mean() - y[b == i].mean()) * (b == i).mean() for i in range(n) if (b == i).any())
-    )
+def all_policies(models: dict, data: Data, run: int, ablations: bool = True) -> dict[str, tuple]:
+    """Hits and filled slots of every policy with its tuned settings."""
+    names = ("No gaze", "Paragraph", "LookBack", "Visited hidden")
+    results = {name: fixed_policy(data, run, name) for name in names}
+    everything = np.ones(len(data["y"]), bool)
+
+    def above_cutoff(probability: np.ndarray, tuned: tuple) -> tuple:
+        return cut(fill_slots(data, probability, everything), tuned[1])
+
+    theta = models["theta"]
+    results["Adaptive"] = above_cutoff(network_probability(models["net"][run], data, run), theta["net"][run])
+    results["Logistic"] = above_cutoff(logistic_probability(models["log"][run], data, run), theta["log"][run])
+    results["Rule"] = fixed_policy(data, run, "Rule", *models["rule"][run][1])
+    if ablations:
+        for group in GROUPS:
+            fitted = models["abl"][group][run]
+            if fitted["theta"]:
+                probability = network_probability(fitted, data, run)
+                results[f"without {group}"] = above_cutoff(probability, fitted["theta"])
+    return results
 
 
-def policies(M, z, s, full=True):
-    o = {n: base(z, s, n)[:2] for n in ("No gaze", "Paragraph", "LookBack", "Visited hidden")}
-    a = np.ones(len(z["y"]), bool)
-    P = prob(M["net"][s], z, s)
-    Lp = lprob(M["log"][s], z, s)
-    t = top2(z, P, a)
-    o["Adaptive"] = cut(t, M["theta"]["net"][s][1])
-    tl = top2(z, Lp, a)
-    o["Logistic"] = cut(tl, M["theta"]["log"][s][1])
-    o["Rule"] = base(z, s, "Rule", *M["rule"][s][1])[:2]
-    if full:
-        for g in GROUP:
-            f = M["abl"][g][s]
-            if f["theta"]:
-                o["without " + g] = cut(top2(z, prob(f, z, s), a), f["theta"][1])
-    return o, P, Lp, t, tl
+def calibration_error(probability: np.ndarray, target: np.ndarray, bins: int = 10) -> float:
+    """Expected calibration error with bins of equal width."""
+    index = np.minimum((probability * bins).astype(int), bins - 1)
+    error = 0.0
+    for i in np.unique(index):
+        chosen = index == i
+        error += abs(probability[chosen].mean() - target[chosen].mean()) * chosen.mean()
+    return float(error)
 
 
-def do_test(split):
-    M = pickle.load(open("models/adaptive.pkl", "rb"))
-    I = np.random.default_rng(7).integers(0, 10, (5000, 10))
-    out = {}
-    for c in COND:
-        z = load(split, c)
-        Q = {}
-        cal = {}
-        cur = {}
-        for s in range(3):
-            o, P, Lp, t, tl = policies(M, z, s)
-            for n, v in o.items():
-                Q.setdefault(n, []).append(per_template(z, *v))
-            for n, v in (("Adaptive", P), ("Logistic", Lp), ("Task score", z["p"][:, s])):
-                cal.setdefault(n, []).append(ece(v, z["y"]))
-            for n, tt in (("Adaptive", t), ("Logistic", tl)):
-                cur.setdefault(n, []).append(
-                    [
-                        [float(x["recall"][0]), float(x["unnecessary"][0])]
-                        for x in (stats(per_template(z, *cut(tt, c0))) for c0 in TH)
-                    ]
-                )
-        q = {
-            n: {
-                k: np.mean([stats(v, I)[k] for v in V], 0)
-                for k in ("recall", "unnecessary", "precision", "items", "f2")
-            }
-            for n, V in Q.items()
+def quantiles(values: np.ndarray) -> list[float]:
+    return [float(v) for v in np.quantile(values, [0.025, 0.975])]
+
+
+def evaluate(models: dict, data: Data, draws: np.ndarray) -> dict:
+    """All measures of all policies in one condition, with intervals over the templates."""
+    counts, calibration, curves = {}, {}, {}
+    for run in range(len(SEEDS)):
+        for name, slots in all_policies(models, data, run).items():
+            counts.setdefault(name, []).append(per_template(data, *slots))
+        probabilities = {
+            "Adaptive": network_probability(models["net"][run], data, run),
+            "Logistic": logistic_probability(models["log"][run], data, run),
         }
-        m = {n: {k: [float(stats(v)[k][0]) for v in V] for k in q[n]} for n, V in Q.items()}
-        ci = lambda v: list(map(float, np.quantile(v, [0.025, 0.975])))
-        out[c] = dict(
-            sessions=int(z["S"]),
-            with_target=int((z["nt"] > 0).sum()),
-            policy={
-                n: {k: dict(mean=float(np.mean(m[n][k])), seeds=m[n][k], ci=ci(q[n][k])) for k in q[n]}
-                for n in q
-            },
-            diff={
-                n: {
-                    k: dict(
-                        mean=float(np.mean(m[n][k]) - np.mean(m["LookBack"][k])),
-                        ci=ci(q[n][k] - q["LookBack"][k]),
-                    )
-                    for k in ("recall", "unnecessary", "precision", "f2")
-                }
-                for n in q
-                if n != "LookBack"
-            },
-            calibration={n: float(np.mean(v)) for n, v in cal.items()},
-            curve={n: np.mean(v, 0).tolist() for n, v in cur.items()},
-        )
-        print(
-            split,
-            c,
-            out[c]["with_target"],
-            {
-                n: (
-                    round(100 * v["recall"]["mean"], 1),
-                    round(100 * v["unnecessary"]["mean"], 1),
-                    round(100 * v["precision"]["mean"], 1),
-                    round(v["items"]["mean"], 2),
-                )
-                for n, v in out[c]["policy"].items()
-            },
-            "ECE",
-            {k: round(v, 3) for k, v in out[c]["calibration"].items()},
-            flush=True,
-        )
-    json.dump(dict(cutoffs=TH.tolist(), **out), open(f"results/adaptive_{split}.json", "w"))
-    print("TEST DONE", split)
+        for name, p in {**probabilities, "Task score": data["p"][:, run]}.items():
+            calibration.setdefault(name, []).append(calibration_error(p, data["y"]))
+        for name, p in probabilities.items():
+            slots = fill_slots(data, p, np.ones(len(p), bool))
+            found = [measures(per_template(data, *cut(slots, v))) for v in CUTOFFS]
+            curves.setdefault(name, []).append(
+                [[float(m["recall"][0]), float(m["unnecessary"][0])] for m in found]
+            )
+    seeds, sampled = {}, {}
+    for name, runs in counts.items():
+        single = [measures(c) for c in runs]
+        resampled = [measures(c, draws) for c in runs]
+        seeds[name] = {k: [float(m[k][0]) for m in single] for k in single[0]}
+        sampled[name] = {k: np.mean([m[k] for m in resampled], 0) for k in single[0]}
+
+    def difference(name: str, k: str) -> dict:
+        mean = float(np.mean(seeds[name][k]) - np.mean(seeds["LookBack"][k]))
+        return {"mean": mean, "ci": quantiles(sampled[name][k] - sampled["LookBack"][k])}
+
+    return {
+        "sessions": int(data["S"]),
+        "with_target": int((data["nt"] > 0).sum()),
+        "policy": {
+            name: {
+                k: {"mean": float(np.mean(v)), "seeds": v, "ci": quantiles(sampled[name][k])}
+                for k, v in values.items()
+            }
+            for name, values in seeds.items()
+        },
+        "diff": {
+            name: {k: difference(name, k) for k in ("recall", "unnecessary", "precision", "f2")}
+            for name in seeds
+            if name != "LookBack"
+        },
+        "calibration": {name: float(np.mean(v)) for name, v in calibration.items()},
+        "curve": {name: np.mean(v, 0).tolist() for name, v in curves.items()},
+    }
+
+
+def test(split: str) -> None:
+    models, draws = load_models(), resamples(10)
+    results = {"cutoffs": CUTOFFS.tolist()}
+    for condition in CONDITIONS:
+        results[condition] = found = evaluate(models, load(split, condition), draws)
+        print(split, condition, found["with_target"], "sessions with a target")
+        for name, m in found["policy"].items():
+            print(
+                f"  {name:22} recall {100 * m['recall']['mean']:5.1f}  lists {100 * m['unnecessary']['mean']:5.1f}"
+            )
+    save_json(f"results/adaptive_{split}.json", results)
 
 
 if __name__ == "__main__":
-    do_fit() if sys.argv[1] == "fit" else do_test(sys.argv[2])
+    fit() if sys.argv[1] == "fit" else test(sys.argv[2])

@@ -1,6 +1,10 @@
 """Recentering against the dot correction on recorded gaze. python neon/recenter_check.py <folder with LookBack_R*.json and run1..3/mapped, run1..3/result> [out.json]"""
 
-import csv, glob, json, sys
+import csv
+import glob
+import json
+import sys
+
 import numpy as np
 
 B = sys.argv[1]

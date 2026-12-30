@@ -1,50 +1,41 @@
-"""Scores of all model sizes on every test, time and memory. python scripts/size_eval.py main_17 main_29 ... (names in models/)"""
+"""Scores of all model sizes on every set, and their time and memory on the GPU.
 
-import json, sys, time, torch
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
+python scripts/size_eval.py main_17 base_17 large_17    # results/size_<run>.json
+"""
 
-rd = lambda f: [json.loads(l) for l in open(f"data/{f}.jsonl")]
-txt = lambda c: (
-    [p["question"] for p in c],
-    [f"Before: {p['before']} After: {p['after']} Document: {p['doc']}" for p in c],
-)
-SETS = dict(
-    known=(rd("known"), 32, 512), external=(rd("external"), 32, 512), replay=(rd("replay_pairs"), 64, 256)
-)
-T = [p for p in rd("pairs") if p["split"] == "test"][:120]
-for tag in sys.argv[1:]:
-    tok = AutoTokenizer.from_pretrained("models/" + tag)
-    m = (
-        AutoModelForSequenceClassification.from_pretrained("models/" + tag, torch_dtype=torch.float32)
-        .cuda()
-        .eval()
-    )
-    o = dict(params_m=sum(p.numel() for p in m.parameters()) / 1e6)
-    for n, (P, b, L) in SETS.items():
-        o[n] = {}
-        for i in range(0, len(P), b):
-            c = P[i : i + b]
-            x = tok(*txt(c), truncation=True, max_length=L, padding=True, return_tensors="pt").to("cuda")
-            with torch.no_grad(), torch.autocast("cuda", torch.bfloat16):
-                o[n].update(zip([p["id"] for p in c], m(**x).logits.float().softmax(-1)[:, 1].tolist()))
-    torch.cuda.empty_cache()
-    torch.cuda.reset_peak_memory_stats()
-    for b in (1, 16):
-        t = []
-        for r in range(100):
-            x = tok(
-                *txt(T[r : r + b]), truncation=True, max_length=256, padding=True, return_tensors="pt"
-            ).to("cuda")
-            torch.cuda.synchronize()
-            s = time.perf_counter()
-            with torch.no_grad():
-                m(**x).logits.cpu()
-            if r > 9:
-                t.append(1000 * (time.perf_counter() - s))
-        t.sort()
-        o[f"ms_batch{b}"] = dict(median=t[45], p90=t[81])
-    o["inference_peak_gb"] = torch.cuda.max_memory_allocated() / 1e9
-    json.dump(o, open(f"results/size_{tag}.json", "w"))
-    print(tag, {k: v for k, v in o.items() if k not in SETS}, flush=True)
-    del m
-    torch.cuda.empty_cache()
+from __future__ import annotations
+
+import sys
+
+import torch
+
+from lookback.classifier import latency_ms, load_classifier, score
+from lookback.corpus import load_jsonl, save_json
+
+# name in the results file -> file, batch size, longest input
+SETS = {"known": ("known", 32, 512), "external": ("external", 32, 512), "replay": ("replay_pairs", 64, 256)}
+
+
+def main() -> None:
+    timed = [p for p in load_jsonl("data/pairs.jsonl") if p["split"] == "test"][:120]
+    sets = {name: (load_jsonl(f"data/{file}.jsonl"), *limits) for name, (file, *limits) in SETS.items()}
+    for run in sys.argv[1:]:
+        tokenizer, model = load_classifier(run, torch_dtype=torch.float32)
+        costs = {"params_m": sum(p.numel() for p in model.parameters()) / 1e6}
+        scores = {}
+        for name, (pairs, batch, longest) in sets.items():
+            found = score(tokenizer, model, pairs, batch, longest)
+            scores[name] = dict(zip([p["id"] for p in pairs], found, strict=True))
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()
+        for batch in (1, 16):
+            costs[f"ms_batch{batch}"] = latency_ms(tokenizer, model, timed, batch, runs=100, warm_up=10)
+        costs["inference_peak_gb"] = torch.cuda.max_memory_allocated() / 1e9
+        save_json(f"results/size_{run}.json", {**costs, **scores})
+        print(run, costs, flush=True)
+        del model
+        torch.cuda.empty_cache()
+
+
+if __name__ == "__main__":
+    main()

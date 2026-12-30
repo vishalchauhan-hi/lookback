@@ -1,52 +1,50 @@
-import json, torch, re
-from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
+"""Baseline: Qwen2.5-7B answers each question on both versions; a different answer counts as changed.
 
-torch.cuda.set_per_process_memory_fraction(0.42)
-n = "Qwen/Qwen2.5-7B-Instruct"
-tok = AutoTokenizer.from_pretrained(n, padding_side="left")
-m = AutoModelForCausalLM.from_pretrained(
-    n,
-    device_map={"": 0},
-    quantization_config=BitsAndBytesConfig(
-        load_in_4bit=True, bnb_4bit_compute_dtype=torch.bfloat16, bnb_4bit_quant_type="nf4"
-    ),
-)
-P = [json.loads(l) for l in open("data/pairs.jsonl")]
-P = __import__("random").Random(3).sample([p for p in P if p["split"] == "test"], 500)
-K = sorted({(p[k], p["question"]) for p in P for k in ("doc", "docb")}, key=lambda z: len(z[0]))
-A = {}
-for i in range(0, len(K), 48):
-    c = K[i : i + 48]
-    t = [
-        tok.apply_chat_template(
-            [
-                dict(
-                    role="user",
-                    content=f"Document:\n{d}\n\nQuestion: {q}\nAnswer with the value only (time as 24-hour HH:MM, calculated if necessary; yes or no for yes/no questions). If the document does not say, answer: absent.",
-                )
-            ],
-            tokenize=False,
-            add_generation_prompt=True,
-        )
-        for d, q in c
-    ]
-    x = tok(t, return_tensors="pt", padding=True).to(0)
-    with torch.no_grad():
-        o = m.generate(**x, max_new_tokens=14, do_sample=False)
-    for k, a in zip(c, tok.batch_decode(o[:, x["input_ids"].shape[1] :], skip_special_tokens=True)):
-        A[k] = a.strip()
-    if i % 96 == 0:
-        print(i, len(K), flush=True)
-N = lambda s: re.sub(r"[^\w:]", "", s.lower().split("\n")[0])
-json.dump(
-    {
-        p["id"]: [
-            A[(p["docb"], p["question"])],
-            A[(p["doc"], p["question"])],
-            int(N(A[(p["docb"], p["question"])]) != N(A[(p["doc"], p["question"])])),
-        ]
-        for p in P
-    },
-    open("results/qwen_sub.json", "w"),
-)
-print("QWEN DONE")
+python scripts/qwen.py templates    # 500 test pairs, results/qwen_sub.json
+python scripts/qwen.py free         # results/ext_qwen.json
+python scripts/qwen.py known        # results/known_qwen.json
+"""
+
+from __future__ import annotations
+
+import random
+import re
+import sys
+
+from lookback.corpus import load_jsonl, save_json
+from lookback.qwen import ANSWER_TOKENS, Qwen, answer_request
+
+SETS = {
+    "templates": ("data/pairs.jsonl", "results/qwen_sub.json"),
+    "free": ("data/external.jsonl", "results/ext_qwen.json"),
+    "known": ("data/known.jsonl", "results/known_qwen.json"),
+}
+TEMPLATE_PAIRS = 500
+
+
+def normalized(answer: str) -> str:
+    """First line in lower case, letters, digits and colons only."""
+    return re.sub(r"[^\w:]", "", answer.lower().split("\n")[0])
+
+
+def main() -> None:
+    source, target = SETS[sys.argv[1]]
+    pairs = load_jsonl(source)
+    if sys.argv[1] == "templates":
+        pairs = random.Random(3).sample([p for p in pairs if p["split"] == "test"], TEMPLATE_PAIRS)
+    # every text is asked once per question, sorted by length to limit the padding
+    asked = sorted(
+        {(p[text], p["question"]) for p in pairs for text in ("doc", "docb")}, key=lambda a: len(a[0])
+    )
+    replies = Qwen().reply([answer_request(*a) for a in asked], ANSWER_TOKENS, batch=48)
+    answers = dict(zip(asked, replies, strict=True))
+    results = {}
+    for p in pairs:
+        before, after = answers[p["docb"], p["question"]], answers[p["doc"], p["question"]]
+        results[p["id"]] = [before, after, int(normalized(before) != normalized(after))]
+    save_json(target, results)
+    print(len(results), "pairs ->", target)
+
+
+if __name__ == "__main__":
+    main()

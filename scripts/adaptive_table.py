@@ -1,16 +1,32 @@
-"""All results of the adaptive experiment as one table."""
+"""All results of adaptive.py as one table (results/adaptive_results.csv)."""
 
-import csv, json
+from __future__ import annotations
 
-w = csv.writer(open("results/adaptive_results.csv", "w"))
-w.writerow("test_set condition policy measure mean ci_low ci_high seed17 seed29 seed43".split())
-for s in ("test", "fresh"):
-    for c, v in json.load(open(f"results/adaptive_{s}.json")).items():
-        if c == "cutoffs":
-            continue
-        for n, p in v["policy"].items():
-            for k, x in p.items():
-                e = x["seeds"]
-                w.writerow([s, c, n, k, x["mean"], *x["ci"], *(e if len(e) == 3 else [*e, ""])])
-        for n, x in v["calibration"].items():
-            w.writerow([s, c, n, "calibration_error", x] + [""] * 5)
+import csv
+
+from lookback.corpus import ROOT, load_json
+
+
+def main() -> None:
+    with (ROOT / "results/adaptive_results.csv").open("w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow("test_set condition policy measure mean ci_low ci_high seed17 seed29 seed43".split())
+        for split in ("test", "fresh"):
+            for condition, found in load_json(f"results/adaptive_{split}.json").items():
+                if condition == "cutoffs":
+                    continue
+                for policy, values in found["policy"].items():
+                    for measure, value in values.items():
+                        # an ablation without a valid cutoff has fewer than three runs
+                        runs = (value["seeds"] + ["", ""])[:3]
+                        writer.writerow(
+                            [split, condition, policy, measure, value["mean"], *value["ci"], *runs]
+                        )
+                for policy, error in found["calibration"].items():
+                    writer.writerow(
+                        [split, condition, policy, "calibration_error", error, "", "", "", "", ""]
+                    )
+
+
+if __name__ == "__main__":
+    main()

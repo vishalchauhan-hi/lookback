@@ -1,34 +1,25 @@
-# prints the sentence-level changes of the AI edits, without any prediction, for labelling
-import json, re, difflib
+"""Prints the changes of the free edits without any prediction, for labelling.
 
-sp = lambda t: [
-    s
-    for s in re.split(
-        r'(?<=[.!?])\s+(?=[A-Z"])|\n+', t.replace("Mr. ", "Mr.").replace("Ms. ", "Ms.").replace("Dr. ", "Dr.")
-    )
-    if s.strip()
-]
+python scripts/show_external.py
+"""
+
+from __future__ import annotations
+
+from lookback.corpus import load_json
+from lookback.passages import changed_passages
 
 
-def ch(a, b):
-    a, b = sp(a), sp(b)
-    o = []
-    for t, i, j, k, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
-        if t != "equal":
-            o.append((" ".join(a[i:j]), " ".join(b[k:l])))
-    return o
+def main() -> None:
+    shown = None
+    for edit in load_json("results/external_raw.json"):
+        if edit["before"] != shown:
+            shown = edit["before"]
+            print("\n###", edit["domain"], shown.replace("\n", " "))
+        changes = " // ".join(
+            f"- {old} + {new}" for old, new in changed_passages(edit["before"], edit["after"])
+        )
+        print(edit["id"], "|", edit["instruction"][:38], "|", changes.replace("\n", " "))
 
 
 if __name__ == "__main__":
-    last = None
-    for e in json.load(open("results/external_raw.json")):
-        if e["before"] != last:
-            print("\n###", e["domain"], e["before"].replace("\n", " "))
-            last = e["before"]
-        print(
-            e["id"],
-            "|",
-            e["instruction"][:38],
-            "|",
-            " // ".join(f"- {x} + {y}" for x, y in ch(e["before"], e["after"])).replace("\n", " "),
-        )
+    main()

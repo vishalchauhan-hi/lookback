@@ -1,7 +1,15 @@
 """Demo video: the page redrawn with recorded gaze, no scene or eye footage. python neon/video.py <log.json> <mapped folder> <summary.json> <first task> <last task> <out.mp4> [chrome path]"""
 
-import csv, html, json, pathlib, subprocess, sys, tempfile
-import cv2, numpy as np
+import csv
+import html
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+import cv2
+import numpy as np
 
 log, M, SU, n0, n1, out = (
     json.load(open(sys.argv[1])),

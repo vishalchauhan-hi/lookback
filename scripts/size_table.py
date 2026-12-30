@@ -1,81 +1,92 @@
-"""Small, base and large DeBERTa compared, mean and SD over three seeds. PYTHONPATH=scripts python scripts/size_table.py"""
+"""DeBERTa small, base and large compared: mean and SD over three training seeds.
 
-import json, os, multiprocessing as mp, numpy as np
-import replay
+python scripts/size_table.py        # writes results/size.json
+"""
 
-L = lambda f: json.load(open(f"results/{f}.json"))
-rows = lambda f: [json.loads(l) for l in open(f"data/{f}.jsonl")]
-RUN = {
-    "small": ["main_17", "main_29", "main_43"],
-    "base": ["base_17", "base_29", "base_43"],
-    "large": ["large_17", "large_29", "large_43"],
+from __future__ import annotations
+
+import numpy as np
+
+from lookback.corpus import SEEDS, Corpus, load_corpus, load_json, load_jsonl, save_json
+from lookback.reading import Settings
+from lookback.session import Workers
+from replay import TEST_SESSIONS, choose_thresholds, run
+
+RUNS = {
+    size: tuple(f"{name}_{seed}" for seed in SEEDS)
+    for size, name in (("small", "main"), ("base", "base"), ("large", "large"))
 }
-ALL = sum(RUN.values(), [])
-SZ = {t: L("size_" + t) for t in ALL if os.path.exists(f"results/size_{t}.json")}
-for t in SZ:
-    if t[:4] != "main":
-        replay.Sc[t] = SZ[t]["replay"]
+ALL_RUNS = sum(RUNS.values(), ())
+OFFSETS = (0.5, 2)
 
 
-def met(P, s):
-    y = np.array([p["label"] for p in P], bool)
-    h = np.array([s[p["id"]] for p in P]) > 0.5
-    tp, fp, fn, tn = (y & h).sum(), (~y & h).sum(), (y & ~h).sum(), (~y & ~h).sum()
-    f = 2 * tp / (2 * tp + fp + fn)
-    return dict(
-        macro=(f + 2 * tn / (2 * tn + fp + fn)) / 2, prec=tp / max(1, tp + fp), rec=tp / (tp + fn), f1=f
-    )
+def corpus_with_sizes(measured: dict[str, dict]) -> Corpus:
+    corpus = load_corpus()
+    corpus.scores |= {name: measured[name]["replay"] for name in RUNS["base"] + RUNS["large"]}
+    return corpus
+
+
+def detection(pairs: list[dict], scores: dict[str, float]) -> dict[str, float]:
+    """Macro-F1, and precision, recall and F1 of "changed", at a cutoff of 0.5."""
+    y = np.array([p["label"] for p in pairs], bool)
+    found = np.array([scores[p["id"]] for p in pairs]) > 0.5
+    tp, fp = (y & found).sum(), (~y & found).sum()
+    fn, tn = (y & ~found).sum(), (~y & ~found).sum()
+    f1 = 2 * tp / (2 * tp + fp + fn)
+    return {
+        "macro": float((f1 + 2 * tn / (2 * tn + fp + fn)) / 2),
+        "prec": float(tp / max(1, tp + fp)),
+        "rec": float(tp / (tp + fn)),
+        "f1": float(f1),
+    }
+
+
+def mean_and_sd(values: list) -> dict | list[float]:
+    """Merges equal dictionaries of numbers into [mean, SD]."""
+    if isinstance(values[0], dict):
+        return {key: mean_and_sd([v[key] for v in values]) for key in values[0]}
+    return [float(np.mean(values)), float(np.std(values, ddof=1))]
+
+
+def main() -> None:
+    measured = {name: load_json(f"results/size_{name}.json") for name in ALL_RUNS}
+    test = [p for p in load_jsonl("data/pairs.jsonl") if p["split"] == "test"]
+    known, free = load_jsonl("data/known.jsonl"), load_jsonl("data/external.jsonl")
+    with Workers(corpus_with_sizes(measured)) as workers:
+        thresholds = choose_thresholds(workers, ALL_RUNS)
+        sessions = {
+            offset: run(workers, "test", TEST_SESSIONS, Settings(offset=offset), thresholds)["policies"]
+            for offset in OFFSETS
+        }
+    results = {}
+    for name in ALL_RUNS:
+        size, training = measured[name], load_json(f"results/pred_{name}.json")
+        results[name] = {
+            "test": detection(test, training["test"]),
+            "known": detection(known, size["known"]),
+            "free": detection(free, size["external"]),
+            "threshold": thresholds[name],
+            "dev_f1": training["dev_f1"],
+            "train_s": training["seconds"],
+            "train_gb": training["peak_gb"],
+            "params_m": size["params_m"],
+            "ms1": size["ms_batch1"]["median"],
+            "ms16": size["ms_batch16"]["median"],
+            "infer_gb": size["inference_peak_gb"],
+            "sessions": {
+                str(offset): {
+                    p: found[f"{p}/{name}"]["recall"] for p in ("LookBack", "Paragraph", "Task only")
+                }
+                for offset, found in sessions.items()
+            },
+        }
+    by_size = {size: mean_and_sd([results[name] for name in names]) for size, names in RUNS.items()}
+    save_json("results/size.json", {"runs": results, "size": by_size}, indent=1)
+    for size, values in by_size.items():
+        print(
+            size, "known answers", values["known"]["macro"], "recall", values["sessions"]["0.5"]["LookBack"]
+        )
 
 
 if __name__ == "__main__":
-    T = [p for p in rows("pairs") if p["split"] == "test"]
-    o = {}
-    C = (0.05, 0.1, 0.2, 0.3, 0.5, 0.7)
-    with mp.Pool() as pool:
-        dv = {c: replay.run(pool, "dev", 30, {}, {s: c for s in ALL}, ALL)["policies"] for c in C}
-        thr = {s: max(C, key=lambda c: (round(dv[c][f"LookBack/{s}"]["recall"], 4), c)) for s in ALL}
-        te = {e: replay.run(pool, "test", 100, dict(err=e), thr, ALL)["policies"] for e in (0.5, 2)}
-    for s in ALL:
-        pr = L("pred_" + s)
-        o[s] = dict(
-            test=met(T, pr["test"]),
-            known=met(rows("known"), SZ[s]["known"]),
-            free=met(rows("external"), SZ[s]["external"]),
-            threshold=thr[s],
-            dev_f1=pr["dev_f1"],
-            train_s=pr["seconds"],
-            train_gb=pr["peak_gb"],
-            params_m=SZ[s]["params_m"],
-            ms1=SZ[s]["ms_batch1"]["median"],
-            ms16=SZ[s]["ms_batch16"]["median"],
-            infer_gb=SZ[s]["inference_peak_gb"],
-            sessions={
-                str(e): {z: te[e][f"{z}/{s}"]["recall"] for z in ("LookBack", "Paragraph", "Task only")}
-                for e in te
-            },
-        )
-
-    def agg(v):
-        return (
-            {k: agg([x[k] for x in v]) for k in v[0]}
-            if isinstance(v[0], dict)
-            else [float(np.mean(v)), float(np.std(v, ddof=1))]
-        )
-
-    r = dict(runs=o, size={z: agg([o[t] for t in RUN[z]]) for z in RUN})
-    json.dump(r, open("results/size.json", "w"), indent=1, default=float)
-    for z, a in r["size"].items():
-        print(z)
-        for k, v in a.items():
-            print(
-                "  ",
-                k,
-                {
-                    i: [round(q, 3) for q in j]
-                    if isinstance(j, list)
-                    else {x: [round(q, 3) for q in w] for x, w in j.items()}
-                    for i, j in v.items()
-                }
-                if isinstance(v, dict)
-                else [round(q, 3) for q in v],
-            )
+    main()

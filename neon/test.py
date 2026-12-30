@@ -1,6 +1,12 @@
 """Tests of the experiment page in Chrome. python neon/test.py [chrome path]"""
 
-import http.server, json, pathlib, subprocess, sys, tempfile, threading, time
+import http.server
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+import threading
 
 C = sys.argv[1] if len(sys.argv) > 1 else "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 H = pathlib.Path(__file__).parent

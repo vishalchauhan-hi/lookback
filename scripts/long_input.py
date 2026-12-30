@@ -1,76 +1,57 @@
-"""Exploratory: does the 256-token limit cause the missed changes? Same models, limit 512."""
+"""Exploratory: does the 256-token limit cause the missed changes? The same models with 512 tokens.
 
-import json, numpy as np, torch
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
+python scripts/long_input.py        # writes results/long_input.json
+"""
+
+from __future__ import annotations
+
+import numpy as np
 from sklearn.metrics import f1_score
 
-o = {}
-for f in ("known", "external"):
-    P = [json.loads(l) for l in open(f"data/{f}.jsonl")]
-    y = np.array([p["label"] for p in P])
-    X = [(p["question"], f"Before: {p['before']} After: {p['after']} Document: {p['doc']}") for p in P]
-    old = json.load(open("results/known_scores.json" if f == "known" else "results/ext_scores.json"))
-    o[f] = {}
-    for s in (17, 29, 43):
-        tok = AutoTokenizer.from_pretrained(f"models/main_{s}")
-        m = AutoModelForSequenceClassification.from_pretrained(f"models/main_{s}").to("cuda").eval()
-        ln = np.array([len(tok(*x)["input_ids"]) for x in X])
-        cut = ln > 256
-        r = {}
-        for L in (256, 512):
-            v = []
-            for i in range(0, len(X), 32):
-                b = X[i : i + 32]
-                e = tok(
-                    [a for a, _ in b],
-                    [c for _, c in b],
-                    return_tensors="pt",
-                    padding=True,
-                    truncation="only_second",
-                    max_length=L,
-                ).to("cuda")
-                with torch.no_grad():
-                    v += m(**e).logits.float().softmax(-1)[:, 1].tolist()
-            v = np.array(v)
-            h = (v > 0.5).astype(int)
-            g = lambda k: dict(
-                n=int(k.sum()),
-                pos=int(y[k].sum()),
-                f1=round(float(f1_score(y[k], h[k], average="macro")), 3),
-                rec=round(float(h[k][y[k] == 1].mean()), 3),
-                prec=round(float(y[k][h[k] == 1].mean()), 3),
-            )
-            r[L] = dict(all=g(cut | ~cut), cut=g(cut), fits=g(~cut))
-            r[f"p{L}"] = v.tolist()
-            if L == 256:
-                print(
-                    f,
-                    s,
-                    "max difference to stored scores",
-                    np.abs(
-                        v
-                        - np.array(
-                            [
-                                old[f"main_{s}"][p["id"]]
-                                if isinstance(old[f"main_{s}"], dict)
-                                else old[f"main_{s}"][j]
-                                for j, p in enumerate(P)
-                            ]
-                        )
-                    ).max(),
+from lookback.classifier import edit_text, load_classifier, score
+from lookback.corpus import SEEDS, load_json, load_jsonl, save_json
+
+STORED = {"known": "results/known_scores.json", "external": "results/ext_scores.json"}
+LIMITS = (256, 512)
+
+
+def quality(y: np.ndarray, found: np.ndarray, chosen: np.ndarray) -> dict[str, float]:
+    y, found = y[chosen], found[chosen]
+    return {
+        "n": len(y),
+        "pos": int(y.sum()),
+        "f1": round(float(f1_score(y, found, average="macro")), 3),
+        "rec": round(float(found[y == 1].mean()), 3),
+        "prec": round(float(y[found == 1].mean()), 3),
+    }
+
+
+def main() -> None:
+    results = {}
+    for name, stored_file in STORED.items():
+        pairs, stored = load_jsonl(f"data/{name}.jsonl"), load_json(stored_file)
+        y = np.array([p["label"] for p in pairs])
+        results[name] = {}
+        for seed in SEEDS:
+            tokenizer, model = load_classifier(f"main_{seed}")
+            tokens = np.array([len(tokenizer(p["question"], edit_text(p))["input_ids"]) for p in pairs])
+            cut = tokens > LIMITS[0]
+            run = {}
+            for limit in LIMITS:
+                values = np.array(
+                    score(tokenizer, model, pairs, 32, limit, autocast=False, truncation="only_second")
                 )
-        print(
-            f,
-            s,
-            "cut",
-            cut.mean().round(3),
-            "median",
-            np.median(ln),
-            "max",
-            ln.max(),
-            {k: v for k, v in r.items() if k in (256, 512)},
-            flush=True,
-        )
-        o[f][s] = r
-    o[f]["ids"] = [p["id"] for p in P]
-json.dump(o, open("results/long_input.json", "w"))
+                found = (values > 0.5).astype(int)
+                groups = {"all": np.ones(len(y), bool), "cut": cut, "fits": ~cut}
+                run[limit] = {group: quality(y, found, chosen) for group, chosen in groups.items()}
+                run[f"p{limit}"] = values.tolist()
+                print(name, seed, limit, "tokens:", run[limit], flush=True)
+            before = np.array([stored[f"main_{seed}"][p["id"]] for p in pairs])
+            print("  largest difference to the stored scores", np.abs(np.array(run["p512"]) - before).max())
+            results[name][seed] = run
+        results[name]["ids"] = [p["id"] for p in pairs]
+    save_json("results/long_input.json", results)
+
+
+if __name__ == "__main__":
+    main()

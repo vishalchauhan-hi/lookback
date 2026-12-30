@@ -4,17 +4,21 @@ import os
 
 for key in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "BLIS_NUM_THREADS"):
     os.environ[key] = "1"
-from pathlib import Path
-from urllib.request import urlopen
+import argparse
+import csv
+import time
+import warnings
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
-import csv, argparse, warnings, time
+from pathlib import Path
+from urllib.request import urlopen
+
 import numpy as np
 import pandas as pd
+from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression
 from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import StandardScaler
-from sklearn.exceptions import ConvergenceWarning
 
 ROOT = Path(__file__).resolve().parent
 BASE = "https://raw.githubusercontent.com/Telefonica-Scientific-Research/oasstetc/ac6472436ea7166ee4ed2d58316111b52df27def/oasstetc_data/raw_data/"

@@ -1,68 +1,65 @@
-"""One flat table with every prediction, a list of the splits, and pictures of the curves."""
+"""One flat table with every prediction, and the documents of every split.
 
-import json, csv
+python scripts/release_tables.py    # writes results/predictions.csv and data/splits.json
+"""
 
-J = lambda f: json.load(open(f"results/{f}.json"))
-rd = lambda f: [json.loads(l) for l in open(f"data/{f}.jsonl")]
-N = ["main_17", "main_29", "main_43", "noq_17", "base_17"]
-P = {n: J("pred_" + n) for n in N}
-B = J("baselines")["pairs"]
-q = J("qwen_sub")
-ext = {**J("ext_scores"), **J("ext_base")}
-kn = {**J("known_scores"), **J("known_base")}
-eq, kq = J("ext_qwen"), J("known_qwen")
-with open("results/predictions.csv", "w", newline="") as f:
-    w = csv.writer(f)
-    w.writerow(
-        [
-            "test",
-            "split",
-            "id",
-            "question",
-            "before",
-            "after",
-            "label",
-            "model",
-            "seed",
-            "probability",
-            "prediction",
-        ]
-    )
+from __future__ import annotations
 
-    def out(t, split, p, m, v):
-        nm, _, seed = m.partition("_")
-        w.writerow(
-            [
-                t,
-                split,
-                p["id"],
-                p["question"],
-                p["before"],
-                p["after"],
-                p["label"],
-                dict(main="deberta-small", noq="deberta-small-no-question", base="deberta-base").get(nm, nm),
-                seed,
-                round(float(v), 5),
-                int(v > 0.5),
-            ]
-        )
+import csv
 
-    for p in rd("pairs"):
-        if p["split"] in ("dev", "test"):
-            for n in N:
-                out("templates", p["split"], p, n, P[n][p["split"]][p["id"]])
-            for m in ("rules", "detector", "tfidf"):
-                out("templates", p["split"], p, m, B[m][p["id"]])
-            if p["id"] in q:
-                out("templates", p["split"], p, "qwen", q[p["id"]][2])
-    for t, Q, S, z in (("free edits", rd("external"), ext, eq), ("known answers", rd("known"), kn, kq)):
-        for p in Q:
-            for m in S:
-                out(t, "test", p, m, S[m][p["id"]])
-            out(t, "test", p, "qwen", z[p["id"]][2])
-D = json.load(open("data/docs.json"))
-sp = {}
-for d in D:
-    sp.setdefault(d["split"], {}).setdefault(d["family"], []).append(d["id"])
-json.dump(sp, open("data/splits.json", "w"), indent=1)
-print({k: (len(v), sum(map(len, v.values()))) for k, v in sp.items()})
+from lookback.corpus import MODELS, ROOT, load_json, load_jsonl, save_json
+
+RUNS = (*MODELS, "noq_17", "base_17")
+LONG_NAMES = {"main": "deberta-small", "noq": "deberta-small-no-question", "base": "deberta-base"}
+HEADER = "test split id question before after label model seed probability prediction".split()
+
+
+def result(name: str) -> dict:
+    return load_json(f"results/{name}.json")
+
+
+def row(test: str, split: str, pair: dict, run: str, value: float) -> list:
+    model, _, seed = run.partition("_")
+    text = [pair[key] for key in ("id", "question", "before", "after", "label")]
+    return [test, split, *text, LONG_NAMES.get(model, model), seed, round(float(value), 5), int(value > 0.5)]
+
+
+def template_rows() -> list[list]:
+    trained, baselines = {run: result(f"pred_{run}") for run in RUNS}, result("baselines")["pairs"]
+    qwen, rows = result("qwen_sub"), []
+    for p in load_jsonl("data/pairs.jsonl"):
+        if p["split"] == "train":
+            continue
+        found = {run: trained[run][p["split"]][p["id"]] for run in RUNS}
+        found |= {name: baselines[name][p["id"]] for name in ("rules", "detector", "tfidf")}
+        if p["id"] in qwen:
+            found["qwen"] = qwen[p["id"]][2]
+        rows += [row("templates", p["split"], p, run, value) for run, value in found.items()]
+    return rows
+
+
+def free_text_rows(test: str, data: str, name: str) -> list[list]:
+    scores, qwen = {**result(f"{name}_scores"), **result(f"{name}_base")}, result(f"{name}_qwen")
+    return [
+        row(test, "test", p, run, value)
+        for p in load_jsonl(f"data/{data}.jsonl")
+        for run, value in [*((run, s[p["id"]]) for run, s in scores.items()), ("qwen", qwen[p["id"]][2])]
+    ]
+
+
+def main() -> None:
+    with (ROOT / "results/predictions.csv").open("w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(HEADER)
+        writer.writerows(template_rows())
+        writer.writerows(free_text_rows("free edits", "external", "ext"))
+        writer.writerows(free_text_rows("known answers", "known", "known"))
+    splits = {}
+    for d in load_json("data/docs.json"):
+        splits.setdefault(d["split"], {}).setdefault(d["family"], []).append(d["id"])
+    save_json("data/splits.json", splits, indent=1)
+    print({name: (len(t), "templates", sum(map(len, t.values())), "documents") for name, t in splits.items()})
+
+
+if __name__ == "__main__":
+    main()

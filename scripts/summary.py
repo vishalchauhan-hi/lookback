@@ -1,63 +1,54 @@
-import json, numpy as np
+"""Differences between the policies of the main experiment, with intervals over the ten test templates.
 
-r = json.load(open("results/replay.json"))["main"]
-p = r["policies"]
-N = ["main_17", "main_29", "main_43"]
-F = sorted(p["Recency"]["fam"])
-rng = np.random.default_rng(7)
-I = rng.integers(0, 10, (5000, 10))
+python scripts/summary.py           # reads results/replay.json, writes results/summary.json
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+from lookback.corpus import MODELS, load_json, save_json
+from lookback.stats import mean_and_interval
+
+SCORERS = {"model": MODELS, "rules": ("rules",), "truth": ("truth",)}
+# B1, B3: one and three slots instead of two; strict: visited statements hidden instead of lowered
+PAIRS = (
+    ("LookBack", "Paragraph"),
+    ("LookBack", "Task only"),
+    ("LookBack", "Error-aware"),
+    ("LookBack", "Arrival"),
+    ("LookBack strict", "Paragraph strict"),
+    ("LookBack strict", "Task only"),
+    ("LookBack strict", "Arrival strict"),
+    ("LookBack B1", "Paragraph B1"),
+    ("LookBack B1", "Task only B1"),
+    ("LookBack B3", "Paragraph B3"),
+    ("LookBack B3", "Task only B3"),
+)
 
 
-def fam(z, s):
-    k = [f"{z}/{n}" for n in s] if s else [z]
-    return np.mean([[p[a]["fam"][f] for f in F] for a in k], 0)
+def recall_table(policies: dict, policy: str, scorers: tuple[str, ...]) -> np.ndarray:
+    """Recall by run (rows) and template (columns, sorted by name)."""
+    runs = [policies[f"{policy}/{scorer}"]["fam"] for scorer in scorers]
+    return np.array([[run[template] for template in sorted(run)] for run in runs])
 
 
-def g(z, s, f):
-    k = [f"{z}/{n}" for n in s] if s else [z]
-    return np.mean([p[a][f] for a in k])
+def main() -> None:
+    policies, results = load_json("results/replay.json")["main"]["policies"], {}
+    for name, scorers in SCORERS.items():
+        print("task scores:", name)
+        for a, b in PAIRS:
+            gap = recall_table(policies, a, scorers) - recall_table(policies, b, scorers)
+            by_template = gap.mean(0)
+            results[f"{name}|{a}|{b}"] = values = mean_and_interval(by_template)
+            left_out = [np.delete(by_template, i).mean() for i in range(len(by_template))]
+            print(
+                f"  {a} - {b}: {100 * values[0]:.2f} [{100 * values[1]:.2f}, {100 * values[2]:.2f}], "
+                f"positive in {(gap > 0).sum()} of {gap.size} pairs of template and run, "
+                f"without one template {100 * min(left_out):.1f} to {100 * max(left_out):.1f}"
+            )
+    save_json("results/summary.json", results)
 
 
-out = {}
-for lab, s in (("model", N), ("rules", ["rules"]), ("truth", ["truth"])):
-    print("==", lab)
-    for z in (
-        "Task only",
-        "Position",
-        "Paragraph",
-        "Arrival",
-        "LookBack",
-        "Error-aware",
-        "Task only B1",
-        "Paragraph B1",
-        "LookBack B1",
-        "Task only B3",
-        "Paragraph B3",
-        "LookBack B3",
-        "Position strict",
-        "Paragraph strict",
-        "LookBack strict",
-    ):
-        a = fam(z, s)
-        print(
-            f"{z:18} recall {a.mean():.3f} false {g(z, s, 'false'):.2f} shown {g(z, s, 'shown'):.2f} emptyalert {g(z, s, 'empty'):.2f}"
-        )
-    for a, b in (
-        ("LookBack", "Paragraph"),
-        ("LookBack", "Task only"),
-        ("LookBack", "Error-aware"),
-        ("LookBack strict", "Paragraph strict"),
-        ("LookBack strict", "Task only"),
-        ("LookBack B1", "Paragraph B1"),
-    ):
-        d = fam(a, s) - fam(b, s)
-        q = np.quantile(d[I].mean(1), [0.025, 0.975])
-        out[f"{lab}|{a}|{b}"] = [d.mean(), *q]
-        lo = [np.delete(d, i).mean() for i in range(10)]
-        print(
-            f"  {a} - {b}: {100 * d.mean():.1f} [{100 * q[0]:.1f},{100 * q[1]:.1f}] families>0: {(d > 0).sum()}/10 leave-one-out {100 * min(lo):.1f}-{100 * max(lo):.1f}"
-        )
-for z in ("Recency", "Gaze only", "Oracle"):
-    print(z, p[z]["recall"], p[z]["false"])
-print(r["visits"], r["nt"], r["cand"])
-json.dump(out, open("results/summary.json", "w"))
+if __name__ == "__main__":
+    main()

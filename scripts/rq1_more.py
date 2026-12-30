@@ -1,144 +1,182 @@
-"""Precision-recall trade-off: threshold chosen for the best F2 on development data, confusion counts, matched comparison with Qwen, errors by type of edit."""
+"""How well the classifier and the baselines find changed answers, on all three test sets.
 
-import json, os, numpy as np
-from sklearn.metrics import (
-    f1_score,
-    fbeta_score,
-    confusion_matrix,
-    precision_recall_curve,
-    average_precision_score as AP,
-)
+Confusion counts at a cutoff of 0.5 and at the cutoff with the best F2 on development data, intervals
+over the source texts, comparison on the same 500 pairs as Qwen, and errors by kind of edit.
 
-J = lambda f: json.load(open(f"results/{f}.json"))
-rd = lambda f: [json.loads(l) for l in open(f"data/{f}.jsonl")]
-P = rd("pairs")
-dev = [p for p in P if p["split"] == "dev"]
-te = [p for p in P if p["split"] == "test"]
-X = rd("external")
-N = ["main_17", "main_29", "main_43"]
-B = J("baselines")["pairs"]
-out = {}
+    python scripts/rq1_more.py          # writes results/rq1_more.json
+"""
 
+from __future__ import annotations
 
-def thr(s):
-    y = np.array([p["label"] for p in dev])
-    v = np.array([s[p["id"]] for p in dev])
-    c = np.unique(np.r_[0.005, 0.01, 0.02, np.arange(0.03, 0.98, 0.01)])
-    f = [fbeta_score(y, v >= t, beta=2) for t in c]
-    return float(c[int(np.flatnonzero(np.array(f) >= max(f) - 1e-12)[-1])])
+from collections import Counter
+from collections.abc import Callable
 
+import numpy as np
+from sklearn.metrics import average_precision_score, f1_score, fbeta_score, precision_recall_curve
 
-def m(Q, s, t):
-    y = np.array([p["label"] for p in Q])
-    h = np.array([s[p["id"]] >= t for p in Q]).astype(int)
-    tn, fp, fn, tp = confusion_matrix(y, h, labels=[0, 1]).ravel()
-    return dict(
-        f1=f1_score(y, h, average="macro"),
-        f2=fbeta_score(y, h, beta=2, zero_division=0),
-        prec=tp / max(1, tp + fp),
-        rec=tp / (tp + fn),
-        tn=int(tn),
-        fp=int(fp),
-        fn=int(fn),
-        tp=int(tp),
-    )
-
-
-S = {k: J("pred_" + k) for k in N + ["noq_17", "base_17"]}
-D = {k: {**v["dev"], **v["test"]} for k, v in S.items()}
-D.update(rules=B["rules"], detector=B["detector"], tfidf=B["tfidf"])
-E = {**J("ext_scores"), **J("ext_base"), "qwen": {k: float(v[2]) for k, v in J("ext_qwen").items()}}
-sets = dict(ext=(X, E))
-if os.path.exists("results/known_scores.json"):
-    K = rd("known")
-    sets["known"] = (K, {**J("known_scores"), **J("known_base")})
-    if os.path.exists("results/known_qwen.json"):
-        sets["known"][1]["qwen"] = {k: float(v[2]) for k, v in J("known_qwen").items()}
-T = {k: thr(D[k]) for k in D if k not in ("rules", "detector")}
-out["thr_f2"] = T
-for nm, (Q, s) in dict(test=(te, D), **sets).items():
-    o = out[nm] = dict(pairs=len(Q), positive=sum(p["label"] for p in Q), models={})
-    for k in s:
-        o["models"][k] = dict(at50=m(Q, s[k], 0.5 + 1e-9), **({"atF2": m(Q, s[k], T[k])} if k in T else {}))
-        y = [p["label"] for p in Q]
-        o["models"][k]["ap"] = AP(y, [s[k][p["id"]] for p in Q])
-    if nm != "test":
-        src = np.array([p["source"] for p in Q])
-        u = np.unique(src)
-        rng = np.random.default_rng(1)
-        R = [np.concatenate([np.where(src == z)[0] for z in rng.choice(u, len(u))]) for _ in range(1000)]
-        y = np.array([p["label"] for p in Q])
-        H = {k: np.array([s[k][p["id"]] > 0.5 for p in Q]).astype(int) for k in s}
-        H2 = {k: np.array([s[k][p["id"]] >= T[k] for p in Q]).astype(int) for k in N}
-
-        def boot(f):
-            v = [f(i) for i in R]
-            return [float(np.quantile(v, 0.025)), float(np.quantile(v, 0.975))]
-
-        mf = lambda i, G=H: np.mean([f1_score(y[i], G[k][i], average="macro") for k in N])
-        o["ci"] = {k: boot(lambda i: f1_score(y[i], H[k][i], average="macro")) for k in H if k not in N}
-        o["ci"]["ours"] = boot(mf)
-        o["ci"]["ours_rec"] = boot(lambda i: np.mean([H[k][i][y[i] == 1].mean() for k in N]))
-        o["ci"]["ours_f2thr"] = boot(lambda i: mf(i, H2))
-        for r in ("qwen", "rules"):
-            if r in H:
-                d = lambda i: mf(i) - f1_score(y[i], H[r][i], average="macro")
-                o[f"ours_minus_{r}"] = [float(d(np.arange(len(y)))), *boot(d)]
-        C = {}
-        kind = (lambda p: p["kind"]) if nm == "known" else (lambda p: p["slot"])
-        for z in sorted({kind(p) for p in Q}):
-            i = np.array([kind(p) == z for p in Q])
-            C[z] = dict(
-                n=int(i.sum()),
-                pos=int(y[i].sum()),
-                ours_missed=float(np.mean([(y[i] > H[k][i]).sum() for k in N])),
-                ours_false=float(np.mean([(y[i] < H[k][i]).sum() for k in N])),
-                **(
-                    {
-                        "qwen_missed": int((y[i] > H["qwen"][i]).sum()),
-                        "qwen_false": int((y[i] < H["qwen"][i]).sum()),
-                    }
-                    if "qwen" in H
-                    else {}
-                ),
-            )
-        o["by"] = C
-        C = {}
-        for z in "tgpwcnqy":
-            i = np.array([p["slot"] == z for p in Q])
-            if i.any():
-                C[z] = dict(
-                    pos=int(y[i].sum()),
-                    ours_missed=float(np.mean([(y[i] > H[k][i]).sum() for k in N])),
-                    ours_false=float(np.mean([(y[i] < H[k][i]).sum() for k in N])),
-                )
-        o["by_question"] = C
-        o["pr"] = {
-            k: [a.round(4).tolist() for a in precision_recall_curve(y, [s[k][p["id"]] for p in Q])[:2]]
-            for k in N + ["tfidf"]
-        }
-# the same 500 pairs for everybody
-q = J("qwen_sub")
-Q = [p for p in te if p["id"] in q]
-s = {**D, "qwen": {k: float(v[2]) for k, v in q.items()}}
-out["matched500"] = {k: m(Q, s[k], 0.5 + 1e-9) for k in s}
-out["matched500_n"] = len(Q)
-import collections
 from external_labels import UNASKED
+from lookback.corpus import FACTS, MODELS, load_json, load_jsonl, save_json
 
-out["unasked"] = dict(
-    edits=len(UNASKED),
-    answers=sum(map(len, UNASKED.values())),
-    per_edit=dict(collections.Counter(map(len, UNASKED.values()))),
-)
-json.dump(out, open("results/rq1_more.json", "w"), default=float, indent=1)
-r = lambda x: {a: (round(b, 3) if isinstance(b, float) else b) for a, b in x.items()}
-print("thr", r(T))
-for nm in ["test", *sets]:
-    print("\n##", nm, out[nm]["pairs"], out[nm]["positive"])
-    for k, v in out[nm]["models"].items():
-        print(k, r(v["at50"]), "| F2thr", r(v["atF2"]) if "atF2" in v else "", "ap", round(v["ap"], 3))
-    for z in ("ci", "ours_minus_qwen", "ours_minus_rules", "by", "by_question"):
-        print(z, out[nm].get(z))
-print("\nmatched", out["matched500_n"], {k: round(v["f1"], 3) for k, v in out["matched500"].items()})
-print(out["unasked"])
+FIXED = ("rules", "detector")  # answer with 0, 0.6 or 1, so no cutoff is fitted
+DRAWS = 1000
+Scores = dict[str, dict[str, float]]
+
+
+def result(name: str) -> dict:
+    return load_json(f"results/{name}.json")
+
+
+def qwen_scores(name: str) -> dict[str, float]:
+    return {pair_id: float(answer[2]) for pair_id, answer in result(name).items()}
+
+
+def labels(pairs: list[dict]) -> np.ndarray:
+    return np.array([p["label"] for p in pairs])
+
+
+def values(pairs: list[dict], scores: dict[str, float]) -> np.ndarray:
+    return np.array([scores[p["id"]] for p in pairs])
+
+
+def macro_f1(y: np.ndarray, found: np.ndarray) -> float:
+    return f1_score(y, found, average="macro")
+
+
+def cutoff_for_f2(dev: list[dict], scores: dict[str, float]) -> float:
+    """Highest cutoff among those with the best F2, which counts recall more than precision."""
+    y, v = labels(dev), values(dev, scores)
+    cutoffs = np.unique(np.r_[0.005, 0.01, 0.02, np.arange(0.03, 0.98, 0.01)])
+    f2 = np.array([fbeta_score(y, v >= c, beta=2) for c in cutoffs])
+    return float(cutoffs[np.flatnonzero(f2 >= f2.max() - 1e-12)[-1]])
+
+
+def quality(y: np.ndarray, found: np.ndarray) -> dict[str, float]:
+    tp, fp = int((found & (y == 1)).sum()), int((found & (y == 0)).sum())
+    fn, tn = int((~found & (y == 1)).sum()), int((~found & (y == 0)).sum())
+    return {
+        "f1": macro_f1(y, found),
+        "f2": fbeta_score(y, found, beta=2, zero_division=0),
+        "prec": tp / max(1, tp + fp),
+        "rec": tp / (tp + fn),
+        "tn": tn,
+        "fp": fp,
+        "fn": fn,
+        "tp": tp,
+    }
+
+
+def bootstrap(pairs: list[dict]) -> Callable:
+    """interval(f): 95% interval of a statistic f(indices) over the source texts."""
+    source, rng = np.array([p["source"] for p in pairs]), np.random.default_rng(1)
+    texts = np.unique(source)
+    samples = [
+        np.concatenate([np.where(source == s)[0] for s in rng.choice(texts, len(texts))])
+        for _ in range(DRAWS)
+    ]
+    return lambda f: [float(v) for v in np.quantile([f(i) for i in samples], (0.025, 0.975))]
+
+
+def errors_by(groups: np.ndarray, y: np.ndarray, found: dict[str, np.ndarray], order: list[str]) -> dict:
+    """Missed changes and false alarms per group: mean over the three runs, and for Qwen."""
+    table = {}
+    for group in order:
+        chosen = groups == group
+        if not chosen.any():
+            continue
+        missed = {name: int((y[chosen] > f[chosen]).sum()) for name, f in found.items()}
+        false = {name: int((y[chosen] < f[chosen]).sum()) for name, f in found.items()}
+        table[group] = {
+            "n": int(chosen.sum()),
+            "pos": int(y[chosen].sum()),
+            "ours_missed": float(np.mean([missed[m] for m in MODELS])),
+            "ours_false": float(np.mean([false[m] for m in MODELS])),
+            "qwen_missed": missed["qwen"],
+            "qwen_false": false["qwen"],
+        }
+    return table
+
+
+def written_by_a_model(name: str, pairs: list[dict], scores: Scores, cutoffs: dict[str, float]) -> dict:
+    """Intervals, differences and errors on a set of texts by a language model."""
+    y, interval = labels(pairs), bootstrap(pairs)
+    found = {k: (values(pairs, s) > 0.5).astype(int) for k, s in scores.items()}
+    found_f2 = {k: (values(pairs, scores[k]) >= cutoffs[k]).astype(int) for k in MODELS}
+
+    def ours(i, chosen=found) -> float:
+        return np.mean([macro_f1(y[i], chosen[k][i]) for k in MODELS])
+
+    intervals = {
+        k: interval(lambda i, f=f: macro_f1(y[i], f[i])) for k, f in found.items() if k not in MODELS
+    }
+    intervals["ours"] = interval(ours)
+    intervals["ours_rec"] = interval(lambda i: np.mean([found[k][i][y[i] == 1].mean() for k in MODELS]))
+    intervals["ours_f2thr"] = interval(lambda i: ours(i, found_f2))
+    results, everything = {"ci": intervals}, np.arange(len(y))
+    for other in ("qwen", "rules"):
+
+        def lead(i, f=found[other]) -> float:
+            return ours(i) - macro_f1(y[i], f[i])
+
+        results[f"ours_minus_{other}"] = [float(lead(everything)), *interval(lead)]
+    kinds = np.array([p["kind" if name == "known" else "slot"] for p in pairs])
+    results["by"] = errors_by(kinds, y, found, sorted(set(kinds.tolist())))
+    results["by_question"] = errors_by(np.array([p["slot"] for p in pairs]), y, found, list(FACTS))
+    results["pr"] = {
+        k: [a.round(4).tolist() for a in precision_recall_curve(y, values(pairs, scores[k]))[:2]]
+        for k in (*MODELS, "tfidf")
+    }
+    return results
+
+
+def main() -> None:
+    pairs = load_jsonl("data/pairs.jsonl")
+    dev, test = ([p for p in pairs if p["split"] == split] for split in ("dev", "test"))
+    baselines = result("baselines")["pairs"]
+    trained = {name: result(f"pred_{name}") for name in (*MODELS, "noq_17", "base_17")}
+    on_templates = {name: {**scores["dev"], **scores["test"]} for name, scores in trained.items()}
+    on_templates |= {name: baselines[name] for name in ("rules", "detector", "tfidf")}
+    sets = {
+        "test": (test, on_templates),
+        "ext": (
+            load_jsonl("data/external.jsonl"),
+            {**result("ext_scores"), **result("ext_base"), "qwen": qwen_scores("ext_qwen")},
+        ),
+        "known": (
+            load_jsonl("data/known.jsonl"),
+            {**result("known_scores"), **result("known_base"), "qwen": qwen_scores("known_qwen")},
+        ),
+    }
+    cutoffs = {name: cutoff_for_f2(dev, s) for name, s in on_templates.items() if name not in FIXED}
+    results = {"thr_f2": cutoffs}
+    for name, (chosen, scores) in sets.items():
+        y, models = labels(chosen), {}
+        for model, s in scores.items():
+            v = values(chosen, s)
+            models[model] = {"at50": quality(y, v > 0.5), "ap": average_precision_score(y, v)}
+            if model in cutoffs:
+                models[model]["atF2"] = quality(y, v >= cutoffs[model])
+        results[name] = {"pairs": len(chosen), "positive": int(y.sum()), "models": models}
+        if name != "test":
+            results[name] |= written_by_a_model(name, chosen, scores, cutoffs)
+    qwen = qwen_scores("qwen_sub")
+    same = [p for p in test if p["id"] in qwen]
+    results["matched500"] = {
+        name: quality(labels(same), values(same, s) > 0.5)
+        for name, s in {**on_templates, "qwen": qwen}.items()
+    }
+    results["matched500_n"] = len(same)
+    results["unasked"] = {
+        "edits": len(UNASKED),
+        "answers": sum(map(len, UNASKED.values())),
+        "per_edit": dict(Counter(map(len, UNASKED.values()))),
+    }
+    save_json("results/rq1_more.json", results, default=float, indent=1)
+    for name in sets:
+        print(name, results[name]["pairs"], "pairs,", results[name]["positive"], "positive")
+        for model, found in results[name]["models"].items():
+            q = found["at50"]
+            print(f"  {model:9} macro-F1 {q['f1']:.3f} precision {q['prec']:.3f} recall {q['rec']:.3f}")
+
+
+if __name__ == "__main__":
+    main()

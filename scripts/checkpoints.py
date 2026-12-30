@@ -4,8 +4,13 @@ save: models/adaptive.pkl -> checkpoints/adaptive.npz (arrays) and adaptive.json
 load: the other way, so that adaptive.py test and recenter.py run without training
 check: both hold the same numbers"""
 
-import json, pathlib, pickle, sys
-import numpy as np, torch
+import json
+import pathlib
+import pickle
+import sys
+
+import numpy as np
+import torch
 
 D = pathlib.Path("checkpoints")
 P = pathlib.Path("models/adaptive.pkl")
@@ -54,7 +59,7 @@ def same(a, b):
     if isinstance(a, dict):
         return list(a) == list(b) and all(same(a[k], b[k]) for k in a)
     if isinstance(a, (list, tuple)):
-        return type(a) == type(b) and len(a) == len(b) and all(map(same, a, b))
+        return type(a) is type(b) and len(a) == len(b) and all(map(same, a, b))
     return a == b
 
 

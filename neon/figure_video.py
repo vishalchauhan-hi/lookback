@@ -1,6 +1,13 @@
 """Before/after figure: the page redrawn from the log, with the recorded fixations. python neon/figure_video.py <log.json> <recording folder> <mapped folder> <summary.json> <task> <out.pdf> [chrome path]"""
 
-import csv, html, json, pathlib, subprocess, sys, tempfile
+import csv
+import html
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+
 import numpy as np
 
 log, D, M, SU, n, out = (

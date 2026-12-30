@@ -1,6 +1,8 @@
 """Loss curves of the three training runs: results/loss_curves.csv and docs/loss_curves.html (open or print it with a browser)."""
 
-import json, csv, os
+import csv
+import json
+import os
 
 R = {s: json.load(open(f"results/curve_main_{s}.json")) for s in (17, 29, 43)}
 with open("results/loss_curves.csv", "w") as f:
@@ -17,8 +19,12 @@ D = {17: "", 29: "7 4", 43: "2 4"}
 
 
 def pan(x0, t, sub, k):
-    X = lambda e: x0 + 45 + (e - 1) * (W - 90) / 3
-    Y = lambda v: H - 45 - v / 0.8 * (H - 105)
+    def X(e):
+        return x0 + 45 + (e - 1) * (W - 90) / 3
+
+    def Y(v):
+        return H - 45 - v / 0.8 * (H - 105)
+
     o = f'<text x="{x0}" y="18" class="b">{t}</text><text x="{x0}" y="36" fill="#555">{sub}</text>'
     for v in (0, 0.2, 0.4, 0.6, 0.8):
         o += f'<line x1="{x0 + 35}" x2="{x0 + W - 35}" y1="{Y(v)}" y2="{Y(v)}" stroke="#ddd"/><text x="{x0 + 28}" y="{Y(v) + 4}" text-anchor="end">{v:.1f}</text>'

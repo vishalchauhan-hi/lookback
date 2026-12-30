@@ -9,3 +9,5 @@ models/
 __pycache__/
 *.pyc
 results/sessions_main.json
+data/*.npz
+docs/loss_curves.html

@@ -1,7 +1,13 @@
 """Tests of the simulation page in Chrome: bad gaze files, own files, score labels.
 python scripts/test_demo.py [chrome path]"""
 
-import html, json, pathlib, re, subprocess, sys, tempfile
+import html
+import json
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
 
 C = sys.argv[1] if len(sys.argv) > 1 else "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 JS = r"""<script>{const o=[],t=(n,c)=>o.push([n,!!c]),txt=()=>$('lists').textContent,msg=()=>$('msg').textContent;

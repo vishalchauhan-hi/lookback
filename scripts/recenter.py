@@ -1,168 +1,169 @@
-"""Recentering baseline against the existing policies. Weights, cutoffs and rule settings of the existing policies are the saved ones.
-python scripts/recenter.py dev | test | fresh"""
+"""Recentering against the other policies. Their weights, cutoffs and rule settings are the saved ones.
 
-import csv, json, pickle, sys, numpy as np
-import adaptive as A
-from adaptive import THR, SEED, NAMES, top2, tie, per_template, stats, choose, policies, prob, cut, HS, US
-from recenter_sim import VAR, COND
+python scripts/recenter.py dev      # results/recenter_settings.json, only for the tuned variant
+python scripts/recenter.py test     # or fresh; writes results/recenter_<split>.json and .csv
+"""
 
-M = pickle.load(open("models/adaptive.pkl", "rb"))
-SET = "results/recenter_settings.json"
-G, U = NAMES.index("sentence_s"), NAMES.index("off_text")
+from __future__ import annotations
 
+import csv
+import sys
 
-def load(split, c):
-    z = dict(np.load(f"data/recenter_{split}_{c}.npz", allow_pickle=False))
-    S = len(z["doc"])
-    n = np.bincount(z["session"], minlength=S)
-    st = np.concatenate([[0], np.cumsum(n)[:-1]])
-    z["col"] = np.arange(len(z["y"])) - st[z["session"]]
-    z["S"] = S
-    z["M"] = int(n.max())
-    z["nt"] = np.bincount(z["session"], z["y"], minlength=S)
-    return z
+import numpy as np
 
-
-def rec(z, v):
-    return {**z, "X": z["XR"][VAR.index(v)]}
-
-
-def hide(
-    z, s, h=0.2, u=9.0
-):  # LookBack's order; an edit is left out after h seconds of gaze, unless too much gaze lies off the text
-    p = z["p"][:, s]
-    g = z["X"][:, G] + 1e-6
-    return top2(
-        z, p + tie(z) + 10 * (g < 0.2), (p >= THR[f"main_{SEED[s]}"]) & ((g < h) | (z["X"][:, U] > u))
-    )[:2]
-
-
-if sys.argv[1] == "dev":
-    D = {c: load("dev", c) for c in ("0.5", "2")}
-    o = []
-    for s in range(3):
-        lb = [stats(per_template(D[c], *A.base(D[c], s, "LookBack")[:2]))["recall"][0] for c in D]
-        R = {(c, v): rec(D[c], v) for c in D for v in VAR}
-        o.append(
-            choose(
-                [
-                    ((v, h, u), lambda z, c, v=v, h=h, u=u: hide(R[c, v], s, h, u))
-                    for v in VAR
-                    for h in HS
-                    for u in US
-                ],
-                D,
-                s,
-                lb,
-            )
-        )
-        print(SEED[s], "LookBack", np.round(lb, 4), "tuned", o[-1])
-        for v in VAR:
-            print(
-                "   fixed 200 ms",
-                v,
-                [
-                    (round(100 * float(q["recall"][0]), 1), round(100 * float(q["unnecessary"][0]), 1))
-                    for q in (stats(per_template(D[c], *hide(R[c, v], s))) for c in D)
-                ],
-            )
-    json.dump([x[1] for x in o], open(SET, "w"))
-    sys.exit()
-split = sys.argv[1]
-T = json.load(open(SET))
-I = np.random.default_rng(7).integers(0, 10, (5000, 10))
-out = {}
-rows = []
-K = ("recall", "unnecessary")
-B = "Recentered"
-for c in COND:
-    z = load(split, c)
-    Q = {}
-    for s in range(3):
-        o = {
-            k: v
-            for k, v in policies(M, z, s, full=False)[0].items()
-            if k in ("No gaze", "Paragraph", "LookBack", "Visited hidden", "Rule", "Logistic", "Adaptive")
-        }
-        y = rec(z, "y_mm")
-        v, h, u = T[s]
-        o[B] = hide(y, s)
-        o["Recentered, tuned"] = hide(rec(z, v), s, h, u)
-        o["LookBack, recentered"] = A.base(y, s, "LookBack")[:2]
-        o["Paragraph, recentered"] = A.base(y, s, "Paragraph")[:2]
-        o["Adaptive, recentered"] = cut(
-            top2(y, prob(M["net"][s], y, s), np.ones(len(y["y"]), bool)), M["theta"]["net"][s][1]
-        )
-        for n, w in o.items():
-            Q.setdefault(n, []).append(per_template(z, *w))
-    try:
-        old = json.load(open(f"results/adaptive_{split}.json"))[c]["policy"]
-        for n in ("LookBack", "Rule", "Adaptive", "Paragraph"):
-            for k in K:
-                assert np.allclose([stats(q)[k][0] for q in Q[n]], old[n][k]["seeds"], atol=1e-6), (c, n, k)
-        same = True
-    except KeyError:
-        same = False
-    m = {n: {k: np.array([stats(q)[k][0] for q in V]) for k in K} for n, V in Q.items()}
-    b = {n: {k: np.mean([stats(q, I)[k] for q in V], 0) for k in K} for n, V in Q.items()}
-    ci = lambda v: [float(x) for x in np.quantile(v, [0.025, 0.975])]
-    e = abs(z["shift"][:, 0, 1] - z["true"][:, 1])
-    dv = lambda x, y: {
-        k: dict(
-            mean=float((m[x][k] - m[y][k]).mean()),
-            ci=ci(b[x][k] - b[y][k]),
-            seeds=[float(v) for v in m[x][k] - m[y][k]],
-        )
-        for k in K
-    }
-    out[c] = dict(
-        sessions=int(z["S"]),
-        with_target=int((z["nt"] > 0).sum()),
-        same_as_saved=same,
-        vertical_error_left=[float(v) for v in np.quantile(e, [0.5, 0.9])],
-        policy={
-            n: {
-                k: dict(mean=float(m[n][k].mean()), seeds=[float(v) for v in m[n][k]], ci=ci(b[n][k]))
-                for k in K
-            }
-            for n in Q
-        },
-        diff={
-            f"{x} - {y}": dv(x, y)
-            for x, y in (
-                (B, "Rule"),
-                (B, "Adaptive"),
-                (B, "LookBack"),
-                ("Recentered, tuned", "Adaptive"),
-                ("Adaptive, recentered", "Adaptive"),
-                ("LookBack, recentered", "LookBack"),
-                ("LookBack, recentered", "Paragraph"),
-                ("LookBack, recentered", "Paragraph, recentered"),
-                ("LookBack", "Paragraph"),
-            )
-        },
-    )
-    for n in Q:
-        rows.append(
-            [split, c, out[c]["with_target"], n]
-            + [
-                round(100 * x, 2)
-                for k in K
-                for x in (out[c]["policy"][n][k]["mean"], *out[c]["policy"][n][k]["ci"])
-            ]
-        )
-    print(
-        split,
-        c,
-        out[c]["with_target"],
-        "saved results reproduced" if same else "new condition",
-        {n: tuple(round(100 * float(m[n][k].mean()), 1) for k in K) for n in Q},
-        flush=True,
-    )
-json.dump(out, open(f"results/recenter_{split}.json", "w"), indent=1)
-w = csv.writer(open(f"results/recenter_{split}.csv", "w"))
-w.writerow(
-    "test_set condition sessions_with_target policy recall recall_low recall_high unnecessary unnecessary_low unnecessary_high".split()
+from adaptive import (
+    HIDE_AFTER_S,
+    MAX_BESIDE_TEXT,
+    TUNING,
+    Data,
+    all_policies,
+    cut,
+    fill_slots,
+    fixed_policy,
+    load,
+    load_models,
+    measures,
+    network_probability,
+    per_template,
+    quantiles,
+    recall_of_lookback,
+    tune,
 )
-w.writerows(rows)
-print("RECENTER DONE", split)
+from lookback.corpus import ROOT, SEEDS, load_json, save_json
+from lookback.stats import resamples
+from recenter_sim import CONDITIONS, VARIANTS
+
+SETTINGS = "results/recenter_settings.json"
+MEASURES = ("recall", "unnecessary")
+NAME = "Recentered"
+KEPT = ("No gaze", "Paragraph", "LookBack", "Visited hidden", "Rule", "Logistic", "Adaptive")
+PAIRS = (
+    (NAME, "Rule"),
+    (NAME, "Adaptive"),
+    (NAME, "LookBack"),
+    ("Recentered, tuned", "Adaptive"),
+    ("Adaptive, recentered", "Adaptive"),
+    ("LookBack, recentered", "LookBack"),
+    ("LookBack, recentered", "Paragraph"),
+    ("LookBack, recentered", "Paragraph, recentered"),
+    ("LookBack", "Paragraph"),
+)
+
+
+def recentered(data: Data, variant: str = "y_mm") -> Data:
+    return {**data, "X": data["XR"][VARIANTS.index(variant)]}
+
+
+def choose_settings() -> None:
+    """Variant, hiding time and limit for gaze beside the text, chosen like those of the simple rule."""
+    dev = {c: load("dev", c, "recenter") for c in TUNING}
+    chosen = []
+    for run, seed in enumerate(SEEDS):
+        options = (
+            (
+                (variant, h, u),
+                lambda data, _, run=run, v=variant, h=h, u=u: fixed_policy(
+                    recentered(data, v), run, "Rule", h, u
+                ),
+            )
+            for variant in VARIANTS
+            for h in HIDE_AFTER_S
+            for u in MAX_BESIDE_TEXT
+        )
+        best = tune(options, dev, recall_of_lookback(dev, run))
+        chosen.append(best[1])
+        print(seed, best)
+    save_json(SETTINGS, chosen)
+
+
+def policies_in(models: dict, data: Data, run: int, tuned: list) -> dict[str, tuple]:
+    """The saved policies on the recorded gaze, and the ones that use recentered gaze."""
+    saved = all_policies(models, data, run, ablations=False)
+    results = {name: saved[name] for name in KEPT}
+    moved = recentered(data)
+    variant, hide_after, max_beside = tuned[run]
+    results[NAME] = fixed_policy(moved, run, "Rule")  # hides after 200 ms; no setting is tuned
+    results["Recentered, tuned"] = fixed_policy(
+        recentered(data, variant), run, "Rule", hide_after, max_beside
+    )
+    results["LookBack, recentered"] = fixed_policy(moved, run, "LookBack")
+    results["Paragraph, recentered"] = fixed_policy(moved, run, "Paragraph")
+    probability = network_probability(models["net"][run], moved, run)
+    slots = fill_slots(moved, probability, np.ones(len(moved["y"]), bool))
+    results["Adaptive, recentered"] = cut(slots, models["theta"]["net"][run][1])
+    return results
+
+
+def matches_saved(seeds: dict, stored: dict | None) -> bool:
+    """Conditions shared with adaptive.py must give its numbers again."""
+    if stored is None:
+        return False
+    for name in ("LookBack", "Rule", "Adaptive", "Paragraph"):
+        for k in MEASURES:
+            if not np.allclose(seeds[name][k], stored["policy"][name][k]["seeds"], atol=1e-6):
+                raise ValueError(f"{name}, {k}: not the numbers of adaptive.py")
+    return True
+
+
+def evaluate(models: dict, data: Data, tuned: list, stored: dict | None, draws: np.ndarray) -> dict:
+    counts = {}
+    for run in range(len(SEEDS)):
+        for name, slots in policies_in(models, data, run, tuned).items():
+            counts.setdefault(name, []).append(per_template(data, *slots))
+    seeds = {
+        name: {k: np.array([measures(c)[k][0] for c in runs]) for k in MEASURES}
+        for name, runs in counts.items()
+    }
+    sampled = {
+        name: {k: np.mean([measures(c, draws)[k] for c in runs], 0) for k in MEASURES}
+        for name, runs in counts.items()
+    }
+
+    def difference(a: str, b: str) -> dict:
+        gaps = {k: seeds[a][k] - seeds[b][k] for k in MEASURES}
+        return {
+            k: {"mean": float(g.mean()), "ci": quantiles(sampled[a][k] - sampled[b][k]), "seeds": g.tolist()}
+            for k, g in gaps.items()
+        }
+
+    error_left = np.abs(data["shift"][:, 0, 1] - data["true"][:, 1])
+    return {
+        "sessions": int(data["S"]),
+        "with_target": int((data["nt"] > 0).sum()),
+        "same_as_saved": matches_saved(seeds, stored),
+        "vertical_error_left": [float(v) for v in np.quantile(error_left, [0.5, 0.9])],
+        "policy": {
+            name: {
+                k: {"mean": float(v.mean()), "seeds": v.tolist(), "ci": quantiles(sampled[name][k])}
+                for k, v in values.items()
+            }
+            for name, values in seeds.items()
+        },
+        "diff": {f"{a} - {b}": difference(a, b) for a, b in PAIRS},
+    }
+
+
+def test(split: str) -> None:
+    models, tuned, draws = load_models(), load_json(SETTINGS), resamples(10)
+    stored = load_json(f"results/adaptive_{split}.json")
+    results, rows = {}, []
+    for condition in CONDITIONS:
+        data = load(split, condition, "recenter")
+        results[condition] = found = evaluate(models, data, tuned, stored.get(condition), draws)
+        for name, m in found["policy"].items():
+            values = [round(100 * v, 2) for k in MEASURES for v in (m[k]["mean"], *m[k]["ci"])]
+            rows.append([split, condition, found["with_target"], name, *values])
+        print(
+            split, condition, "same as adaptive.py" if found["same_as_saved"] else "new condition", flush=True
+        )
+    save_json(f"results/recenter_{split}.json", results, indent=1)
+    header = "test_set condition sessions_with_target policy recall recall_low recall_high"
+    header += " unnecessary unnecessary_low unnecessary_high"
+    with (ROOT / f"results/recenter_{split}.csv").open("w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(header.split())
+        writer.writerows(rows)
+
+
+if __name__ == "__main__":
+    choose_settings() if sys.argv[1] == "dev" else test(sys.argv[1])

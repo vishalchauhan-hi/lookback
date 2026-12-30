@@ -1,7 +1,14 @@
 """The analysis of the experiment page from the command line (uses the page's own code in Chrome, nothing is uploaded).
 python neon/analyse.py <log.json> <gaze csv> <events csv> <output folder> [chrome path]"""
 
-import base64, http.server, json, pathlib, subprocess, sys, tempfile, threading
+import base64
+import http.server
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+import threading
 
 H = pathlib.Path(__file__).parent
 C = sys.argv[5] if len(sys.argv) > 5 else "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"

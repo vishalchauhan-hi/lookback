@@ -1,4 +1,5 @@
 [tool.ruff]
+src = ["scripts", "annotation"]
 line-length = 110
 target-version = "py312"
 
@@ -8,3 +9,12 @@ ignore = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff.lint.flake8-comprehensions]
+allow-dict-calls-with-keyword-arguments = true
+
+[tool.ruff.lint.per-file-ignores]
+# separate programs whose output is stored; kept as they were run
+"archived_gaze/*" = ["E402", "B023", "B905"]
+"neon/*" = ["B023", "B905", "C416", "E731", "E741"]
+"scripts/check_log.py" = ["B023"]

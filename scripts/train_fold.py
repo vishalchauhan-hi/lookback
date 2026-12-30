@@ -1,91 +1,48 @@
-"""The classifier of train.py, trained without one template per document type; it then scores the documents of those templates. python scripts/train_fold.py SEED"""
+"""Task scores for the documents of Adaptive LookBack from classifiers that never saw their template.
 
-import json, random, sys, time, torch
-from transformers import AutoTokenizer, AutoModelForSequenceClassification, get_linear_schedule_with_warmup
-from sklearn.metrics import f1_score
+Five more classifiers per seed, each trained without one template per document type, score the training
+documents of those templates. The classifier of train.py scores the new templates of the final test.
 
-seed = int(sys.argv[1])
-name = "microsoft/deberta-v3-small"
-torch.cuda.set_per_process_memory_fraction(0.3)
-tok = AutoTokenizer.from_pretrained(name)
-P = [json.loads(l) for l in open("data/pairs.jsonl")]
-A = [p for p in map(json.loads, open("data/adaptive_pairs.jsonl"))]
-out = {}
-enc = lambda p: tok(
-    p["question"],
-    f"Before: {p['before']} After: {p['after']} Document: {p['doc']}",
-    truncation=True,
-    max_length=256,
-)
-for p in P + A:
-    p["x"] = enc(p)
+    python scripts/train_fold.py 17     # writes results/adaptive_scores_17.json
+"""
+
+from __future__ import annotations
+
+import sys
+
+import torch
+
+from lookback.classifier import MAX_TOKENS, Trainer, load_classifier, macro_f1, score
+from lookback.corpus import load_jsonl, save_json
+
+FOLDS = 5
 
 
-def batches(X, b):
-    for i in range(0, len(X), b):
-        c = X[i : i + b]
-        yield (
-            {k: v.cuda() for k, v in tok.pad([p["x"] for p in c], return_tensors="pt").items()},
-            torch.tensor([p["label"] for p in c]).cuda(),
+def fold_of(family: str) -> int:
+    """Templates are numbered within a document type: maintenance-0, maintenance-1, ..."""
+    return int(family[-1])
+
+
+def main() -> None:
+    seed = int(sys.argv[1])
+    pairs, documents = load_jsonl("data/pairs.jsonl"), load_jsonl("data/adaptive_pairs.jsonl")
+    dev = [p for p in pairs if p["split"] == "dev"]
+    fresh = [p for p in documents if p["split"] == "fresh"]
+    found = score(*load_classifier(f"main_{seed}"), fresh, batch=64, max_tokens=MAX_TOKENS)
+    scores = dict(zip([p["id"] for p in fresh], found, strict=True))
+    for fold in range(FOLDS):
+        train = [p for p in pairs if p["split"] == "train" and fold_of(p["family"]) != fold]
+        held_out = [p for p in documents if p["fold"] == fold]
+        result = Trainer("small", seed).fit(train, dev, held_out)
+        scores.update(zip([p["id"] for p in held_out], result["test"], strict=True))
+        print(
+            seed, "fold", fold, "held-out macro-F1", round(macro_f1(held_out, result["test"]), 4), flush=True
         )
+        torch.cuda.empty_cache()
+    if len(scores) != len(documents):
+        raise ValueError(f"{len(documents) - len(scores)} pairs have no score")
+    save_json(f"results/adaptive_scores_{seed}.json", scores)
 
 
-def pred(m, X):
-    m.eval()
-    o = []
-    with torch.no_grad(), torch.autocast("cuda", torch.bfloat16):
-        for x, _ in batches(X, 64):
-            o += m(**x).logits.float().softmax(-1)[:, 1].tolist()
-    return o
-
-
-m = AutoModelForSequenceClassification.from_pretrained(f"models/main_{seed}").cuda()
-X = [p for p in A if p["split"] == "fresh"]
-out.update(zip([p["id"] for p in X], pred(m, X)))
-del m
-dev = [p for p in P if p["split"] == "dev"]
-t = time.time()
-for f in range(5):
-    torch.manual_seed(seed)
-    random.seed(seed)
-    m = AutoModelForSequenceClassification.from_pretrained(
-        name, num_labels=2, torch_dtype=torch.float32
-    ).cuda()
-    tr = [p for p in P if p["split"] == "train" and int(p["family"][-1]) != f]
-    X = [p for p in A if p["fold"] == f]
-    n = 4 * (len(tr) // 32 + 1)
-    opt = torch.optim.AdamW(m.parameters(), lr=2e-5, weight_decay=0.01)
-    sch = get_linear_schedule_with_warmup(opt, n // 10, n)
-    best = -1
-    for ep in range(4):
-        m.train()
-        random.shuffle(tr)
-        for x, y in batches(tr, 32):
-            with torch.autocast("cuda", torch.bfloat16):
-                l = torch.nn.functional.cross_entropy(m(**x).logits.float(), y)
-            l.backward()
-            torch.nn.utils.clip_grad_norm_(m.parameters(), 1.0)
-            opt.step()
-            sch.step()
-            opt.zero_grad()
-        g = f1_score([p["label"] for p in dev], [v > 0.5 for v in pred(m, dev)], average="macro")
-        if g > best:
-            best = g
-            o = pred(m, X)
-    out.update(zip([p["id"] for p in X], o))
-    print(
-        seed,
-        f,
-        len(tr),
-        len(X),
-        "dev",
-        round(best, 4),
-        "held-out",
-        round(f1_score([p["label"] for p in X], [v > 0.5 for v in o], average="macro"), 4),
-        round(time.time() - t),
-        flush=True,
-    )
-    del m, opt
-    torch.cuda.empty_cache()
-json.dump(out, open(f"results/adaptive_scores_{seed}.json", "w"))
-print("FOLDS DONE", seed, len(out), len(A))
+if __name__ == "__main__":
+    main()

@@ -1,55 +1,77 @@
-"""The 10,000 sessions with task scores drawn from the test on AI-written edits, given the true label. PYTHONPATH=scripts python scripts/ai_error_sessions.py [large]"""
+"""The 10,000 sessions with the errors that the classifier makes on text by a language model.
 
-import json, random, sys, os, multiprocessing as mp, numpy as np
-import replay
+Task scores are drawn from the scores of the same classifier on the test with known answers, from the
+pairs with the same true label.
 
-BIG = "large" in sys.argv or os.environ.get("BIG")
-N = [("large" if BIG else "main") + f"_{s}" for s in (17, 29, 43)]
-DRAWS = 5
-if BIG:
-    os.environ["BIG"] = "1"  # also for the worker processes
-lab = {p["id"]: p["label"] for p in map(json.loads, open("data/known.jsonl"))}
-K = (
-    {m: json.load(open(f"results/size_{m}.json"))["known"] for m in N}
-    if BIG
-    else json.load(open("results/known_scores.json"))
-)
-truth = replay.Sc["truth"]
-for m in N:
-    pool = {y: [K[m][i] for i in lab if lab[i] == y] for y in (0, 1)}
-    for k in range(DRAWS):
-        r = random.Random(f"{m}-{k}")
-        replay.Sc[f"{m}~{k}"] = {i: r.choice(pool[int(truth[i])]) for i in sorted(truth)}
+    python scripts/ai_error_sessions.py         # results/ai_error_sessions.json
+    python scripts/ai_error_sessions.py large   # results/ai_error_sessions_large.json
+"""
+
+from __future__ import annotations
+
+import random
+import sys
+
+import numpy as np
+
+from lookback.corpus import SEEDS, Corpus, load_corpus, load_json, load_jsonl, save_json
+from lookback.reading import Settings
+from lookback.session import Workers
+from lookback.stats import mean_and_interval
+from replay import TEST_SESSIONS, run
+
+DRAWS = 5  # sets of drawn scores per classifier
+POLICIES = ("LookBack", "Paragraph", "Task only")
+
+
+def add_drawn_scores(corpus: Corpus, known_scores: dict[str, dict[str, float]]) -> None:
+    label = {p["id"]: p["label"] for p in load_jsonl("data/known.jsonl")}
+    truth = corpus.scores["truth"]
+    for model, scores in known_scores.items():
+        by_label = {y: [scores[i] for i in label if label[i] == y] for y in (0, 1)}
+        for draw in range(DRAWS):
+            rng = random.Random(f"{model}-{draw}")
+            corpus.scores[f"{model}~{draw}"] = {i: rng.choice(by_label[int(truth[i])]) for i in sorted(truth)}
+
+
+def main() -> None:
+    large = "large" in sys.argv
+    models = [f"{'large' if large else 'main'}_{seed}" for seed in SEEDS]
+    if large:
+        known = {m: load_json(f"results/size_{m}.json")["known"] for m in models}
+        thresholds = {m: load_json("results/size.json")["runs"][m]["threshold"] for m in models}
+    else:
+        stored = load_json("results/known_scores.json")
+        known = {m: stored[m] for m in models}
+        thresholds = {m: load_json("results/replay.json")["thr"][m] for m in models}
+    corpus = load_corpus()
+    add_drawn_scores(corpus, known)
+    draws = {m: [f"{m}~{draw}" for draw in range(DRAWS)] for m in models}
+    every = sum(draws.values(), [])
+    thresholds_of_draws = {name: thresholds[name.split("~")[0]] for name in every}
+    results = {"thr": thresholds}
+    with Workers(corpus) as workers:
+        for offset in (0.5, 2):
+            settings = Settings(offset=offset)
+            found = run(workers, "test", TEST_SESSIONS, settings, thresholds_of_draws)["policies"]
+
+            def recall(policy: str, names: list[str], found=found) -> float:
+                return float(np.mean([found[f"{policy}/{name}"]["recall"] for name in names]))
+
+            results[str(offset)] = part = {
+                "recall": {p: recall(p, every) for p in POLICIES},
+                "by_model": {m: {p: recall(p, draws[m]) for p in POLICIES} for m in models},
+            }
+            by_template = {p: [found[f"{p}/{name}"]["fam"] for name in every] for p in POLICIES}
+            table = {
+                p: np.array([[f[t] for t in sorted(f)] for f in rows]) for p, rows in by_template.items()
+            }
+            for other in POLICIES[1:]:
+                gap = (table["LookBack"] - table[other]).mean(0)
+                part[f"minus {other}"] = mean_and_interval(gap, draws=10_000, seed=1)
+    save_json(f"results/ai_error_sessions{'_large' if large else ''}.json", results, indent=1)
+    print(results)
+
+
 if __name__ == "__main__":
-    base = (
-        {m: v["threshold"] for m, v in json.load(open("results/size.json"))["runs"].items()}
-        if BIG
-        else json.load(open("results/replay.json"))["thr"]
-    )
-    A = [f"{m}~{k}" for m in N for k in range(DRAWS)]
-    thr = {a: base[a.split("~")[0]] for a in A}
-    Z = ("LookBack", "Paragraph", "Task only")
-    o = dict(thr={m: base[m] for m in N})
-    with mp.Pool() as pool:
-        for e in (0.5, 2):
-            P = replay.run(pool, "test", 100, dict(err=e), thr, A)["policies"]
-            f = P[f"LookBack/{A[0]}"]["fam"]
-            o[str(e)] = dict(
-                recall={z: float(np.mean([P[f"{z}/{a}"]["recall"] for a in A])) for z in Z},
-                by_model={
-                    m: {z: float(np.mean([P[f"{z}/{m}~{k}"]["recall"] for k in range(DRAWS)])) for z in Z}
-                    for m in N
-                },
-            )
-            for z in Z[1:]:
-                d = np.array(
-                    [
-                        np.mean([P[f"LookBack/{a}"]["fam"][t] - P[f"{z}/{a}"]["fam"][t] for a in A])
-                        for t in sorted(f)
-                    ]
-                )
-                g = np.random.default_rng(1)
-                b = d[g.integers(0, len(d), (10000, len(d)))].mean(1)
-                o[str(e)]["minus " + z] = [float(d.mean()), *map(float, np.quantile(b, (0.025, 0.975)))]
-    json.dump(o, open(f"results/ai_error_sessions{'_large' if BIG else ''}.json", "w"), indent=1)
-    print(json.dumps(o, indent=1))
+    main()

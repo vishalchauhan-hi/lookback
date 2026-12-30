@@ -8,8 +8,13 @@ python neon/map_gaze.py <folder with gaze.csv, world_timestamps.csv, scene_camer
 4. Finds the first frames of the blue START and END cards. If the recording began too late for the START card, START comes from the frames where dots 2 to 4 appear.
 Writes gaze_positions_on_surface_LookBack.csv and events.csv for the analysis page, and mapping.json."""
 
-import csv, json, pathlib, sys
-import cv2, numpy as np
+import csv
+import json
+import pathlib
+import sys
+
+import cv2
+import numpy as np
 
 TAG_XY = [(20, 20), (1100, 20), (20, 320), (1100, 320), (20, 620), (1100, 620)]
 S = 80.0

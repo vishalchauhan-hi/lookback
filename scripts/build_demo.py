@@ -1,47 +1,56 @@
-"""Puts one document from each of the ten test templates and its task scores into the demo page."""
+"""Puts one document of each test template and its task scores into the demo page.
 
-import json, sys
+python scripts/build_demo.py        # demo/template.html -> demo/index.html
+"""
 
-sys.path.insert(0, "scripts")
+from __future__ import annotations
+
+from layout import as_script
+from lookback.corpus import FACTS, ROOT, load_json
 from templates import Q
 
-D = [d for d in json.load(open("data/docs.json")) if d["split"] == "test"]
-M = json.load(open("data/replay_meta.json"))
-S = json.load(open("results/replay_main_17.json"))
-thr = json.load(open("results/replay.json"))["thr"]["main_17"]
-NAME = dict(
-    maintenance="Maintenance order",
-    handover="Shift handover",
-    delivery="Delivery notice",
-    booking="Robot cell booking",
-    production="Production plan",
-)
-o = []
-for d in D:
-    if not d["id"].endswith("-4"):
-        continue
-    m = M[d["id"]]
-    n = sum(x["name"].startswith(NAME[d["domain"]]) for x in o) + 1
-    o.append(
-        dict(
-            id=d["id"],
-            name=f"{NAME[d['domain']]} {n}",
-            par=d["par"],
-            texts=d["texts"],
-            slots=["".join(s) for s in d["slots"]],
-            rel=m["rel"],
-            score={i: {q: round(S[f"{d['id']}|{i}|{q}"], 7) for q in "tgpwcnqy"} for i in m["cand"]},
-            q={q: Q[d["domain"]][q][2] for q in "tgpwcnqy"},
+DOMAIN_NAMES = {
+    "maintenance": "Maintenance order",
+    "handover": "Shift handover",
+    "delivery": "Delivery notice",
+    "booking": "Robot cell booking",
+    "production": "Production plan",
+}
+SHOWN = "-4"  # the fifth document of every template
+
+
+def main() -> None:
+    candidates, scores = load_json("data/replay_meta.json"), load_json("results/replay_main_17.json")
+    shown, count = [], dict.fromkeys(DOMAIN_NAMES, 0)
+    for document in load_json("data/docs.json"):
+        doc_id, domain = document["id"], document["domain"]
+        if document["split"] != "test" or not doc_id.endswith(SHOWN):
+            continue
+        count[domain] += 1
+        shown.append(
+            {
+                "id": doc_id,
+                "name": f"{DOMAIN_NAMES[domain]} {count[domain]}",
+                "par": document["par"],
+                "texts": document["texts"],
+                "slots": ["".join(facts) for facts in document["slots"]],
+                "rel": candidates[doc_id]["rel"],
+                "score": {
+                    i: {fact: round(scores[f"{doc_id}|{i}|{fact}"], 7) for fact in FACTS}
+                    for i in candidates[doc_id]["cand"]
+                },
+                "q": {fact: Q[domain][fact][2] for fact in FACTS},
+            }
         )
-    )
-open("demo/index.html", "w").write(
-    open("demo/template.html")
-    .read()
-    .replace(
-        "/*DATA*/",
-        json.dumps(dict(thr=thr, docs=o, net=json.load(open("results/adaptive_net_17.json")))).replace(
-            "</", "<\\/"
-        ),
-    )
-)
-print(len(o), "documents")
+    data = {
+        "thr": load_json("results/replay.json")["thr"]["main_17"],
+        "docs": shown,
+        "net": load_json("results/adaptive_net_17.json"),
+    }
+    page = (ROOT / "demo/template.html").read_text()
+    (ROOT / "demo/index.html").write_text(page.replace("/*DATA*/", as_script(data)))
+    print(len(shown), "documents")
+
+
+if __name__ == "__main__":
+    main()

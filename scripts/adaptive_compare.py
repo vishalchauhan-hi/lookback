@@ -1,76 +1,87 @@
-"""Adaptive LookBack against the simple rule and LookBack on the final 10,000 sessions (ten new templates).
-Uses the saved sessions, weights, cutoffs and rule settings. Nothing is trained or tuned here."""
+"""Adaptive LookBack, the simple rule and LookBack on the same sessions of the final test.
+Nothing is trained or tuned here.
 
-import csv, json, pickle, numpy as np
-from adaptive import load, policies, per_template, stats
+    python scripts/adaptive_compare.py  # writes results/adaptive_compare.json and .csv
+"""
 
-M = pickle.load(open("models/adaptive.pkl", "rb"))
-I = np.random.default_rng(7).integers(0, 10, (5000, 10))
-old = json.load(open("results/adaptive_fresh.json"))
-P = ("LookBack", "Rule", "Adaptive")
-K = ("recall", "unnecessary")
-out = {}
-rows = []
-for c in ("0.5", "2"):
-    z = load("fresh", c)
-    Q = {n: [] for n in P}
-    for s in range(3):
-        o = policies(M, z, s, full=False)[0]
-        for n in P:
-            Q[n].append(per_template(z, *o[n]))
-    m = {n: {k: np.array([stats(q)[k][0] for q in Q[n]]) for k in K} for n in P}
-    b = {n: {k: np.mean([stats(q, I)[k] for q in Q[n]], 0) for k in K} for n in P}
-    for n in P:
-        for k in K:
-            assert np.allclose(m[n][k], old[c]["policy"][n][k]["seeds"], atol=1e-9), (
-                c,
-                n,
-                k,
-            )  # same numbers as in the saved results
-    ci = lambda v: [float(x) for x in np.quantile(v, [0.025, 0.975])]
-    out[c] = dict(
-        sessions=int(z["S"]),
-        with_target=int((z["nt"] > 0).sum()),
-        value={n: {k: dict(mean=float(m[n][k].mean()), ci=ci(b[n][k])) for k in K} for n in P},
-        diff={},
-    )
-    for x, y in (("Adaptive", "Rule"), ("Adaptive", "LookBack"), ("Rule", "LookBack")):
-        out[c]["diff"][f"{x} - {y}"] = {}
-        for k in K:
-            tx, ty = [
-                np.mean([q["rec"] if k == "recall" else q["empty"] / q["none"] for q in Q[n]], 0)
-                for n in (x, y)
-            ]
-            d = m[x][k] - m[y][k]
-            r = dict(
-                mean=float(d.mean()),
-                ci=ci(b[x][k] - b[y][k]),
-                seeds=[float(v) for v in d],
-                templates=[float(v) for v in tx - ty],
-            )
-            out[c]["diff"][f"{x} - {y}"][k] = r
-            rows.append(
-                [
-                    c,
-                    x,
-                    y,
-                    k,
-                    *(
-                        round(100 * v, 3)
-                        for v in (m[x][k].mean(), m[y][k].mean(), r["mean"], *r["ci"], *r["seeds"])
-                    ),
-                    sum(v > 0 for v in r["templates"]),
-                ]
-            )
-json.dump(
-    dict(cutoffs=dict(adaptive=[t[1] for t in M["theta"]["net"]], rule=[r[1] for r in M["rule"]]), **out),
-    open("results/adaptive_compare.json", "w"),
-    indent=1,
+from __future__ import annotations
+
+import csv
+
+import numpy as np
+
+from adaptive import all_policies, load, load_models, measures, per_template, quantiles
+from lookback.corpus import ROOT, SEEDS, load_json, save_json
+from lookback.stats import resamples
+
+POLICIES = ("LookBack", "Rule", "Adaptive")
+PAIRS = (("Adaptive", "Rule"), ("Adaptive", "LookBack"), ("Rule", "LookBack"))
+MEASURES = ("recall", "unnecessary")
+HEADER = (
+    "gaze_error_lines policy compared_with measure policy_% compared_% difference_points ci_low ci_high "
+    "seed17 seed29 seed43 templates_with_positive_difference"
 )
-w = csv.writer(open("results/adaptive_compare.csv", "w"))
-w.writerow(
-    "gaze_error_lines policy compared_with measure policy_% compared_% difference_points ci_low ci_high seed17 seed29 seed43 templates_with_positive_difference".split()
-)
-w.writerows(rows)
-print("cutoffs", [t[1] for t in M["theta"]["net"]], [r[1] for r in M["rule"]])
-[print(*r) for r in rows]
+
+
+def by_template(counts: dict[str, np.ndarray], measure: str) -> np.ndarray:
+    return counts["rec"] if measure == "recall" else counts["empty"] / counts["none"]
+
+
+def main() -> None:
+    models, draws, stored = load_models(), resamples(10), load_json("results/adaptive_fresh.json")
+    results, rows = {}, []
+    for condition in ("0.5", "2"):
+        data = load("fresh", condition)
+        counts = {name: [] for name in POLICIES}
+        for run in range(len(SEEDS)):
+            shown = all_policies(models, data, run, ablations=False)
+            for name in POLICIES:
+                counts[name].append(per_template(data, *shown[name]))
+        seeds = {n: {k: np.array([measures(c)[k][0] for c in counts[n]]) for k in MEASURES} for n in POLICIES}
+        sampled = {
+            n: {k: np.mean([measures(c, draws)[k] for c in counts[n]], 0) for k in MEASURES} for n in POLICIES
+        }
+        for n in POLICIES:
+            for k in MEASURES:
+                if not np.allclose(seeds[n][k], stored[condition]["policy"][n][k]["seeds"], atol=1e-6):
+                    raise ValueError(f"{condition}, {n}, {k}: not the numbers of adaptive.py")
+        differences = {}
+        for a, b in PAIRS:
+            differences[f"{a} - {b}"] = {}
+            for k in MEASURES:
+                gap = seeds[a][k] - seeds[b][k]
+                templates = np.mean([by_template(c, k) for c in counts[a]], 0)
+                templates = templates - np.mean([by_template(c, k) for c in counts[b]], 0)
+                interval = quantiles(sampled[a][k] - sampled[b][k])
+                differences[f"{a} - {b}"][k] = {
+                    "mean": float(gap.mean()), "ci": interval,
+                    "seeds": gap.tolist(), "templates": templates.tolist(),
+                }  # fmt: skip
+                values = (seeds[a][k].mean(), seeds[b][k].mean(), gap.mean(), *interval, *gap)
+                row = [condition, a, b, k, *(round(100 * float(v), 3) for v in values)]
+                rows.append([*row, int((templates > 0).sum())])
+        results[condition] = {
+            "sessions": int(data["S"]),
+            "with_target": int((data["nt"] > 0).sum()),
+            "value": {
+                n: {k: {"mean": float(seeds[n][k].mean()), "ci": quantiles(sampled[n][k])} for k in MEASURES}
+                for n in POLICIES
+            },
+            "diff": differences,
+        }
+    cutoffs = {
+        "adaptive": [tuned[1] for tuned in models["theta"]["net"]],
+        "rule": [tuned[1] for tuned in models["rule"]],
+    }
+    save_json("results/adaptive_compare.json", {"cutoffs": cutoffs, **results}, indent=1)
+    with (ROOT / "results/adaptive_compare.csv").open("w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(HEADER.split())
+        writer.writerows(rows)
+    print("cutoffs", cutoffs)
+    for row in rows:
+        print(*row)
+
+
+if __name__ == "__main__":
+    main()

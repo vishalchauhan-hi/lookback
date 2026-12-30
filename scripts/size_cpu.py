@@ -1,34 +1,39 @@
-"""Time per question on four CPU threads, without a GPU. python scripts/size_cpu.py main_17 base_17 large_17"""
+"""Time of the classifier on four CPU threads, without a GPU (Linux).
 
-import json, sys, time, torch
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
+python scripts/size_cpu.py main_17 base_17 large_17     # results/size_cpu.json
+"""
 
-torch.set_num_threads(4)
-T = [p for p in map(json.loads, open("data/pairs.jsonl")) if p["split"] == "test"][:60]
-cpu = next(l.split(":")[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name"))
-o = dict(cpu=cpu, threads=4)
-for tag in sys.argv[1:]:
-    tok = AutoTokenizer.from_pretrained("models/" + tag)
-    m = AutoModelForSequenceClassification.from_pretrained("models/" + tag, torch_dtype=torch.float32).eval()
-    o[tag] = {}
-    for b, n in ((1, 24), (16, 9)):
-        t = []
-        for r in range(n):
-            c = T[r : r + b]
-            x = tok(
-                [p["question"] for p in c],
-                [f"Before: {p['before']} After: {p['after']} Document: {p['doc']}" for p in c],
-                truncation=True,
-                max_length=256,
-                padding=True,
-                return_tensors="pt",
-            )
-            s = time.perf_counter()
-            with torch.no_grad():
-                m(**x)
-            if r > 3:
-                t.append(1000 * (time.perf_counter() - s))
-        t.sort()
-        o[tag][f"ms_batch{b}"] = t[len(t) // 2]
-json.dump(o, open("results/size_cpu.json", "w"), indent=1)
-print(json.dumps(o))
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import torch
+
+from lookback.classifier import latency_ms, load_classifier
+from lookback.corpus import load_jsonl, save_json
+
+THREADS = 4
+
+
+def cpu_name() -> str:
+    lines = Path("/proc/cpuinfo").read_text().splitlines()
+    return next(line.split(":")[1].strip() for line in lines if line.startswith("model name"))
+
+
+def main() -> None:
+    torch.set_num_threads(THREADS)
+    pairs = [p for p in load_jsonl("data/pairs.jsonl") if p["split"] == "test"][:60]
+    results = {"cpu": cpu_name(), "threads": THREADS}
+    for run in sys.argv[1:]:
+        classifier = load_classifier(run, device="cpu", torch_dtype=torch.float32)
+        results[run] = {
+            f"ms_batch{batch}": latency_ms(*classifier, pairs, batch, runs, warm_up=4)["median"]
+            for batch, runs in ((1, 24), (16, 9))
+        }
+    save_json("results/size_cpu.json", results, indent=1)
+    print(results)
+
+
+if __name__ == "__main__":
+    main()

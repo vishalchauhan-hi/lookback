@@ -1,9 +1,18 @@
-# Labels by an LLM (Claude, 2026-12-29) from the before/after text, before any prediction was made. Letters: answers that changed.
-import json
-from templates import Q
-from show_external import ch
+"""Labels of the free edits, given by a language model (Claude, 2026-12-29) from the text before and
+after each edit, before any prediction was made. The letters name the answers that changed.
 
-CH = dict(
+    python scripts/external_labels.py   # writes data/external.jsonl
+"""
+
+from __future__ import annotations
+
+import json
+
+from lookback.corpus import FACTS, ROOT, load_json
+from lookback.passages import changed_passages
+from templates import Q
+
+CHANGED = dict(
     x0="tg",
     x1="gqy",
     x4="w",
@@ -60,42 +69,37 @@ UNASKED = dict(
     x1="gq", x10="g", x34="w", x60="q", x65="p", x70="q", x73="p", x75="p", x77="c", x96="p", x99="pc"
 )
 SKIP = {("x52", "c")}  # "Order No." became "Batch No." with the same number: unclear
-E = json.load(open("results/external_raw.json"))
-out = []
-n = 0
-for e in E:
-    d = ch(e["before"], e["after"])
-    if not d:
-        continue
-    n += 1
-    for q in "tgpwcnqy":
-        if (e["id"], q) in SKIP:
+
+
+def main() -> None:
+    pairs, edits = [], 0
+    for number, edit in enumerate(load_json("results/external_raw.json")):
+        passages = changed_passages(edit["before"], edit["after"])
+        if not passages:
             continue
-        out.append(
-            dict(
-                id=f"{e['id']}-{q}",
-                event=e["id"],
-                source=E.index(e) // 4,
-                domain=e["domain"],
-                slot=q,
-                question=Q[e["domain"]][q][2],
-                before=" ".join(a for a, _ in d) or "(no text)",
-                after=" ".join(b for _, b in d) or "(deleted)",
-                doc=e["after"],
-                docb=e["before"],
-                label=int(q in CH.get(e["id"], "")),
+        edits += 1
+        for fact in FACTS:
+            if (edit["id"], fact) in SKIP:
+                continue
+            pairs.append(
+                {
+                    "id": f"{edit['id']}-{fact}",
+                    "event": edit["id"],
+                    "source": number // 4,
+                    "domain": edit["domain"],
+                    "slot": fact,
+                    "question": Q[edit["domain"]][fact][2],
+                    "before": " ".join(old for old, _ in passages) or "(no text)",
+                    "after": " ".join(new for _, new in passages) or "(deleted)",
+                    "doc": edit["after"],
+                    "docb": edit["before"],
+                    "label": int(fact in CHANGED.get(edit["id"], "")),
+                }
             )
-        )
-open("data/external.jsonl", "w").write("\n".join(map(json.dumps, out)))
-print(
-    n,
-    "edits",
-    len(out),
-    "pairs",
-    sum(p["label"] for p in out),
-    "positive;",
-    len(CH),
-    "edits change an answer;",
-    len(UNASKED),
-    "edits change an answer that was not asked for",
-)
+    (ROOT / "data/external.jsonl").write_text("\n".join(map(json.dumps, pairs)))
+    print(edits, "edits,", len(pairs), "pairs,", sum(p["label"] for p in pairs), "positive;")
+    print(len(CHANGED), "edits change an answer,", len(UNASKED), "change one that was not asked for")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,7 +1,9 @@
 """Second, separate calculation of the main results from results/session_log.jsonl.gz. Uses none of the code of the simulation.
 It also counts what is shown in sessions without a target."""
 
-import gzip, json, random
+import gzip
+import json
+import random
 from collections import defaultdict
 from statistics import mean
 
