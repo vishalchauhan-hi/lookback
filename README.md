@@ -141,6 +141,8 @@ python scripts/ext_base.py && python scripts/qwen_ext.py   # rules and Qwen on t
 python scripts/rq1_more.py              # precision, recall, confusion counts, errors by type
 python scripts/size_eval.py main_17 main_29 main_43 base_17 base_29 base_43 large_17 large_29 large_43
 python scripts/size_table.py            # the three model sizes compared
+python scripts/size_lists.py            # how often each size shows a list when nothing needs a look
+python scripts/size_cpu.py main_17 base_17 large_17   # time per question on four CPU threads (Linux)
 python scripts/ai_error_sessions.py && python scripts/ai_error_sessions.py large   # sessions with the errors made on AI text
 python scripts/long_input.py            # check: does a longer input limit change the result?
 python scripts/release_tables.py        # results/predictions.csv and data/splits.json

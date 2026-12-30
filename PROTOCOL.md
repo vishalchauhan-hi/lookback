@@ -84,3 +84,5 @@ Sessions with the errors made on AI text (exploratory): planned on 2026-12-30 af
 - Reported: recall of LookBack, paragraph and no gaze, and the differences, whatever they are.
 
 Added after the size comparison was seen (2026-12-30): the sessions with AI-text errors were also run with the scores of the large model.
+
+Added after all other results were known (2026-12-30, exploratory, on a reviewer's request): the list rate of the three model sizes with visited edits lowered or hidden (`scripts/size_lists.py`), and the time per question on a CPU (`scripts/size_cpu.py`). No model, threshold or label was changed.
