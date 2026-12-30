@@ -78,7 +78,7 @@ Recall / unnecessary lists, in %. If the error is constant and the reader has be
 
 ### Neon glasses
 
-`neon/` holds the experiment page for the equipment check. No recording has been made with it yet.
+`neon/` holds the experiment page for the equipment check. One wearer, the first author, recorded three runs. The numbers are in `results/neon_check.json`; the recordings are not published.
 
 ### More on the network
 

@@ -90,10 +90,10 @@ function readAnchors(s){const T=table(s,'The events file'),n=T.head.indexOf('nam
  return['lb_start','lb_end'].map(k=>{const r=T.rows.filter(r=>(r[n]||'').toLowerCase()===k);need(r.length===1,`The events file must hold ${k.toUpperCase()} exactly once. Found: ${r.length}.`);return ns(r[0][t],k.toUpperCase())})}
 function readGaze(s,log,[A,B]){
  const E=log.events,dur=E[E.length-1].onset_ms,span=Number(B-A)/1e6;need(span>0,'LB_END lies before LB_START.');need(Math.abs(span-dur)<500,`START and END are ${(span/1000).toFixed(2)} s apart in the recording but ${(dur/1000).toFixed(2)} s in the log. Check that both belong to the same run and that both events are on the first frame of each card.`);
- const T=table(s,'The gaze file'),c=n=>T.head.indexOf(n),ti=c('timestamp [ns]'),xi=c('gaze position on surface x [normalized]'),yi=c('gaze position on surface y [normalized]'),di=c('gaze detected on surface'),bi=c('blink id');
+ const T=table(s,'The gaze file'),c=n=>T.head.indexOf(n),ti=c('timestamp [ns]'),xi=c('gaze position on surface x [normalized]'),yi=c('gaze position on surface y [normalized]'),bi=c('blink id');
  need(Math.min(ti,xi,yi)>=0,'Choose the gaze file of the surface (gaze_positions_on_surface_... from Neon Player, or gaze.csv of the Marker Mapper). A file with scene camera pixels cannot be used.');
- const S=[];for(const r of T.rows){const t=Number(ns(r[ti],'The time in the gaze file')-A)/1e6*dur/span;if(t<-500||t>dur+MS.END)continue;const x=parseFloat(r[xi]),y=parseFloat(r[yi]),ok=Number.isFinite(x)&&Number.isFinite(y)&&x>=0&&x<=1&&y>=0&&y<=1&&(di<0||/^(true|1(\.0)?)$/i.test(r[di]))&&(bi<0||!r[bi]||/^nan$/i.test(r[bi]));S.push([t,ok?x*W:null,ok?y*H:null])}
- S.sort((a,b)=>a[0]-b[0]);need(S.length>200,'The gaze file has almost no samples between START and END.');need(S.some(s=>s[1]!==null),'No gaze sample lies on the surface. Check the surface in Neon Player.');
+ const S=[];for(const r of T.rows){const t=Number(ns(r[ti],'The time in the gaze file')-A)/1e6*dur/span;if(t<-500||t>dur+MS.END)continue;const x=parseFloat(r[xi]),y=parseFloat(r[yi]),ok=Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x-.5)<=1.5&&Math.abs(y-.5)<=1.5&&(bi<0||!r[bi]||/^nan$/i.test(r[bi]));S.push([t,ok?x*W:null,ok?y*H:null])}
+ S.sort((a,b)=>a[0]-b[0]);need(S.length>200,'The gaze file has almost no samples between START and END.');need(S.some(s=>s[1]>=0&&s[1]<=W&&s[2]>=0&&s[2]<=H&&s[1]!==null),'No gaze sample lies on the surface. Check the surface in Neon Player.');
  return{samples:S,sync:{browser_ms:dur,recording_ms:span,difference_ms:span-dur,phone_minus_laptop_clock_ms:Number(A)/1e6-E[0].unix_ms}}}
 // ---------- measuring ----------
 const med=v=>{if(!v.length)return NaN;const a=[...v].sort((x,y)=>x-y),k=a.length>>1;return a.length%2?a[k]:(a[k-1]+a[k])/2};
@@ -113,7 +113,7 @@ function measure(log,data,mode='shift'){
  quality.points={before:D0.map(d=>({...d,c:d.ok?app(C,d.x,d.y):null})),after:D1.map(d=>({...d,c:d.ok?app(C,d.x,d.y):null}))};
  const zone=(x,y)=>{const i=Math.round((y-ROW0)/PITCH);return x>=LEFT-20&&x<=RIGHT+20&&i>=0&&i<6?i:x>=LEFT-20&&x<=RIGHT+20&&y>=10&&y<118?6:7};
  const look=i=>{const a=E[i].onset_ms,b=end(i),r=Array(8).fill(0),edge=Array(8).fill(0),all=win(a,b),pts=[];let on=0,first=null,runZone=-1,runFrom=0;
-  for(const[t,x,y,d]of all){if(x===null){runZone=-1;continue}const[cx,cy]=app(C,x,y),z=zone(cx,cy);r[z]+=d;on+=d;if(t-a<100||b-t<100)edge[z]+=d;if(z!==runZone){runZone=z;runFrom=t}pts.push([t-a,cx,cy,z,d,runFrom-a])}return{r,edge,coverage:Math.min(1,on/(b-a)),pts,length:b-a}};
+  for(const[t,x,y,d]of all){const[cx,cy]=x===null?[-1,-1]:app(C,x,y);if(cx<0||cx>W||cy<0||cy>H){runZone=-1;continue}const z=zone(cx,cy);r[z]+=d;on+=d;if(t-a<100||b-t<100)edge[z]+=d;if(z!==runZone){runZone=z;runFrom=t}pts.push([t-a,cx,cy,z,d,runFrom-a])}return{r,edge,coverage:Math.min(1,on/(b-a)),pts,length:b-a}};
  const T=[],trace=[];E.forEach((e,i)=>{if(e.type!=='original')return;const t=log.tasks[e.n-1],o=look(i),r=look(i+1),q=t.asked_sentence-1,c=t.edited_sentence-1,a=log.answers.find(a=>a.task===e.n);
   const edge=[o,r].some(w=>w.r[c]>=VISIT&&w.r[c]-w.edge[c]<VISIT),status=!quality.passed?'alignment check failed':Math.min(o.coverage,r.coverage)<.8?'gaze missing':edge?'visit depends on the first or last 0.1 s':'usable',ok=status==='usable',f=r.pts.find(p=>p[3]===c&&p[0]-p[5]>=60);
   trace.push({task:e.n,original:o,revised:r});
@@ -218,3 +218,4 @@ $('allCsv').onclick=()=>save('LookBack_all_runs.csv',csv(runs.sort((a,b)=>a.log.
 $('demoRun').onchange=()=>{const s=synthetic(+$('demoRun').value);render($('demoResult'),measure(s.log,s.data))};
 $('demoFiles').onclick=()=>{const f=syntheticFiles(+$('demoRun').value);save('SYNTHETIC_log.json',JSON.stringify(f.log),'application/json');setTimeout(()=>save('SYNTHETIC_gaze_positions_on_surface_LookBack.csv',f.gaze,'text/csv'),600);setTimeout(()=>save('SYNTHETIC_events.csv',f.events,'text/csv'),1200)};
 stored();step(0);show('guide');if(SPEED>1)$('speed').hidden=false;
+const keptAll=()=>{const a=stored();if(a.length)save('LookBack_all_logs.json',JSON.stringify({format:'lookback-neon-all/1',logs:a},null,1),'application/json');else{$('msg').hidden=false;$('msg').textContent='No run is kept in this browser.'}};$('keptAll').onclick=keptAll;if(location.hash==='#save-all'){show('analyse');keptAll()}

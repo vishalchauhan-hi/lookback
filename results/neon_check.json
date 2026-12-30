@@ -1,0 +1,170 @@
+{
+ "note": "One wearer, the first author. Equipment check, not a user study. Recordings are not published.",
+ "runs": [
+  {
+   "run": 1,
+   "start_from": "card",
+   "offset_removed_deg": 5.9,
+   "vertical_error_after_deg": 0.64,
+   "vertical_error_after_rows": 0.175,
+   "mean_coverage_pct": 95.8,
+   "clock_difference_ms": 11.6,
+   "correct_answers": 5,
+   "tasks": [
+    {
+     "task": 1,
+     "status": "usable",
+     "edited_dwell_before_ms": 2687,
+     "edited_dwell_after_ms": 3793
+    },
+    {
+     "task": 2,
+     "status": "visit depends on the first or last 0.1 s",
+     "edited_dwell_before_ms": 280,
+     "edited_dwell_after_ms": 3023
+    },
+    {
+     "task": 3,
+     "status": "usable",
+     "edited_dwell_before_ms": 1081,
+     "edited_dwell_after_ms": 3148
+    },
+    {
+     "task": 4,
+     "status": "usable",
+     "edited_dwell_before_ms": 0,
+     "edited_dwell_after_ms": 1111
+    },
+    {
+     "task": 5,
+     "status": "usable",
+     "edited_dwell_before_ms": 1501,
+     "edited_dwell_after_ms": 4104
+    },
+    {
+     "task": 6,
+     "status": "usable",
+     "edited_dwell_before_ms": 1076,
+     "edited_dwell_after_ms": 10
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "start_from": "card",
+   "offset_removed_deg": 6.5,
+   "vertical_error_after_deg": 1.49,
+   "vertical_error_after_rows": 0.417,
+   "mean_coverage_pct": 94.7,
+   "clock_difference_ms": 28.4,
+   "correct_answers": 6,
+   "tasks": [
+    {
+     "task": 1,
+     "status": "usable",
+     "edited_dwell_before_ms": 1976,
+     "edited_dwell_after_ms": 1096
+    },
+    {
+     "task": 2,
+     "status": "usable",
+     "edited_dwell_before_ms": 220,
+     "edited_dwell_after_ms": 2667
+    },
+    {
+     "task": 3,
+     "status": "usable",
+     "edited_dwell_before_ms": 2367,
+     "edited_dwell_after_ms": 4564
+    },
+    {
+     "task": 4,
+     "status": "usable",
+     "edited_dwell_before_ms": 0,
+     "edited_dwell_after_ms": 4774
+    },
+    {
+     "task": 5,
+     "status": "usable",
+     "edited_dwell_before_ms": 0,
+     "edited_dwell_after_ms": 3012
+    },
+    {
+     "task": 6,
+     "status": "usable",
+     "edited_dwell_before_ms": 981,
+     "edited_dwell_after_ms": 2151
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "start_from": "dots",
+   "offset_removed_deg": 6.08,
+   "vertical_error_after_deg": 0.67,
+   "vertical_error_after_rows": 0.189,
+   "mean_coverage_pct": 94.5,
+   "clock_difference_ms": 10.1,
+   "correct_answers": 6,
+   "tasks": [
+    {
+     "task": 1,
+     "status": "usable",
+     "edited_dwell_before_ms": 1616,
+     "edited_dwell_after_ms": 6305
+    },
+    {
+     "task": 2,
+     "status": "usable",
+     "edited_dwell_before_ms": 0,
+     "edited_dwell_after_ms": 510
+    },
+    {
+     "task": 3,
+     "status": "usable",
+     "edited_dwell_before_ms": 2798,
+     "edited_dwell_after_ms": 3012
+    },
+    {
+     "task": 4,
+     "status": "usable",
+     "edited_dwell_before_ms": 2092,
+     "edited_dwell_after_ms": 2692
+    },
+    {
+     "task": 5,
+     "status": "usable",
+     "edited_dwell_before_ms": 1906,
+     "edited_dwell_after_ms": 2392
+    },
+    {
+     "task": 6,
+     "status": "usable",
+     "edited_dwell_before_ms": 1106,
+     "edited_dwell_after_ms": 2427
+    }
+   ]
+  }
+ ],
+ "recentering_exploratory": {
+  "tasks": 18,
+  "shift_difference_rows_median_abs": {
+   "full": 0.5203875,
+   "p5_95": 0.5116116428571431
+  },
+  "within_half_a_row": {
+   "full": 9,
+   "p5_95": 9
+  },
+  "visit_agreement_pct": {
+   "none": 59.72222222222222,
+   "full": 85.18518518518519,
+   "p5_95": 88.42592592592592
+  },
+  "edited_sentence_agreement": {
+   "none": 12,
+   "full": 18,
+   "p5_95": 18
+  }
+ }
+}
