@@ -1,4 +1,4 @@
-import json,sys,zlib,numpy as np,multiprocessing as mp
+import json,zlib,numpy as np,multiprocessing as mp
 LH=24.;D={d['id']:d for d in json.load(open('data/docs.json')) if d['split']!='train'};L=json.load(open('data/layout.json'));M=json.load(open('data/replay_meta.json'))
 Sc={k:json.load(open(f'results/replay_{k}.json')) for k in('main_17','main_29','main_43')};b=json.load(open('results/baselines.json'))['replay'];Sc['rules']=b['rules'];Sc['tfidf']=b['tfidf']
 Sc['truth']={r:1. if q in M[d]['rel'][i] else 0. for d in M for i in map(str,M[d]['cand']) for q in 'tgpwcnqy' for r in[f"{d}|{i}|{q}"]}

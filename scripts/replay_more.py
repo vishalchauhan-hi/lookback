@@ -1,5 +1,5 @@
 """Exploratory analyses planned in PROTOCOL.md (second list). Same sessions as replay.py wherever only the tracker or the target changes."""
-import json,sys,zlib,numpy as np,multiprocessing as mp
+import json,zlib,numpy as np,multiprocessing as mp
 import replay as R
 LM=json.load(open('data/layout_more.json'));N=['main_17','main_29','main_43'];OLD=json.load(open('results/replay.json'));THR=OLD['thr'];TAU=OLD['tau'];PX=40.
 def phrase(did,ver,X,Y,T,last):

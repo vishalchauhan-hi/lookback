@@ -1,4 +1,4 @@
-import json,re,numpy as np
+import json,re
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 P=[json.loads(l) for l in open('data/pairs.jsonl')];R=[json.loads(l) for l in open('data/replay_pairs.jsonl')]

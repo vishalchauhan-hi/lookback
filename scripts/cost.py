@@ -1,5 +1,5 @@
 """Input length, latency and memory of the classifier, and of Qwen answering twice."""
-import json,time,sys,numpy as np,torch
+import json,time,numpy as np,torch
 from transformers import AutoTokenizer,AutoModelForSequenceClassification,AutoModelForCausalLM,BitsAndBytesConfig
 P=[p for p in map(json.loads,open('data/pairs.jsonl')) if p['split']=='test'][:400];o={}
 tok=AutoTokenizer.from_pretrained('models/main_17');txt=lambda p:(p['question'],f"Before: {p['before']} After: {p['after']} Document: {p['doc']}")

@@ -1,5 +1,5 @@
 """One flat table with every prediction, a list of the splits, and pictures of the curves."""
-import json,csv,os
+import json,csv
 J=lambda f:json.load(open(f'results/{f}.json'));rd=lambda f:[json.loads(l) for l in open(f'data/{f}.jsonl')];N=['main_17','main_29','main_43','noq_17','base_17']
 P={n:J('pred_'+n) for n in N};B=J('baselines')['pairs'];q=J('qwen_sub');ext={**J('ext_scores'),**J('ext_base')};kn={**J('known_scores'),**J('known_base')};eq,kq=J('ext_qwen'),J('known_qwen')
 with open('results/predictions.csv','w',newline='') as f:

@@ -1,4 +1,4 @@
-import json,sys,time,random,numpy as np,torch
+import json,sys,time,random,torch
 from transformers import AutoTokenizer,AutoModelForSequenceClassification,get_linear_schedule_with_warmup
 from sklearn.metrics import f1_score
 seed=int(sys.argv[1]);noq=len(sys.argv)>2;name="microsoft/deberta-v3-small"

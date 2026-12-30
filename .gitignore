@@ -8,3 +8,4 @@ archived_gaze/.venv/
 models/
 __pycache__/
 *.pyc
+results/sessions_main.json

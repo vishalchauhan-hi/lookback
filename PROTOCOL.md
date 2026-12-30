@@ -36,7 +36,7 @@ Added later the same evening, before the texts were generated: a second AI-writt
 - All models are run unchanged, with the threshold 0.5 used for the other tests. Intervals resample the source documents.
 
 Correction made on 2026-12-29 after an internal review, with the results known:
-- In the first version a deleted sentence counted as "not visited" for LookBack, but the paragraph and position records could still count it as visited. This made the baselines weaker. All policies now follow the same rule. The first version gave a lead over paragraphs of 5.0 points [3.8, 6.3]; those results stay in results/*_first_version.json.
+- In the first version a deleted sentence counted as "not visited" for LookBack, but the paragraph and position records could still count it as visited. This made the baselines weaker. All policies now follow the same rule. The first version gave a lead over paragraphs of 5.0 points [3.8, 6.3]; those results are in the history of this repository (commit cc075cc).
 - Shares of wrong visit records now leave out deleted sentences.
 - The score threshold is shared by all policies and was chosen for LookBack on the development documents. scripts/own_threshold.py checks what happens if every policy gets its own best threshold.
 

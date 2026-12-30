@@ -1,5 +1,5 @@
 """Writes, for every simulated test session, the targets and the full ranked list of every method, at offsets of half a line and two lines."""
-import gzip,json,sys,numpy as np,multiprocessing as mp
+import gzip,json,numpy as np,multiprocessing as mp
 import replay as R
 OLD=json.load(open('results/replay.json'));THR=OLD['thr'];TAU=OLD['tau'];SC=['main_17','main_29','main_43','rules']
 def rank(did,q,E,soft,last,thr=THR,tau=TAU,sc=SC):
