@@ -71,3 +71,15 @@ def test_link_counts_ip_bytes():
     if isinstance(found, dict) and "error" in found:
         pytest.skip("this system allows no network namespace without root rights")
     assert found == [20 + 8 + 166, 1]
+
+
+def test_request_carries_questions_and_record(corpus):
+    from lookback.reading import Settings
+    from lookback.session import simulate
+    from sessions import list_request, questions_by_document
+
+    session = simulate(corpus, corpus.in_split("test")[0], 0, Settings())
+    message = list_request(session, questions_by_document()[session.doc_id])
+    assert list(message["questions"]) == session.facts
+    assert all(text.endswith("?") for text in message["questions"].values())
+    assert list(message["seconds"]) == list(message["latest"]) == session.candidates

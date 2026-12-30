@@ -24,7 +24,7 @@ from lookback.reading import Settings
 from lookback.record import VISIT_S
 from lookback.session import LATEST, Session, simulate
 from messages import connect, open_edge, receive, send
-from sessions import SLOTS, in_child, ranked, result_of
+from sessions import SLOTS, in_child, list_request, questions_by_document, ranked, result_of
 
 MODELS = {"small": "main_17", "base": "base_17", "large": "large_17"}
 LINKS = (
@@ -56,7 +56,7 @@ def edge(corpus: Corpus, model: str, threshold: float, listener, requests: int) 
     for _ in range(requests):
         message = receive(connection)
         start = time.perf_counter()
-        doc_id, facts = message["doc"], message["questions"]
+        doc_id, facts = message["doc"], list(message["questions"])
         candidates = corpus.candidates[doc_id]["cand"]
         asked = [pairs[f"{doc_id}|{i}|{fact}"] for i in candidates for fact in facts]
         values = score(*classifier, asked, batch=64, max_tokens=256)
@@ -91,16 +91,13 @@ def edge_without_classifier(corpus: Corpus, expected: dict[str, list], listener,
 def glasses(sessions: list[Session], address: tuple, requests: int, pause_s: float = 0.02) -> dict:
     connection = connect(address)
     receive(connection)
+    questions = questions_by_document()
     waiting, lists = [], []
     for number in range(requests):
         session = sessions[number % len(sessions)]
-        record = {i: round(float(session.by_statement[i]), 3) for i in session.candidates}
-        latest = {i: round(float(session.history.statement[i]), 3) for i in session.candidates}
+        message = list_request(session, questions[session.doc_id])
         start = time.perf_counter()
-        send(
-            connection,
-            {"doc": session.doc_id, "questions": session.facts, "seconds": record, "latest": latest},
-        )
+        send(connection, message)
         lists.append(receive(connection)["list"])
         waiting.append(1000 * (time.perf_counter() - start))
         time.sleep(pause_s)

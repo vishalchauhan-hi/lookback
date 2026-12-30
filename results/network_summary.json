@@ -2,21 +2,12 @@
  "0ms": {
   "sessions": 200,
   "with_target": 133,
+  "with_target_on_both_links": 133,
   "measured_loss": 0.0,
   "one_way_ms": {
    "median": 0.15,
    "p95": 1.41,
    "p99": 2.21
-  },
-  "list_ms": {
-   "median": 208.897772,
-   "p95": 279.8357877,
-   "p99": 290.2536218
-  },
-  "ranking_ms": {
-   "median": 181.4516275,
-   "p95": 263.64482795,
-   "p99": 281.9531582099999
   },
   "edit_shown_late_ms_max": 14.267889111084514,
   "live_list_differs": 0,
@@ -61,6 +52,28 @@
     0.0
    ]
   },
+  "sessions_changed": {
+   "stamped": 0,
+   "stamped, hidden": 0,
+   "confirmed": 0,
+   "confirmed, hidden": 0,
+   "own clock": 0,
+   "own clock, hidden": 0
+  },
+  "wrong_visit_counts": {
+   "stamped": [
+    12,
+    338
+   ],
+   "confirmed": [
+    12,
+    338
+   ],
+   "own clock": [
+    12,
+    338
+   ]
+  },
   "wrong_visits": {
    "stamped": 0.03550295857988166,
    "confirmed": 0.03550295857988166,
@@ -75,21 +88,12 @@
  "50ms": {
   "sessions": 200,
   "with_target": 133,
+  "with_target_on_both_links": 133,
   "measured_loss": 0.0,
   "one_way_ms": {
    "median": 50.7,
    "p95": 58.31,
    "p99": 61.89
-  },
-  "list_ms": {
-   "median": 297.74422949999996,
-   "p95": 337.69785635,
-   "p99": 345.44209817999996
-  },
-  "ranking_ms": {
-   "median": 168.20814000000001,
-   "p95": 225.04443704999994,
-   "p99": 238.3815115
   },
   "edit_shown_late_ms_max": 182.62489826131787,
   "live_list_differs": 0,
@@ -134,6 +138,28 @@
     0.0
    ]
   },
+  "sessions_changed": {
+   "stamped": 0,
+   "stamped, hidden": 0,
+   "confirmed": 0,
+   "confirmed, hidden": 0,
+   "own clock": 0,
+   "own clock, hidden": 0
+  },
+  "wrong_visit_counts": {
+   "stamped": [
+    12,
+    338
+   ],
+   "confirmed": [
+    12,
+    338
+   ],
+   "own clock": [
+    12,
+    338
+   ]
+  },
   "wrong_visits": {
    "stamped": 0.03550295857988166,
    "confirmed": 0.03550295857988166,
@@ -148,21 +174,12 @@
  "100ms": {
   "sessions": 200,
   "with_target": 133,
+  "with_target_on_both_links": 133,
   "measured_loss": 0.0,
   "one_way_ms": {
    "median": 100.59,
    "p95": 116.53,
    "p99": 123.43
-  },
-  "list_ms": {
-   "median": 302.897993,
-   "p95": 350.66823874999994,
-   "p99": 366.79286155999995
-  },
-  "ranking_ms": {
-   "median": 82.9214785,
-   "p95": 132.993412,
-   "p99": 149.93503960999996
   },
   "edit_shown_late_ms_max": 35.646514202524486,
   "live_list_differs": 0,
@@ -207,6 +224,28 @@
     0.029999999999999992
    ]
   },
+  "sessions_changed": {
+   "stamped": 0,
+   "stamped, hidden": 0,
+   "confirmed": 0,
+   "confirmed, hidden": 0,
+   "own clock": 0,
+   "own clock, hidden": 1
+  },
+  "wrong_visit_counts": {
+   "stamped": [
+    12,
+    338
+   ],
+   "confirmed": [
+    12,
+    338
+   ],
+   "own clock": [
+    13,
+    338
+   ]
+  },
   "wrong_visits": {
    "stamped": 0.03550295857988166,
    "confirmed": 0.03550295857988166,
@@ -221,21 +260,12 @@
  "250ms": {
   "sessions": 200,
   "with_target": 134,
+  "with_target_on_both_links": 133,
   "measured_loss": 0.0,
   "one_way_ms": {
    "median": 250.6,
    "p95": 291.23,
    "p99": 308.0
-  },
-  "list_ms": {
-   "median": 584.6457035000001,
-   "p95": 647.38738005,
-   "p99": 668.2627027099999
-  },
-  "ranking_ms": {
-   "median": 66.899655,
-   "p95": 114.44295409999998,
-   "p99": 133.22616022999995
   },
   "edit_shown_late_ms_max": 86.23278042439233,
   "live_list_differs": 0,
@@ -255,9 +285,9 @@
     0.0
    ],
    "stamped, hidden": [
-    0.0050000000000000044,
     0.0,
-    0.015000000000000013
+    0.0,
+    0.0
    ],
    "confirmed": [
     0.0,
@@ -265,9 +295,9 @@
     0.0
    ],
    "confirmed, hidden": [
-    0.0050000000000000044,
     0.0,
-    0.015000000000000013
+    0.0,
+    0.0
    ],
    "own clock": [
     0.0,
@@ -275,9 +305,31 @@
     0.0
    ],
    "own clock, hidden": [
-    0.015000000000000003,
+    0.009999999999999998,
     0.0,
-    0.03500000000000002
+    0.029999999999999992
+   ]
+  },
+  "sessions_changed": {
+   "stamped": 0,
+   "stamped, hidden": 0,
+   "confirmed": 0,
+   "confirmed, hidden": 0,
+   "own clock": 0,
+   "own clock, hidden": 1
+  },
+  "wrong_visit_counts": {
+   "stamped": [
+    13,
+    339
+   ],
+   "confirmed": [
+    13,
+    339
+   ],
+   "own clock": [
+    21,
+    339
    ]
   },
   "wrong_visits": {
@@ -294,21 +346,12 @@
  "500ms": {
   "sessions": 200,
   "with_target": 134,
+  "with_target_on_both_links": 133,
   "measured_loss": 0.0,
   "one_way_ms": {
    "median": 500.65,
    "p95": 582.51,
    "p99": 616.8934000000003
-  },
-  "list_ms": {
-   "median": 1694.9053975000002,
-   "p95": 1804.69587105,
-   "p99": 1849.48456825
-  },
-  "ranking_ms": {
-   "median": 680.138675,
-   "p95": 772.9911460999999,
-   "p99": 826.8148587999999
   },
   "edit_shown_late_ms_max": 163.85859920911025,
   "live_list_differs": 0,
@@ -328,9 +371,9 @@
     0.0
    ],
    "stamped, hidden": [
-    0.0050000000000000044,
     0.0,
-    0.015000000000000013
+    0.0,
+    0.0
    ],
    "confirmed": [
     0.0,
@@ -338,9 +381,9 @@
     0.0
    ],
    "confirmed, hidden": [
-    0.0050000000000000044,
     0.0,
-    0.015000000000000013
+    0.0,
+    0.0
    ],
    "own clock": [
     0.0,
@@ -348,9 +391,31 @@
     0.0
    ],
    "own clock, hidden": [
-    0.020000000000000007,
+    0.015000000000000003,
     0.0,
-    0.04000000000000002
+    0.039999999999999994
+   ]
+  },
+  "sessions_changed": {
+   "stamped": 0,
+   "stamped, hidden": 0,
+   "confirmed": 0,
+   "confirmed, hidden": 0,
+   "own clock": 0,
+   "own clock, hidden": 2
+  },
+  "wrong_visit_counts": {
+   "stamped": [
+    13,
+    339
+   ],
+   "confirmed": [
+    13,
+    339
+   ],
+   "own clock": [
+    27,
+    339
    ]
   },
   "wrong_visits": {
@@ -367,21 +432,12 @@
  "50ms_random_5%": {
   "sessions": 200,
   "with_target": 133,
+  "with_target_on_both_links": 133,
   "measured_loss": 0.049895934968338246,
   "one_way_ms": {
    "median": 50.63,
    "p95": 58.31,
    "p99": 61.755999999999766
-  },
-  "list_ms": {
-   "median": 802.4845085,
-   "p95": 1124.5804587999999,
-   "p99": 1176.1803315499997
-  },
-  "ranking_ms": {
-   "median": 669.8636445,
-   "p95": 999.6700966,
-   "p99": 1069.0944181699997
   },
   "edit_shown_late_ms_max": 17.75514137126447,
   "live_list_differs": 0,
@@ -426,6 +482,28 @@
     0.0
    ]
   },
+  "sessions_changed": {
+   "stamped": 0,
+   "stamped, hidden": 0,
+   "confirmed": 0,
+   "confirmed, hidden": 0,
+   "own clock": 0,
+   "own clock, hidden": 0
+  },
+  "wrong_visit_counts": {
+   "stamped": [
+    12,
+    338
+   ],
+   "confirmed": [
+    12,
+    338
+   ],
+   "own clock": [
+    12,
+    338
+   ]
+  },
   "wrong_visits": {
    "stamped": 0.03550295857988166,
    "confirmed": 0.03550295857988166,
@@ -440,21 +518,12 @@
  "50ms_random_10%": {
   "sessions": 200,
   "with_target": 133,
+  "with_target_on_both_links": 133,
   "measured_loss": 0.10014898515953022,
   "one_way_ms": {
    "median": 50.64,
    "p95": 58.31,
    "p99": 61.78
-  },
-  "list_ms": {
-   "median": 358.67272,
-   "p95": 421.86570574999996,
-   "p99": 432.84459076
-  },
-  "ranking_ms": {
-   "median": 232.46686,
-   "p95": 303.6362413,
-   "p99": 319.48424129999995
   },
   "edit_shown_late_ms_max": 24.29763025929242,
   "live_list_differs": 0,
@@ -499,6 +568,28 @@
     0.0
    ]
   },
+  "sessions_changed": {
+   "stamped": 0,
+   "stamped, hidden": 0,
+   "confirmed": 0,
+   "confirmed, hidden": 0,
+   "own clock": 0,
+   "own clock, hidden": 0
+  },
+  "wrong_visit_counts": {
+   "stamped": [
+    10,
+    338
+   ],
+   "confirmed": [
+    10,
+    338
+   ],
+   "own clock": [
+    10,
+    338
+   ]
+  },
   "wrong_visits": {
    "stamped": 0.029585798816568046,
    "confirmed": 0.029585798816568046,
@@ -513,21 +604,12 @@
  "50ms_random_20%": {
   "sessions": 200,
   "with_target": 133,
+  "with_target_on_both_links": 133,
   "measured_loss": 0.20024435549855155,
   "one_way_ms": {
    "median": 50.66,
    "p95": 58.31,
    "p99": 61.74
-  },
-  "list_ms": {
-   "median": 350.03290200000004,
-   "p95": 421.2911817,
-   "p99": 436.01092029
-  },
-  "ranking_ms": {
-   "median": 217.528034,
-   "p95": 303.76901954999994,
-   "p99": 319.04644694999996
   },
   "edit_shown_late_ms_max": 17.858234286475636,
   "live_list_differs": 0,
@@ -572,6 +654,28 @@
     0.0
    ]
   },
+  "sessions_changed": {
+   "stamped": 0,
+   "stamped, hidden": 0,
+   "confirmed": 0,
+   "confirmed, hidden": 0,
+   "own clock": 0,
+   "own clock, hidden": 0
+  },
+  "wrong_visit_counts": {
+   "stamped": [
+    10,
+    338
+   ],
+   "confirmed": [
+    10,
+    338
+   ],
+   "own clock": [
+    10,
+    338
+   ]
+  },
   "wrong_visits": {
    "stamped": 0.029585798816568046,
    "confirmed": 0.029585798816568046,
@@ -586,21 +690,12 @@
  "50ms_random_30%": {
   "sessions": 200,
   "with_target": 133,
+  "with_target_on_both_links": 133,
   "measured_loss": 0.30132923515770327,
   "one_way_ms": {
    "median": 50.66,
    "p95": 58.29,
    "p99": 61.69
-  },
-  "list_ms": {
-   "median": 416.13964550000003,
-   "p95": 487.03857745,
-   "p99": 504.13417019999997
-  },
-  "ranking_ms": {
-   "median": 277.6259995,
-   "p95": 362.27984910000004,
-   "p99": 371.87315101
   },
   "edit_shown_late_ms_max": 16.84137158903468,
   "live_list_differs": 0,
@@ -645,6 +740,28 @@
     0.0071428571428571175
    ]
   },
+  "sessions_changed": {
+   "stamped": 2,
+   "stamped, hidden": 3,
+   "confirmed": 2,
+   "confirmed, hidden": 3,
+   "own clock": 2,
+   "own clock, hidden": 3
+  },
+  "wrong_visit_counts": {
+   "stamped": [
+    8,
+    338
+   ],
+   "confirmed": [
+    8,
+    338
+   ],
+   "own clock": [
+    8,
+    338
+   ]
+  },
   "wrong_visits": {
    "stamped": 0.023668639053254437,
    "confirmed": 0.023668639053254437,
@@ -659,21 +776,12 @@
  "50ms_burst1s_5%": {
   "sessions": 200,
   "with_target": 133,
+  "with_target_on_both_links": 133,
   "measured_loss": 0.046628744534182434,
   "one_way_ms": {
    "median": 50.63,
    "p95": 58.3,
    "p99": 61.76
-  },
-  "list_ms": {
-   "median": 456.832994,
-   "p95": 509.5363035,
-   "p99": 518.66981169
-  },
-  "ranking_ms": {
-   "median": 314.289763,
-   "p95": 396.92674724999995,
-   "p99": 408.81915995
   },
   "edit_shown_late_ms_max": 19.82505469419266,
   "live_list_differs": 0,
@@ -718,6 +826,28 @@
     0.0
    ]
   },
+  "sessions_changed": {
+   "stamped": 0,
+   "stamped, hidden": 0,
+   "confirmed": 0,
+   "confirmed, hidden": 0,
+   "own clock": 0,
+   "own clock, hidden": 0
+  },
+  "wrong_visit_counts": {
+   "stamped": [
+    12,
+    338
+   ],
+   "confirmed": [
+    12,
+    338
+   ],
+   "own clock": [
+    12,
+    338
+   ]
+  },
   "wrong_visits": {
    "stamped": 0.03550295857988166,
    "confirmed": 0.03550295857988166,
@@ -732,21 +862,12 @@
  "50ms_burst1s_10%": {
   "sessions": 200,
   "with_target": 133,
+  "with_target_on_both_links": 133,
   "measured_loss": 0.09888029276571281,
   "one_way_ms": {
    "median": 50.63,
    "p95": 58.31,
    "p99": 61.75
-  },
-  "list_ms": {
-   "median": 947.3904135,
-   "p95": 1061.8711573,
-   "p99": 1072.5846781399998
-  },
-  "ranking_ms": {
-   "median": 824.4562995,
-   "p95": 948.73386855,
-   "p99": 973.0103053099999
   },
   "edit_shown_late_ms_max": 17.790982399121276,
   "live_list_differs": 0,
@@ -791,6 +912,28 @@
     0.0
    ]
   },
+  "sessions_changed": {
+   "stamped": 0,
+   "stamped, hidden": 0,
+   "confirmed": 0,
+   "confirmed, hidden": 0,
+   "own clock": 0,
+   "own clock, hidden": 0
+  },
+  "wrong_visit_counts": {
+   "stamped": [
+    12,
+    338
+   ],
+   "confirmed": [
+    12,
+    338
+   ],
+   "own clock": [
+    12,
+    338
+   ]
+  },
   "wrong_visits": {
    "stamped": 0.03550295857988166,
    "confirmed": 0.03550295857988166,
@@ -805,21 +948,12 @@
  "50ms_burst1s_20%": {
   "sessions": 200,
   "with_target": 133,
+  "with_target_on_both_links": 133,
   "measured_loss": 0.1927923644836822,
   "one_way_ms": {
    "median": 50.64,
    "p95": 58.31,
    "p99": 61.74
-  },
-  "list_ms": {
-   "median": 917.4009575,
-   "p95": 1068.41180995,
-   "p99": 1074.91373914
-  },
-  "ranking_ms": {
-   "median": 776.055084,
-   "p95": 949.9948257,
-   "p99": 967.1293164499999
   },
   "edit_shown_late_ms_max": 17.878841755038593,
   "live_list_differs": 0,
@@ -864,6 +998,28 @@
     0.0
    ]
   },
+  "sessions_changed": {
+   "stamped": 0,
+   "stamped, hidden": 0,
+   "confirmed": 0,
+   "confirmed, hidden": 0,
+   "own clock": 0,
+   "own clock, hidden": 0
+  },
+  "wrong_visit_counts": {
+   "stamped": [
+    11,
+    338
+   ],
+   "confirmed": [
+    11,
+    338
+   ],
+   "own clock": [
+    11,
+    338
+   ]
+  },
   "wrong_visits": {
    "stamped": 0.03254437869822485,
    "confirmed": 0.03254437869822485,
@@ -878,21 +1034,12 @@
  "50ms_burst1s_30%": {
   "sessions": 200,
   "with_target": 133,
+  "with_target_on_both_links": 133,
   "measured_loss": 0.29567447890033527,
   "one_way_ms": {
    "median": 50.39,
    "p95": 58.29,
    "p99": 61.77
-  },
-  "list_ms": {
-   "median": 234.824881,
-   "p95": 280.1065448,
-   "p99": 283.17676449
-  },
-  "ranking_ms": {
-   "median": 117.424557,
-   "p95": 163.9095045,
-   "p99": 172.86256242
   },
   "edit_shown_late_ms_max": 22.182989214354166,
   "live_list_differs": 0,
@@ -935,6 +1082,28 @@
     -0.005347222222222214,
     -0.029999999999999992,
     0.013888888888888885
+   ]
+  },
+  "sessions_changed": {
+   "stamped": 5,
+   "stamped, hidden": 6,
+   "confirmed": 5,
+   "confirmed, hidden": 6,
+   "own clock": 5,
+   "own clock, hidden": 6
+  },
+  "wrong_visit_counts": {
+   "stamped": [
+    7,
+    338
+   ],
+   "confirmed": [
+    7,
+    338
+   ],
+   "own clock": [
+    7,
+    338
    ]
   },
   "wrong_visits": {

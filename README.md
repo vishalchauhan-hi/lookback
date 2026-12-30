@@ -66,17 +66,17 @@ Intervals and all other conditions: `results/adaptive_results.csv`, `results/ada
 
 ### Glasses and edge computer over a network
 
-`network/` runs glasses and edge computer as two programs over an emulated link (200 sessions for each of 13 settings, 133 or 134 with a target). The gaze is simulated, delay and loss are emulated, arrival times and bytes are measured.
+`network/` runs glasses and edge computer as two programs over an emulated link (200 sessions for each of 13 settings; recall over the 133 that have a target on every link). Edits are sent earlier by the mean delay, so the test concerns the gaze record and not late edits. The gaze is simulated, delay and loss are emulated, arrival times and bytes are measured.
 
 | Link | Recall, LookBack | Recall if visited edits are hidden: version stamped / by arrival | Wrong visits: stamped / by arrival |
 |---|---|---|---|
 | no delay | 94.3 | 92.6 / 92.6 | 3.6 / 3.6 |
 | 100 ms one way | 94.3 | 92.6 / 91.6 | 3.6 / 3.8 |
-| 500 ms one way | 94.3 | 92.1 / 90.6 | 3.8 / 8.0 |
+| 500 ms one way | 94.3 | 92.6 / 91.1 | 3.8 / 8.0 |
 | 50 ms, 30 % of gaze packets lost | 94.0 | 92.8 / 92.8 | 2.4 / 2.4 |
 | 50 ms, 30 % lost in bursts of 1 s | 93.7 | 93.2 / 93.2 | 2.1 / 2.1 |
 
-So the network matters little for the order of the list. Delay matters if visited edits are hidden and gaze is matched to the text by its arrival; a version number in each packet avoids most of that. The gaze stream takes 31 kbit/s (IP level, ten samples per packet). If the glasses keep the gaze record, a request takes about 190 bytes and no stream is needed. No radio link and no real glasses were tested.
+So the network matters little for the order of the list. Delay matters if visited edits are hidden and gaze is matched to the text by its arrival; a version number in each packet avoids most of that. The gaze stream takes 31 kbit/s (IP level, ten samples per packet). If the glasses keep the gaze record, a request with the questions takes about 390 bytes and no stream is needed. No radio link and no real glasses were tested.
 
 Time from request to list, 500 requests per cell, record kept on the glasses, classifier on an RTX 4000 Ada (median / P95 / P99 in ms):
 

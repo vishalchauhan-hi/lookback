@@ -79,7 +79,13 @@ def evaluate(corpus: Corpus, row: dict, thresholds: dict[str, float]) -> dict:
         "own clock": np.repeat(np.searchsorted(row["sent"], arrival, side="right"), per_packet),
     }
     since = last_edit_number(session)
-    result = {"doc": row["doc"], "family": session.family, "link": row["link"], "targets": len(targets)}
+    result = {
+        "doc": row["doc"],
+        "session": row["session"],
+        "family": session.family,
+        "link": row["link"],
+        "targets": len(targets),
+    }
     seconds = {
         name: seconds_on_statements(
             session, Gaze(v.astype(float), stream["x"][rows] * 1.0, stream["y"][rows] * 1.0, v), since
@@ -121,24 +127,38 @@ def by_template(rows: list[dict], name: str) -> np.ndarray:
 
 
 def summarize(rows: list[dict], reference: list[dict]) -> dict:
+    # an edit that appears a little later can give a session a target or take it away, so the losses are
+    # calculated over the sessions that have a target on both links
+    with_target = [
+        {(r["doc"], r["session"]): r for r in group if r["targets"]} for group in (rows, reference)
+    ]
+    both = sorted(with_target[0].keys() & with_target[1].keys())
+    same_rows, same_reference = ([group[key] for key in both] for group in with_target)
     lost, sent = np.sum([r["loss"] for r in rows], 0).tolist()
     summary = {
         "sessions": len(rows),
         "with_target": sum(r["targets"] > 0 for r in rows),
+        "with_target_on_both_links": len(both),
         "measured_loss": lost / sent,
         "one_way_ms": quantiles(np.concatenate([r["delay_ms"] for r in rows])),
         "edit_shown_late_ms_max": max(r["late_ms"] for r in rows),
         "live_list_differs": sum(r.get("list_differs", False) for r in rows),
-        "recall": {}, "loss_of_recall": {}, "wrong_visits": {}, "missed_visits": {},
+        "recall": {}, "loss_of_recall": {}, "sessions_changed": {}, "wrong_visit_counts": {}, "wrong_visits": {}, "missed_visits": {},
     }  # fmt: skip
     for name in rows[0]["recall"] or reference[0]["recall"]:
         summary["recall"][name] = float(by_template(rows, name).mean())
     for name in MATCHINGS:
         for ending in ("", ", hidden"):
-            gap = by_template(reference, f"stamped{ending}") - by_template(rows, name + ending)
+            gap = by_template(same_reference, f"stamped{ending}") - by_template(same_rows, name + ending)
+            changed = sum(
+                a["recall"][f"stamped{ending}"] != b["recall"][name + ending]
+                for a, b in zip(same_reference, same_rows, strict=True)
+            )
             summary["loss_of_recall"][name + ending] = mean_and_interval(gap)
+            summary["sessions_changed"][name + ending] = changed
         wrong, only_before, missed, after = np.sum([r["visits"][name] for r in rows], 0).tolist()
         summary["wrong_visits"][name] = wrong / only_before
+        summary["wrong_visit_counts"][name] = [wrong, only_before]
         summary["missed_visits"][name] = missed / after
     return summary
 

@@ -18,7 +18,15 @@ from lookback.corpus import SESSION_S, load_corpus, save_json
 from lookback.reading import Settings
 from lookback.session import simulate
 from messages import connect, open_edge, pack_gaze, receive, send
-from sessions import RATE, in_child, result_of, sleep_until, stream_of
+from sessions import (
+    RATE,
+    in_child,
+    list_request,
+    questions_by_document,
+    result_of,
+    sleep_until,
+    stream_of,
+)
 
 SECONDS = 20
 AT_ONCE = 20  # messages measured side by side, each on its own link
@@ -68,14 +76,14 @@ def main() -> None:
     children = {n: in_child(lambda n=n: stream(samples, n)) for n in (1, 10, 20, 40)}
     results = {"stream_by_samples_per_packet": {n: result_of(c) for n, c in children.items()}}
     edits, records, lists = [], [], []
+    questions = questions_by_document()
     for doc_id in documents:
         session = simulate(corpus, doc_id, 0, Settings())
         texts = corpus.docs[doc_id]["texts"]
         for k, (old, new) in enumerate(zip(texts, texts[1:], strict=False)):
             changed = {i: b for i, (a, b) in enumerate(zip(old, new, strict=True)) if a != b}
             edits.append({"version": k + 1, "text": changed})
-        seconds = {i: round(float(session.by_statement[i]), 3) for i in session.candidates}
-        records.append({"questions": session.facts, "seconds": seconds})
+        records.append(list_request(session, questions[doc_id]))
         top = session.candidates[:2]
         lists.append({"list": top, "text": [texts[-1][i] for i in top]})
     for name, messages in (("edit", edits[::10]), ("request_with_record", records), ("list", lists)):

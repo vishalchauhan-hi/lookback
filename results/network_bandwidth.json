@@ -1,30 +1,30 @@
 {
  "stream_by_samples_per_packet": {
   "1": {
-   "packets_per_s": 200.04929495697002,
-   "ip_kbit_s": 80.01971798278801,
-   "ethernet_kbit_s_calculated": 140.83470364970688,
+   "packets_per_s": 200.04788179058556,
+   "ip_kbit_s": 80.01915271623423,
+   "ethernet_kbit_s_calculated": 140.83370878057227,
    "payload_kbit_s": 25.6,
    "longest_wait_ms": 0.0
   },
   "10": {
-   "packets_per_s": 20.00486411269198,
-   "ip_kbit_s": 31.04754910289795,
-   "ethernet_kbit_s_calculated": 37.12902779315631,
+   "packets_per_s": 20.004796087847193,
+   "ip_kbit_s": 31.047443528338846,
+   "ethernet_kbit_s_calculated": 37.12890153904439,
    "payload_kbit_s": 25.6,
    "longest_wait_ms": 45.0
   },
   "20": {
-   "packets_per_s": 10.002439494968428,
-   "ip_kbit_s": 28.326908649750585,
-   "ethernet_kbit_s_calculated": 31.36765025622099,
+   "packets_per_s": 10.002381887203564,
+   "ip_kbit_s": 28.326745504560492,
+   "ethernet_kbit_s_calculated": 31.367469598270375,
    "payload_kbit_s": 25.6,
    "longest_wait_ms": 95.0
   },
   "40": {
-   "packets_per_s": 5.001007870369593,
-   "ip_kbit_s": 26.965434437032844,
-   "ethernet_kbit_s_calculated": 28.4857408296252,
+   "packets_per_s": 5.000862199401928,
+   "ip_kbit_s": 26.964648979175198,
+   "ethernet_kbit_s_calculated": 28.484911087793385,
    "payload_kbit_s": 25.6,
    "longest_wait_ms": 195.0
   }
@@ -35,8 +35,8 @@
   "messages": 100
  },
  "request_with_record_ip_bytes": {
-  "median": 190.0,
-  "max": 210,
+  "median": 385.5,
+  "max": 429,
   "messages": 100
  },
  "list_ip_bytes": {
@@ -44,5 +44,5 @@
   "max": 276,
   "messages": 100
  },
- "gaze_kbyte_per_session": 349.2849274076019
+ "gaze_kbyte_per_session": 349.28373969381204
 }

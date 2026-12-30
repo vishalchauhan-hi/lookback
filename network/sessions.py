@@ -24,7 +24,7 @@ from functools import partial
 import numpy as np
 
 from link import Link, device_bytes
-from lookback.corpus import ROOT, SAMPLE_HZ, SESSION_S, Corpus, load_corpus, load_json
+from lookback.corpus import ROOT, SAMPLE_HZ, SESSION_S, Corpus, load_corpus, load_json, load_jsonl
 from lookback.reading import Gaze, Settings
 from lookback.record import EditHistory, statement_seconds
 from lookback.session import Session, simulate
@@ -185,6 +185,25 @@ def unpack_all(packets: list[tuple[int, bytes]]) -> tuple[np.ndarray, np.ndarray
         np.repeat([p[0] / 1e9 for p in parts], sizes),
         np.repeat([p[1] for p in parts], sizes),
     )
+
+
+def list_request(session: Session, questions: dict[str, str]) -> dict:
+    """What the glasses send for a list if they keep the record: the questions of the worker, and gaze time
+    and last edit of every changed statement."""
+    return {
+        "doc": session.doc_id,
+        "questions": {fact: questions[fact] for fact in session.facts},
+        "seconds": {i: round(float(session.by_statement[i]), 3) for i in session.candidates},
+        "latest": {i: round(float(session.history.statement[i]), 3) for i in session.candidates},
+    }
+
+
+def questions_by_document() -> dict[str, dict[str, str]]:
+    questions: dict[str, dict[str, str]] = {}
+    for pair in load_jsonl("data/replay_pairs.jsonl"):
+        doc_id, _, fact = pair["id"].split("|")
+        questions.setdefault(doc_id, {})[fact] = pair["question"]
+    return questions
 
 
 def in_child(function) -> tuple[int, int]:
