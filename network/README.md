@@ -29,7 +29,7 @@ The edge can match a sample to a text version in three ways: by the version numb
 
 ## Limits
 
-The programs do not find the page in the video of real glasses, and no radio link is involved, so interference, roaming and battery use are not covered. P95 and P99 of the delay mostly follow from the emulated jitter. An edit is sent earlier by the expected delay, so that it appears when the simulated reader looks at it; it was then at most 183 ms off.
+The programs do not find the page in the video of real glasses, and no radio link is involved, so interference, roaming and battery use are not covered. P95 and P99 of the delay mostly follow from the emulated jitter. An edit is sent earlier by the expected delay, so that it appears when the simulated reader looks at it; it was then at most 183 ms off. The experiment therefore says nothing about edits that arrive late.
 
 ## With real glasses
 

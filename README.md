@@ -60,9 +60,9 @@ Final test on ten new templates, 10,000 sessions. Each cell gives recall / unnec
 
 ![Recall against unnecessary lists](docs/adaptive.png)
 
-With a constant error, recentering beats the network. It fails if only part of the page was read or the reader often looks at empty places. With half a line of error the simple rule is as good as the network. Recentering was added after the final test of the network; its rule was fixed before it was run on test sessions (`PROTOCOL.md`).
+With a constant error, recentering beats the learned filter. It fails if only part of the page was read or the reader often looks at empty places. With half a line of error the simple rule is as good as the learned filter. Recentering was added after the final test of the filter; its rule was fixed before it was run on test sessions (`PROTOCOL.md`).
 
-Intervals and all other conditions: `results/adaptive_results.csv`, `results/adaptive_compare.csv` and `results/recenter_fresh.csv`. For the network without gaze inputs, one of three runs met no cutoff, so its mean covers two.
+Intervals and all other conditions: `results/adaptive_results.csv`, `results/adaptive_compare.csv` and `results/recenter_fresh.csv`. For the filter without gaze inputs, one of three runs met no cutoff, so its mean covers two.
 
 ### Glasses and edge computer over a network
 
@@ -86,11 +86,13 @@ Time from request to list, 500 requests per cell, record kept on the glasses, cl
 | 50 ms one way | 147 / 223 / 284 | 160 / 193 / 202 | 206 / 253 / 269 |
 | 50 ms, 5 % of packets lost | 150 / 490 / 581 | 168 / 507 / 631 | 210 / 552 / 633 |
 
-Computing takes longer with a delay on the link, probably because the GPU lowers its clock while it waits. On the link alone (1,200 requests per setting) 5, 10 and 20 % loss leave the median near 100 ms and raise P99 to 0.7, 1.3 and 5.2 s: TCP repeats a lost packet only after a pause. The live lists equal those of the simulation in 99, 97 and 96 % of cases; the scores differ slightly with the batch size in half precision.
+Computing takes longer with a delay on the link, probably because the GPU lowers its clock while it waits. On the link alone (1,200 requests per setting) 5, 10 and 20 % loss leave the median near 100 ms and raise P99 to 0.6, 1.1 and 3.9 s: TCP repeats a lost packet only after a pause. P99 rests on few requests; in the first run it was 0.7, 1.3 and 5.2 s.
+
+The table comes from the first run (`network_requests.json`), whose request held letter codes instead of the question texts. The rerun with the full request (`network_requests_rerun.json`) shared the GPU with a training job, so its computing times are longer without a delay, for example 153 instead of 84 ms for large. Both requests fit in one packet. The link-alone values above come from the rerun. The live lists equal those of the simulation in 99, 97 and 96 % of cases; the scores differ slightly with the batch size in half precision.
 
 ### Archived gaze of 24 readers
 
-`archived_gaze/` is a separate test on 87 readings from the public OASST-ETC data (Lopez-Cardona et al., 2025) with artificial edits and artificial gaze error. The texts never changed while people read them. At an offset of two lines a new network finds 89.68 % of the unvisited lines and wrongly flags 18.08 % of the visited ones; recentering reaches 90.75 and 1.19 %. The texts are short and 87 % of the readings reach the first and the last line, which suits recentering. The task differs from the one in the tables above, so the numbers cannot be compared.
+`archived_gaze/` is a separate test on 87 readings from the public OASST-ETC data (Lopez-Cardona et al., 2025) with artificial edits and artificial gaze error. The texts never changed while people read them. At an offset of two lines a new filter finds 89.68 % of the unvisited lines and wrongly flags 18.08 % of the visited ones; recentering reaches 90.75 and 1.19 %. The texts are short and 87 % of the readings reach the first and the last line, which suits recentering. The task differs from the one in the tables above, so the numbers cannot be compared.
 
 ### Neon glasses
 
