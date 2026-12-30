@@ -78,3 +78,9 @@ Model size (exploratory): planned on 2026-12-30, before any of the five new mode
 - No setting is changed after seeing a test result. If a large run does not learn (development macro-F1 below .90 after four epochs), it is reported as failed, and the size is also run with a learning rate of 1e-5.
 - Reported for every size, as mean and standard deviation over the seeds: macro-F1, precision, recall and F1 of "changed" on the three tests; recall with two slots in the 10,000 sessions at offsets of 0.5 and 2 lines (LookBack, paragraph, no gaze), with the ranking threshold chosen on the development documents as for the small model; time per pair, training time and peak memory on the same GPU without other jobs.
 - The small model stays the main model of the paper whatever the result. No test label is changed.
+
+Sessions with the errors made on AI text (exploratory): planned on 2026-12-30 after all other results, on a reviewer's request, before it was run.
+- The 10,000 sessions use template text, where the classifier is almost always right. Here every pair of edit and question gets a score drawn at random from the scores that the same model gave to the "known answers" test, from pairs with the same true label. Everything else, including the thresholds, stays the same. Five draws, mean of the three small models, offsets of 0.5 and 2 lines.
+- Reported: recall of LookBack, paragraph and no gaze, and the differences, whatever they are.
+
+Own threshold for every policy (check, same day): each policy gets the ranking threshold that is best for it on the development documents, from the same six values.
