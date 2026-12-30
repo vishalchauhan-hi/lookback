@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LookBack label check</title>
+<style>
+*{box-sizing:border-box}body{font:17px/1.55 Arial,sans-serif;color:#111;background:#fff;margin:0 auto;max-width:1100px;padding:24px}
+#top{display:flex;justify-content:space-between;color:#555;font-size:15px}#q{font-size:24px;font-weight:bold;margin:18px 0}
+.t{display:grid;grid-template-columns:1fr 1fr;gap:28px}h2{font-size:15px;color:#555;margin:0 0 6px;font-weight:normal}
+.x{white-space:pre-wrap;overflow-wrap:anywhere}del{background:#fbdcd3;text-decoration:none}ins{background:#fff0a8;text-decoration:none}
+#b{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 10px}button{font:17px Arial;padding:12px 22px;border:1px solid #888;border-radius:6px;background:#fff;color:#111;cursor:pointer}
+button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}.r{color:#555;font-size:15px}button.s{padding:7px 14px;font-size:15px}
+@media(max-width:700px){.t{grid-template-columns:1fr}}
+</style>
+<div id="top"><span id="n"></span><span id="s"></span></div>
+<main id="m"><div id="q"></div><div class="t"><div><h2>Before</h2><div class="x" id="a"></div></div><div><h2>After</h2><div class="x" id="c"></div></div></div>
+<div id="b"><button data-v="changed">1 &nbsp;Answer changed</button><button data-v="same">2 &nbsp;Same answer</button><button data-v="unclear">3 &nbsp;Unclear</button></div>
+<div class="r"><p>Is the answer to this question different after the edit?</p><ul><li><b>Answer changed</b>: the text now gives another answer. This includes an answer that appears or disappears, and one that must be worked out, such as a restart time that follows from a new stop time.</li><li><b>Same answer</b>: only the wording or the format changed, or the answer is in neither text.</li><li><b>Unclear</b>: the text can be read in two ways.</li></ul></div></main>
+<p><button class="s" id="back">Back</button> <button class="s" id="next">Next</button> <button class="s" id="save">Save answers</button></p>
+<script>
+const D=/*DATA*/[],K='lookback-label-check-200';let A={};try{A=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const $=i=>document.getElementById(i),first=()=>{const i=D.findIndex(d=>!A[d.id]);return i<0?D.length:i};let i=first(),lock=0;
+function diff(a,b){const x=a.match(/\s+|[^\s]+/g)||[],y=b.match(/\s+|[^\s]+/g)||[],n=x.length,m=y.length,L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+for(let p=n-1;p>=0;p--)for(let q=m-1;q>=0;q--)L[p][q]=x[p]===y[q]?L[p+1][q+1]+1:Math.max(L[p+1][q],L[p][q+1]);
+const o=[],r=[];let p=0,q=0;while(p<n||q<m){if(p<n&&q<m&&x[p]===y[q]){o.push([0,x[p]]);r.push([0,y[q]]);p++;q++}else if(q>=m||(p<n&&L[p+1][q]>=L[p][q+1]))o.push([1,x[p++]]);else r.push([1,y[q++]])}return[o,r]}
+function put(e,w,tag){e.textContent='';for(const[c,t]of w){if(c&&t.trim()){const k=document.createElement(tag);k.textContent=t;e.append(k)}else e.append(t)}}
+function show(){const k=Object.keys(A).length,end=i>=D.length;$('m').hidden=end;$('n').textContent=end?(k==D.length?'Finished. Press "Save answers".':(D.length-k)+' still open. Press Back, or reload the page to go to the first one.'):(i+1)+' of '+D.length;$('s').textContent=k+' answered';
+$('back').disabled=i==0;$('next').disabled=end;if(end)return;const d=D[i],[o,r]=diff(d.a,d.b);$('q').textContent=d.q;put($('a'),o,'del');put($('c'),r,'ins');document.querySelectorAll('#b button').forEach(b=>b.classList.toggle('on',A[d.id]===b.dataset.v));scrollTo(0,0)}
+function set(v){if(i>=D.length||lock)return;A[D[i].id]=v;try{localStorage.setItem(K,JSON.stringify(A))}catch(e){$('s').textContent='Not stored: use Save answers before closing'}lock=1;document.querySelectorAll('#b button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));setTimeout(()=>{lock=0;i++;show()},180)}
+document.querySelectorAll('#b button').forEach(b=>b.onclick=()=>{b.blur();set(b.dataset.v)});
+$('back').onclick=()=>{if(!lock&&i>0){i--;show()}};$('next').onclick=()=>{if(!lock&&i<D.length){i++;show()}};
+$('save').onclick=()=>{const t='id,answer\n'+D.map(d=>d.id+','+(A[d.id]||'')).join('\n')+'\n',l=document.createElement('a');l.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));l.download='label_answers_200.csv';l.click()};
+addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;const v={1:'changed',2:'same',3:'unclear'}[e.key];if(v)set(v);else if(e.key=='ArrowLeft')$('back').click();else if(e.key=='ArrowRight')$('next').click()});show();
+</script></html>
