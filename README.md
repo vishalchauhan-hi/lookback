@@ -57,6 +57,31 @@ The same sessions compared directly, in percentage points with 95 % intervals ov
 
 At two lines the network shows about 25 fewer unnecessary lists per 100 such sessions than the rule. The difference in recall is -0.1 points [-1.0, 0.8].
 
+### Recentering: no training, and often better
+
+The gaze is shifted so that the middle of its vertical range lies on the middle of the text. Then every sentence with 0.2 s of gaze since its last edit is hidden. This was added after the final test of the network, with a rule fixed before it was run on test sessions (see `PROTOCOL.md`). Same 10,000 sessions on new templates, nothing retrained:
+
+| Gaze | LookBack | Simple rule | Adaptive | Recentering |
+|---|---|---|---|---|
+| 0.5 lines | 95.6 / 85.1 | 94.7 / 13.9 | 95.0 / 13.7 | 94.4 / 9.1 |
+| 2 lines | 91.7 / 85.1 | 89.5 / 65.1 | 89.4 / 40.3 | **91.8 / 9.2** |
+| 2 lines + drift | 91.9 / 85.1 | 89.8 / 69.0 | 87.0 / 44.6 | 84.0 / 13.6 |
+| 2 lines, only the upper half read | 90.7 / 72.4 | 85.2 / 53.0 | 85.4 / 36.8 | 61.8 / 36.3 |
+| 2 lines, looks at empty places | 91.4 / 85.1 | 90.6 / 78.8 | 85.2 / 36.9 | 63.9 / 42.2 |
+| 2 lines, 30 % of samples missing | 91.5 / 85.1 | 89.8 / 69.7 | 91.2 / 54.9 | 91.6 / 25.3 |
+
+Recall / unnecessary lists, in %. If the error is constant and the reader has been at the top and the bottom of the text, recentering beats the network. If only part of the page was read, or the reader often looks at empty places, it fails. All conditions and intervals: `results/recenter_fresh.csv` and `.json`.
+
+### Archived gaze of 24 readers
+
+`archived_gaze/` is a separate test on 87 readings from the public OASST-ETC data (Lopez-Cardona et al., 2025) with artificial edits and artificial gaze error. The texts never changed while people read them. At an offset of two lines a new network finds 89.68 % of the unvisited lines and wrongly flags 18.08 % of the visited ones; recentering reaches 90.75 and 1.19 %. The texts are short and 87 % of the readings reach the first and the last line, which suits recentering. These numbers must not be mixed with the tables above.
+
+### Neon glasses
+
+`neon/` holds the experiment page for the equipment check. No recording has been made with it yet.
+
+### More on the network
+
 What speaks against it: with half a line of error the simple rule is as good. At two lines the network loses 2.3 points of recall against LookBack, at three lines 4.9. When the reader often looks at empty parts of the page, which never happened in training, the rule is better. Training and test use the same simulated reader. In one of three runs, the version without gaze inputs reached no cutoff that met our condition, so its mean covers two runs.
 
 Training time from the logs (RTX 4000 Ada): 22 to 23 minutes per run for the five extra classifiers, with three runs side by side, and under two seconds for the network.
@@ -71,11 +96,14 @@ All conditions, measures, runs and intervals are in `results/adaptive_results.cs
 | `data/` | 400 documents, 8,000 labelled pairs, splits, both tests with AI-written text, text layouts |
 | `scripts/` | generation, training, scoring, simulation, figures |
 | `results/` | every prediction (`predictions.csv`), results per session, summaries, loss curves, errors of the equipment check |
+| `checkpoints/` | weights of Adaptive LookBack, logistic regression, cutoffs; checksums of the classifiers |
+| `archived_gaze/` | the test on archived gaze: code, fold weights, results, list of source files (no source gaze or texts) |
+| `neon/` | the experiment page for Neon glasses and its tests |
 | `logs/` | training logs of all runs |
 | `PROTOCOL.md` | what was fixed before the experiments and what was added later |
 | `LABELS.md` | where each label comes from |
 
-The trained models (2.9 GB) are not included. Training one takes under four minutes on an RTX 4000 Ada.
+The five trained classifiers (2.9 GB) are too large for git. Training one takes under four minutes on an RTX 4000 Ada. `checkpoints/classifiers.sha256` identifies the files behind the paper.
 
 ![Loss curves](docs/loss_curves.png)
 
@@ -119,6 +147,17 @@ python scripts/adaptive_table.py        # results/adaptive_results.csv
 python scripts/adaptive_cost.py         # time and memory
 python scripts/adaptive_export.py       # weights for the browser page
 python scripts/check_adaptive_demo.py   # page and main code: same adaptive lists?
+
+# Recentering (needs the output of adaptive_sim.py; the weights come from checkpoints/ if nothing was trained)
+python scripts/checkpoints.py load      # writes models/adaptive.pkl unless it exists
+python scripts/recenter_sim.py dev test fresh
+python scripts/recenter.py dev && python scripts/recenter.py test && python scripts/recenter.py fresh
+
+# Archived gaze (downloads the public source files, about 30 seconds on a CPU)
+(cd archived_gaze && pip install -r requirements.txt && python replay.py --out rerun)
+
+# Neon page
+python neon/build.py && python neon/test.py
 ```
 
 `scripts/layout.py` and `scripts/layout_more.py` measure the text with Chrome. Their output is in `data/`, so this step can be skipped.
@@ -131,4 +170,8 @@ The gaze-error variant that is told the true size of the offset (`Error-aware` i
 
 ## Limits
 
-One simulated reader with simple habits. Short generated documents on one screen, none from a company. One language model wrote all AI text. No person has checked the labels of the 94 free edits; two sessions of the same language model made them. The equipment check of the glasses has one wearer and eight dots.
+One simulated reader with simple habits. Short generated documents on one screen, none from a company. One language model wrote all AI text. No person has checked the labels of the 94 free edits; two sessions of the same language model made them. The early equipment check of the glasses has one wearer and eight dots.
+
+## Licence
+
+MIT, see `LICENSE`. The source data of `archived_gaze/` belong to their authors and are not included; see the terms in their repository.

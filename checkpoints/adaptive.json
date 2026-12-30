@@ -1,0 +1,1937 @@
+{
+ "$dict": [
+  [
+   "net",
+   [
+    {
+     "$dict": [
+      [
+       "w",
+       {
+        "$dict": [
+         [
+          "f.0.weight",
+          {
+           "$tensor": "/net/0/w/f.0.weight"
+          }
+         ],
+         [
+          "f.0.bias",
+          {
+           "$tensor": "/net/0/w/f.0.bias"
+          }
+         ],
+         [
+          "f.3.weight",
+          {
+           "$tensor": "/net/0/w/f.3.weight"
+          }
+         ],
+         [
+          "f.3.bias",
+          {
+           "$tensor": "/net/0/w/f.3.bias"
+          }
+         ],
+         [
+          "f.6.weight",
+          {
+           "$tensor": "/net/0/w/f.6.weight"
+          }
+         ],
+         [
+          "f.6.bias",
+          {
+           "$tensor": "/net/0/w/f.6.bias"
+          }
+         ]
+        ]
+       }
+      ],
+      [
+       "mu",
+       {
+        "$array": "/net/0/mu"
+       }
+      ],
+      [
+       "sd",
+       {
+        "$array": "/net/0/sd"
+       }
+      ],
+      [
+       "drop",
+       []
+      ],
+      [
+       "dev_loss",
+       0.11559572070837021
+      ],
+      [
+       "epoch",
+       8
+      ],
+      [
+       "seconds",
+       1.3871173858642578
+      ]
+     ]
+    },
+    {
+     "$dict": [
+      [
+       "w",
+       {
+        "$dict": [
+         [
+          "f.0.weight",
+          {
+           "$tensor": "/net/1/w/f.0.weight"
+          }
+         ],
+         [
+          "f.0.bias",
+          {
+           "$tensor": "/net/1/w/f.0.bias"
+          }
+         ],
+         [
+          "f.3.weight",
+          {
+           "$tensor": "/net/1/w/f.3.weight"
+          }
+         ],
+         [
+          "f.3.bias",
+          {
+           "$tensor": "/net/1/w/f.3.bias"
+          }
+         ],
+         [
+          "f.6.weight",
+          {
+           "$tensor": "/net/1/w/f.6.weight"
+          }
+         ],
+         [
+          "f.6.bias",
+          {
+           "$tensor": "/net/1/w/f.6.bias"
+          }
+         ]
+        ]
+       }
+      ],
+      [
+       "mu",
+       {
+        "$array": "/net/1/mu"
+       }
+      ],
+      [
+       "sd",
+       {
+        "$array": "/net/1/sd"
+       }
+      ],
+      [
+       "drop",
+       []
+      ],
+      [
+       "dev_loss",
+       0.12001834809780121
+      ],
+      [
+       "epoch",
+       16
+      ],
+      [
+       "seconds",
+       1.7935590744018555
+      ]
+     ]
+    },
+    {
+     "$dict": [
+      [
+       "w",
+       {
+        "$dict": [
+         [
+          "f.0.weight",
+          {
+           "$tensor": "/net/2/w/f.0.weight"
+          }
+         ],
+         [
+          "f.0.bias",
+          {
+           "$tensor": "/net/2/w/f.0.bias"
+          }
+         ],
+         [
+          "f.3.weight",
+          {
+           "$tensor": "/net/2/w/f.3.weight"
+          }
+         ],
+         [
+          "f.3.bias",
+          {
+           "$tensor": "/net/2/w/f.3.bias"
+          }
+         ],
+         [
+          "f.6.weight",
+          {
+           "$tensor": "/net/2/w/f.6.weight"
+          }
+         ],
+         [
+          "f.6.bias",
+          {
+           "$tensor": "/net/2/w/f.6.bias"
+          }
+         ]
+        ]
+       }
+      ],
+      [
+       "mu",
+       {
+        "$array": "/net/2/mu"
+       }
+      ],
+      [
+       "sd",
+       {
+        "$array": "/net/2/sd"
+       }
+      ],
+      [
+       "drop",
+       []
+      ],
+      [
+       "dev_loss",
+       0.12693895399570465
+      ],
+      [
+       "epoch",
+       13
+      ],
+      [
+       "seconds",
+       1.6312084197998047
+      ]
+     ]
+    }
+   ]
+  ],
+  [
+   "log",
+   [
+    {
+     "$dict": [
+      [
+       "coef",
+       {
+        "$array": "/log/0/coef"
+       }
+      ],
+      [
+       "b",
+       -4.751409410993756
+      ],
+      [
+       "mu",
+       {
+        "$array": "/log/0/mu"
+       }
+      ],
+      [
+       "sd",
+       {
+        "$array": "/log/0/sd"
+       }
+      ]
+     ]
+    },
+    {
+     "$dict": [
+      [
+       "coef",
+       {
+        "$array": "/log/1/coef"
+       }
+      ],
+      [
+       "b",
+       -4.399965547964894
+      ],
+      [
+       "mu",
+       {
+        "$array": "/log/1/mu"
+       }
+      ],
+      [
+       "sd",
+       {
+        "$array": "/log/1/sd"
+       }
+      ]
+     ]
+    },
+    {
+     "$dict": [
+      [
+       "coef",
+       {
+        "$array": "/log/2/coef"
+       }
+      ],
+      [
+       "b",
+       -5.1050093759651975
+      ],
+      [
+       "mu",
+       {
+        "$array": "/log/2/mu"
+       }
+      ],
+      [
+       "sd",
+       {
+        "$array": "/log/2/sd"
+       }
+      ]
+     ]
+    }
+   ]
+  ],
+  [
+   "theta",
+   {
+    "$dict": [
+     [
+      "net",
+      [
+       {
+        "$tuple": [
+         0.2197860962566845,
+         0.13,
+         [
+          0.9393106327795488,
+          0.881166957427143
+         ],
+         [
+          0.0962566844919786,
+          0.3433155080213904
+         ]
+        ]
+       },
+       {
+        "$tuple": [
+         0.25668449197860965,
+         0.11,
+         [
+          0.9528150215145915,
+          0.9069750775124954
+         ],
+         [
+          0.11818181818181818,
+          0.3951871657754011
+         ]
+        ]
+       },
+       {
+        "$tuple": [
+         0.29572192513368983,
+         0.11,
+         [
+          0.961612987535218,
+          0.9169038084051555
+         ],
+         [
+          0.1625668449197861,
+          0.4288770053475936
+         ]
+        ]
+       }
+      ]
+     ],
+     [
+      "log",
+      [
+       {
+        "$tuple": [
+         0.6371657754010696,
+         0.07,
+         [
+          0.9225761259354588,
+          0.8796491989177895
+         ],
+         [
+          0.6192513368983957,
+          0.6550802139037433
+         ]
+        ]
+       },
+       {
+        "$tuple": [
+         0.7179144385026738,
+         0.045,
+         [
+          0.9488265959418332,
+          0.9062135891070879
+         ],
+         [
+          0.7106951871657754,
+          0.7251336898395722
+         ]
+        ]
+       },
+       {
+        "$tuple": [
+         0.7703208556149732,
+         0.030000000000000002,
+         [
+          0.9634317115924382,
+          0.9173513298517465
+         ],
+         [
+          0.7625668449197861,
+          0.7780748663101604
+         ]
+        ]
+       }
+      ]
+     ]
+    ]
+   }
+  ],
+  [
+   "rule",
+   [
+    {
+     "$tuple": [
+      0.38342245989304813,
+      {
+       "$tuple": [
+        0.4,
+        0.15
+       ]
+      },
+      [
+       0.9231649899830334,
+       0.8817683943431165
+      ],
+      [
+       0.11818181818181818,
+       0.6486631016042781
+      ]
+     ]
+    },
+    {
+     "$tuple": [
+      0.39090909090909093,
+      {
+       "$tuple": [
+        0.4,
+        0.15
+       ]
+      },
+      [
+       0.9544306803588498,
+       0.9070947291249052
+      ],
+      [
+       0.12459893048128343,
+       0.6572192513368984
+      ]
+     ]
+    },
+    {
+     "$tuple": [
+      0.4606951871657754,
+      {
+       "$tuple": [
+        0.4,
+        0.15
+       ]
+      },
+      [
+       0.9655503401708334,
+       0.9156314744847858
+      ],
+      [
+       0.206951871657754,
+       0.7144385026737968
+      ]
+     ]
+    }
+   ]
+  ],
+  [
+   "abl",
+   {
+    "$dict": [
+     [
+      "gaze",
+      [
+       {
+        "$dict": [
+         [
+          "w",
+          {
+           "$dict": [
+            [
+             "f.0.weight",
+             {
+              "$tensor": "/abl/gaze/0/w/f.0.weight"
+             }
+            ],
+            [
+             "f.0.bias",
+             {
+              "$tensor": "/abl/gaze/0/w/f.0.bias"
+             }
+            ],
+            [
+             "f.3.weight",
+             {
+              "$tensor": "/abl/gaze/0/w/f.3.weight"
+             }
+            ],
+            [
+             "f.3.bias",
+             {
+              "$tensor": "/abl/gaze/0/w/f.3.bias"
+             }
+            ],
+            [
+             "f.6.weight",
+             {
+              "$tensor": "/abl/gaze/0/w/f.6.weight"
+             }
+            ],
+            [
+             "f.6.bias",
+             {
+              "$tensor": "/abl/gaze/0/w/f.6.bias"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "mu",
+          {
+           "$array": "/abl/gaze/0/mu"
+          }
+         ],
+         [
+          "sd",
+          {
+           "$array": "/abl/gaze/0/sd"
+          }
+         ],
+         [
+          "drop",
+          [
+           "sentence_s",
+           "paragraph_s",
+           "soft_s",
+           "near1_s",
+           "near2_s",
+           "near3_s",
+           "nearest",
+           "before_s"
+          ]
+         ],
+         [
+          "dev_loss",
+          0.161299467086792
+         ],
+         [
+          "epoch",
+          8
+         ],
+         [
+          "seconds",
+          1.1781959533691406
+         ],
+         [
+          "theta",
+          {
+           "$tuple": [
+            0.7604278074866311,
+            0.06,
+            [
+             0.9104175776733365,
+             0.9083974204225742
+            ],
+            [
+             0.7663101604278075,
+             0.7545454545454545
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "$dict": [
+         [
+          "w",
+          {
+           "$dict": [
+            [
+             "f.0.weight",
+             {
+              "$tensor": "/abl/gaze/1/w/f.0.weight"
+             }
+            ],
+            [
+             "f.0.bias",
+             {
+              "$tensor": "/abl/gaze/1/w/f.0.bias"
+             }
+            ],
+            [
+             "f.3.weight",
+             {
+              "$tensor": "/abl/gaze/1/w/f.3.weight"
+             }
+            ],
+            [
+             "f.3.bias",
+             {
+              "$tensor": "/abl/gaze/1/w/f.3.bias"
+             }
+            ],
+            [
+             "f.6.weight",
+             {
+              "$tensor": "/abl/gaze/1/w/f.6.weight"
+             }
+            ],
+            [
+             "f.6.bias",
+             {
+              "$tensor": "/abl/gaze/1/w/f.6.bias"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "mu",
+          {
+           "$array": "/abl/gaze/1/mu"
+          }
+         ],
+         [
+          "sd",
+          {
+           "$array": "/abl/gaze/1/sd"
+          }
+         ],
+         [
+          "drop",
+          [
+           "sentence_s",
+           "paragraph_s",
+           "soft_s",
+           "near1_s",
+           "near2_s",
+           "near3_s",
+           "nearest",
+           "before_s"
+          ]
+         ],
+         [
+          "dev_loss",
+          0.16419200599193573
+         ],
+         [
+          "epoch",
+          5
+         ],
+         [
+          "seconds",
+          1.0497941970825195
+         ],
+         [
+          "theta",
+          {
+           "$tuple": [
+            0.820855614973262,
+            0.030000000000000002,
+            [
+             0.9378271869385782,
+             0.9379529263709389
+            ],
+            [
+             0.820855614973262,
+             0.820855614973262
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "$dict": [
+         [
+          "w",
+          {
+           "$dict": [
+            [
+             "f.0.weight",
+             {
+              "$tensor": "/abl/gaze/2/w/f.0.weight"
+             }
+            ],
+            [
+             "f.0.bias",
+             {
+              "$tensor": "/abl/gaze/2/w/f.0.bias"
+             }
+            ],
+            [
+             "f.3.weight",
+             {
+              "$tensor": "/abl/gaze/2/w/f.3.weight"
+             }
+            ],
+            [
+             "f.3.bias",
+             {
+              "$tensor": "/abl/gaze/2/w/f.3.bias"
+             }
+            ],
+            [
+             "f.6.weight",
+             {
+              "$tensor": "/abl/gaze/2/w/f.6.weight"
+             }
+            ],
+            [
+             "f.6.bias",
+             {
+              "$tensor": "/abl/gaze/2/w/f.6.bias"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "mu",
+          {
+           "$array": "/abl/gaze/2/mu"
+          }
+         ],
+         [
+          "sd",
+          {
+           "$array": "/abl/gaze/2/sd"
+          }
+         ],
+         [
+          "drop",
+          [
+           "sentence_s",
+           "paragraph_s",
+           "soft_s",
+           "near1_s",
+           "near2_s",
+           "near3_s",
+           "nearest",
+           "before_s"
+          ]
+         ],
+         [
+          "dev_loss",
+          0.17336894571781158
+         ],
+         [
+          "epoch",
+          22
+         ],
+         [
+          "seconds",
+          2.3229470252990723
+         ],
+         [
+          "theta",
+          null
+         ]
+        ]
+       }
+      ]
+     ],
+     [
+      "surroundings",
+      [
+       {
+        "$dict": [
+         [
+          "w",
+          {
+           "$dict": [
+            [
+             "f.0.weight",
+             {
+              "$tensor": "/abl/surroundings/0/w/f.0.weight"
+             }
+            ],
+            [
+             "f.0.bias",
+             {
+              "$tensor": "/abl/surroundings/0/w/f.0.bias"
+             }
+            ],
+            [
+             "f.3.weight",
+             {
+              "$tensor": "/abl/surroundings/0/w/f.3.weight"
+             }
+            ],
+            [
+             "f.3.bias",
+             {
+              "$tensor": "/abl/surroundings/0/w/f.3.bias"
+             }
+            ],
+            [
+             "f.6.weight",
+             {
+              "$tensor": "/abl/surroundings/0/w/f.6.weight"
+             }
+            ],
+            [
+             "f.6.bias",
+             {
+              "$tensor": "/abl/surroundings/0/w/f.6.bias"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "mu",
+          {
+           "$array": "/abl/surroundings/0/mu"
+          }
+         ],
+         [
+          "sd",
+          {
+           "$array": "/abl/surroundings/0/sd"
+          }
+         ],
+         [
+          "drop",
+          [
+           "paragraph_s",
+           "soft_s",
+           "near1_s",
+           "near2_s",
+           "near3_s",
+           "nearest"
+          ]
+         ],
+         [
+          "dev_loss",
+          0.1296217441558838
+         ],
+         [
+          "epoch",
+          13
+         ],
+         [
+          "seconds",
+          1.590867280960083
+         ],
+         [
+          "theta",
+          {
+           "$tuple": [
+            0.3264705882352941,
+            0.085,
+            [
+             0.9394546741047997,
+             0.8802114487195597
+            ],
+            [
+             0.10213903743315508,
+             0.5508021390374331
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "$dict": [
+         [
+          "w",
+          {
+           "$dict": [
+            [
+             "f.0.weight",
+             {
+              "$tensor": "/abl/surroundings/1/w/f.0.weight"
+             }
+            ],
+            [
+             "f.0.bias",
+             {
+              "$tensor": "/abl/surroundings/1/w/f.0.bias"
+             }
+            ],
+            [
+             "f.3.weight",
+             {
+              "$tensor": "/abl/surroundings/1/w/f.3.weight"
+             }
+            ],
+            [
+             "f.3.bias",
+             {
+              "$tensor": "/abl/surroundings/1/w/f.3.bias"
+             }
+            ],
+            [
+             "f.6.weight",
+             {
+              "$tensor": "/abl/surroundings/1/w/f.6.weight"
+             }
+            ],
+            [
+             "f.6.bias",
+             {
+              "$tensor": "/abl/surroundings/1/w/f.6.bias"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "mu",
+          {
+           "$array": "/abl/surroundings/1/mu"
+          }
+         ],
+         [
+          "sd",
+          {
+           "$array": "/abl/surroundings/1/sd"
+          }
+         ],
+         [
+          "drop",
+          [
+           "paragraph_s",
+           "soft_s",
+           "near1_s",
+           "near2_s",
+           "near3_s",
+           "nearest"
+          ]
+         ],
+         [
+          "dev_loss",
+          0.13402773439884186
+         ],
+         [
+          "epoch",
+          9
+         ],
+         [
+          "seconds",
+          1.1891167163848877
+         ],
+         [
+          "theta",
+          {
+           "$tuple": [
+            0.36363636363636365,
+            0.08,
+            [
+             0.9564653015739036,
+             0.9051360562115885
+            ],
+            [
+             0.15614973262032086,
+             0.5711229946524065
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "$dict": [
+         [
+          "w",
+          {
+           "$dict": [
+            [
+             "f.0.weight",
+             {
+              "$tensor": "/abl/surroundings/2/w/f.0.weight"
+             }
+            ],
+            [
+             "f.0.bias",
+             {
+              "$tensor": "/abl/surroundings/2/w/f.0.bias"
+             }
+            ],
+            [
+             "f.3.weight",
+             {
+              "$tensor": "/abl/surroundings/2/w/f.3.weight"
+             }
+            ],
+            [
+             "f.3.bias",
+             {
+              "$tensor": "/abl/surroundings/2/w/f.3.bias"
+             }
+            ],
+            [
+             "f.6.weight",
+             {
+              "$tensor": "/abl/surroundings/2/w/f.6.weight"
+             }
+            ],
+            [
+             "f.6.bias",
+             {
+              "$tensor": "/abl/surroundings/2/w/f.6.bias"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "mu",
+          {
+           "$array": "/abl/surroundings/2/mu"
+          }
+         ],
+         [
+          "sd",
+          {
+           "$array": "/abl/surroundings/2/sd"
+          }
+         ],
+         [
+          "drop",
+          [
+           "paragraph_s",
+           "soft_s",
+           "near1_s",
+           "near2_s",
+           "near3_s",
+           "nearest"
+          ]
+         ],
+         [
+          "dev_loss",
+          0.1402745544910431
+         ],
+         [
+          "epoch",
+          18
+         ],
+         [
+          "seconds",
+          1.9433703422546387
+         ],
+         [
+          "theta",
+          {
+           "$tuple": [
+            0.38877005347593585,
+            0.06,
+            [
+             0.9668423660142318,
+             0.9161532291472178
+            ],
+            [
+             0.16684491978609625,
+             0.6106951871657754
+            ]
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     ],
+     [
+      "quality",
+      [
+       {
+        "$dict": [
+         [
+          "w",
+          {
+           "$dict": [
+            [
+             "f.0.weight",
+             {
+              "$tensor": "/abl/quality/0/w/f.0.weight"
+             }
+            ],
+            [
+             "f.0.bias",
+             {
+              "$tensor": "/abl/quality/0/w/f.0.bias"
+             }
+            ],
+            [
+             "f.3.weight",
+             {
+              "$tensor": "/abl/quality/0/w/f.3.weight"
+             }
+            ],
+            [
+             "f.3.bias",
+             {
+              "$tensor": "/abl/quality/0/w/f.3.bias"
+             }
+            ],
+            [
+             "f.6.weight",
+             {
+              "$tensor": "/abl/quality/0/w/f.6.weight"
+             }
+            ],
+            [
+             "f.6.bias",
+             {
+              "$tensor": "/abl/quality/0/w/f.6.bias"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "mu",
+          {
+           "$array": "/abl/quality/0/mu"
+          }
+         ],
+         [
+          "sd",
+          {
+           "$array": "/abl/quality/0/sd"
+          }
+         ],
+         [
+          "drop",
+          [
+           "cover_since",
+           "cover_all",
+           "spread",
+           "off_text"
+          ]
+         ],
+         [
+          "dev_loss",
+          0.13061164319515228
+         ],
+         [
+          "epoch",
+          8
+         ],
+         [
+          "seconds",
+          1.1978628635406494
+         ],
+         [
+          "theta",
+          {
+           "$tuple": [
+            0.47219251336898393,
+            0.1,
+            [
+             0.9307114831639774,
+             0.8842522442879923
+            ],
+            [
+             0.4294117647058823,
+             0.5149732620320856
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "$dict": [
+         [
+          "w",
+          {
+           "$dict": [
+            [
+             "f.0.weight",
+             {
+              "$tensor": "/abl/quality/1/w/f.0.weight"
+             }
+            ],
+            [
+             "f.0.bias",
+             {
+              "$tensor": "/abl/quality/1/w/f.0.bias"
+             }
+            ],
+            [
+             "f.3.weight",
+             {
+              "$tensor": "/abl/quality/1/w/f.3.weight"
+             }
+            ],
+            [
+             "f.3.bias",
+             {
+              "$tensor": "/abl/quality/1/w/f.3.bias"
+             }
+            ],
+            [
+             "f.6.weight",
+             {
+              "$tensor": "/abl/quality/1/w/f.6.weight"
+             }
+            ],
+            [
+             "f.6.bias",
+             {
+              "$tensor": "/abl/quality/1/w/f.6.bias"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "mu",
+          {
+           "$array": "/abl/quality/1/mu"
+          }
+         ],
+         [
+          "sd",
+          {
+           "$array": "/abl/quality/1/sd"
+          }
+         ],
+         [
+          "drop",
+          [
+           "cover_since",
+           "cover_all",
+           "spread",
+           "off_text"
+          ]
+         ],
+         [
+          "dev_loss",
+          0.13316506147384644
+         ],
+         [
+          "epoch",
+          12
+         ],
+         [
+          "seconds",
+          1.4000544548034668
+         ],
+         [
+          "theta",
+          {
+           "$tuple": [
+            0.5032085561497326,
+            0.085,
+            [
+             0.9517934202085044,
+             0.9060944667377966
+            ],
+            [
+             0.45454545454545453,
+             0.5518716577540107
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "$dict": [
+         [
+          "w",
+          {
+           "$dict": [
+            [
+             "f.0.weight",
+             {
+              "$tensor": "/abl/quality/2/w/f.0.weight"
+             }
+            ],
+            [
+             "f.0.bias",
+             {
+              "$tensor": "/abl/quality/2/w/f.0.bias"
+             }
+            ],
+            [
+             "f.3.weight",
+             {
+              "$tensor": "/abl/quality/2/w/f.3.weight"
+             }
+            ],
+            [
+             "f.3.bias",
+             {
+              "$tensor": "/abl/quality/2/w/f.3.bias"
+             }
+            ],
+            [
+             "f.6.weight",
+             {
+              "$tensor": "/abl/quality/2/w/f.6.weight"
+             }
+            ],
+            [
+             "f.6.bias",
+             {
+              "$tensor": "/abl/quality/2/w/f.6.bias"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "mu",
+          {
+           "$array": "/abl/quality/2/mu"
+          }
+         ],
+         [
+          "sd",
+          {
+           "$array": "/abl/quality/2/sd"
+          }
+         ],
+         [
+          "drop",
+          [
+           "cover_since",
+           "cover_all",
+           "spread",
+           "off_text"
+          ]
+         ],
+         [
+          "dev_loss",
+          0.1376916915178299
+         ],
+         [
+          "epoch",
+          18
+         ],
+         [
+          "seconds",
+          1.951486587524414
+         ],
+         [
+          "theta",
+          {
+           "$tuple": [
+            0.5077540106951872,
+            0.07,
+            [
+             0.960392792808811,
+             0.9154475297832351
+            ],
+            [
+             0.4625668449197861,
+             0.5529411764705883
+            ]
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     ],
+     [
+      "edit_and_text",
+      [
+       {
+        "$dict": [
+         [
+          "w",
+          {
+           "$dict": [
+            [
+             "f.0.weight",
+             {
+              "$tensor": "/abl/edit_and_text/0/w/f.0.weight"
+             }
+            ],
+            [
+             "f.0.bias",
+             {
+              "$tensor": "/abl/edit_and_text/0/w/f.0.bias"
+             }
+            ],
+            [
+             "f.3.weight",
+             {
+              "$tensor": "/abl/edit_and_text/0/w/f.3.weight"
+             }
+            ],
+            [
+             "f.3.bias",
+             {
+              "$tensor": "/abl/edit_and_text/0/w/f.3.bias"
+             }
+            ],
+            [
+             "f.6.weight",
+             {
+              "$tensor": "/abl/edit_and_text/0/w/f.6.weight"
+             }
+            ],
+            [
+             "f.6.bias",
+             {
+              "$tensor": "/abl/edit_and_text/0/w/f.6.bias"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "mu",
+          {
+           "$array": "/abl/edit_and_text/0/mu"
+          }
+         ],
+         [
+          "sd",
+          {
+           "$array": "/abl/edit_and_text/0/sd"
+          }
+         ],
+         [
+          "drop",
+          [
+           "since_edit",
+           "n_edits",
+           "deleted",
+           "length",
+           "line",
+           "in_paragraph",
+           "n_changed"
+          ]
+         ],
+         [
+          "dev_loss",
+          0.10995539277791977
+         ],
+         [
+          "epoch",
+          22
+         ],
+         [
+          "seconds",
+          2.1053271293640137
+         ],
+         [
+          "theta",
+          {
+           "$tuple": [
+            0.21550802139037434,
+            0.13999999999999999,
+            [
+             0.9423984336498608,
+             0.881866869919109
+            ],
+            [
+             0.10053475935828877,
+             0.3304812834224599
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "$dict": [
+         [
+          "w",
+          {
+           "$dict": [
+            [
+             "f.0.weight",
+             {
+              "$tensor": "/abl/edit_and_text/1/w/f.0.weight"
+             }
+            ],
+            [
+             "f.0.bias",
+             {
+              "$tensor": "/abl/edit_and_text/1/w/f.0.bias"
+             }
+            ],
+            [
+             "f.3.weight",
+             {
+              "$tensor": "/abl/edit_and_text/1/w/f.3.weight"
+             }
+            ],
+            [
+             "f.3.bias",
+             {
+              "$tensor": "/abl/edit_and_text/1/w/f.3.bias"
+             }
+            ],
+            [
+             "f.6.weight",
+             {
+              "$tensor": "/abl/edit_and_text/1/w/f.6.weight"
+             }
+            ],
+            [
+             "f.6.bias",
+             {
+              "$tensor": "/abl/edit_and_text/1/w/f.6.bias"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "mu",
+          {
+           "$array": "/abl/edit_and_text/1/mu"
+          }
+         ],
+         [
+          "sd",
+          {
+           "$array": "/abl/edit_and_text/1/sd"
+          }
+         ],
+         [
+          "drop",
+          [
+           "since_edit",
+           "n_edits",
+           "deleted",
+           "length",
+           "line",
+           "in_paragraph",
+           "n_changed"
+          ]
+         ],
+         [
+          "dev_loss",
+          0.12228117138147354
+         ],
+         [
+          "epoch",
+          16
+         ],
+         [
+          "seconds",
+          1.813183069229126
+         ],
+         [
+          "theta",
+          {
+           "$tuple": [
+            0.2556149732620321,
+            0.11,
+            [
+             0.9539446571004675,
+             0.9076796692120299
+            ],
+            [
+             0.11283422459893049,
+             0.3983957219251337
+            ]
+           ]
+          }
+         ]
+        ]
+       },
+       {
+        "$dict": [
+         [
+          "w",
+          {
+           "$dict": [
+            [
+             "f.0.weight",
+             {
+              "$tensor": "/abl/edit_and_text/2/w/f.0.weight"
+             }
+            ],
+            [
+             "f.0.bias",
+             {
+              "$tensor": "/abl/edit_and_text/2/w/f.0.bias"
+             }
+            ],
+            [
+             "f.3.weight",
+             {
+              "$tensor": "/abl/edit_and_text/2/w/f.3.weight"
+             }
+            ],
+            [
+             "f.3.bias",
+             {
+              "$tensor": "/abl/edit_and_text/2/w/f.3.bias"
+             }
+            ],
+            [
+             "f.6.weight",
+             {
+              "$tensor": "/abl/edit_and_text/2/w/f.6.weight"
+             }
+            ],
+            [
+             "f.6.bias",
+             {
+              "$tensor": "/abl/edit_and_text/2/w/f.6.bias"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "mu",
+          {
+           "$array": "/abl/edit_and_text/2/mu"
+          }
+         ],
+         [
+          "sd",
+          {
+           "$array": "/abl/edit_and_text/2/sd"
+          }
+         ],
+         [
+          "drop",
+          [
+           "since_edit",
+           "n_edits",
+           "deleted",
+           "length",
+           "line",
+           "in_paragraph",
+           "n_changed"
+          ]
+         ],
+         [
+          "dev_loss",
+          0.12189938127994537
+         ],
+         [
+          "epoch",
+          21
+         ],
+         [
+          "seconds",
+          2.022073745727539
+         ],
+         [
+          "theta",
+          {
+           "$tuple": [
+            0.33609625668449195,
+            0.1,
+            [
+             0.9676228323372078,
+             0.916406097248663
+            ],
+            [
+             0.2106951871657754,
+             0.46149732620320855
+            ]
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     ],
+     [
+      "task",
+      [
+       {
+        "$dict": [
+         [
+          "w",
+          {
+           "$dict": [
+            [
+             "f.0.weight",
+             {
+              "$tensor": "/abl/task/0/w/f.0.weight"
+             }
+            ],
+            [
+             "f.0.bias",
+             {
+              "$tensor": "/abl/task/0/w/f.0.bias"
+             }
+            ],
+            [
+             "f.3.weight",
+             {
+              "$tensor": "/abl/task/0/w/f.3.weight"
+             }
+            ],
+            [
+             "f.3.bias",
+             {
+              "$tensor": "/abl/task/0/w/f.3.bias"
+             }
+            ],
+            [
+             "f.6.weight",
+             {
+              "$tensor": "/abl/task/0/w/f.6.weight"
+             }
+            ],
+            [
+             "f.6.bias",
+             {
+              "$tensor": "/abl/task/0/w/f.6.bias"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "mu",
+          {
+           "$array": "/abl/task/0/mu"
+          }
+         ],
+         [
+          "sd",
+          {
+           "$array": "/abl/task/0/sd"
+          }
+         ],
+         [
+          "drop",
+          [
+           "task"
+          ]
+         ],
+         [
+          "dev_loss",
+          0.30687493085861206
+         ],
+         [
+          "epoch",
+          27
+         ],
+         [
+          "seconds",
+          2.376345157623291
+         ],
+         [
+          "theta",
+          null
+         ]
+        ]
+       },
+       {
+        "$dict": [
+         [
+          "w",
+          {
+           "$dict": [
+            [
+             "f.0.weight",
+             {
+              "$tensor": "/abl/task/1/w/f.0.weight"
+             }
+            ],
+            [
+             "f.0.bias",
+             {
+              "$tensor": "/abl/task/1/w/f.0.bias"
+             }
+            ],
+            [
+             "f.3.weight",
+             {
+              "$tensor": "/abl/task/1/w/f.3.weight"
+             }
+            ],
+            [
+             "f.3.bias",
+             {
+              "$tensor": "/abl/task/1/w/f.3.bias"
+             }
+            ],
+            [
+             "f.6.weight",
+             {
+              "$tensor": "/abl/task/1/w/f.6.weight"
+             }
+            ],
+            [
+             "f.6.bias",
+             {
+              "$tensor": "/abl/task/1/w/f.6.bias"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "mu",
+          {
+           "$array": "/abl/task/1/mu"
+          }
+         ],
+         [
+          "sd",
+          {
+           "$array": "/abl/task/1/sd"
+          }
+         ],
+         [
+          "drop",
+          [
+           "task"
+          ]
+         ],
+         [
+          "dev_loss",
+          0.3068646490573883
+         ],
+         [
+          "epoch",
+          22
+         ],
+         [
+          "seconds",
+          2.2926299571990967
+         ],
+         [
+          "theta",
+          null
+         ]
+        ]
+       },
+       {
+        "$dict": [
+         [
+          "w",
+          {
+           "$dict": [
+            [
+             "f.0.weight",
+             {
+              "$tensor": "/abl/task/2/w/f.0.weight"
+             }
+            ],
+            [
+             "f.0.bias",
+             {
+              "$tensor": "/abl/task/2/w/f.0.bias"
+             }
+            ],
+            [
+             "f.3.weight",
+             {
+              "$tensor": "/abl/task/2/w/f.3.weight"
+             }
+            ],
+            [
+             "f.3.bias",
+             {
+              "$tensor": "/abl/task/2/w/f.3.bias"
+             }
+            ],
+            [
+             "f.6.weight",
+             {
+              "$tensor": "/abl/task/2/w/f.6.weight"
+             }
+            ],
+            [
+             "f.6.bias",
+             {
+              "$tensor": "/abl/task/2/w/f.6.bias"
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "mu",
+          {
+           "$array": "/abl/task/2/mu"
+          }
+         ],
+         [
+          "sd",
+          {
+           "$array": "/abl/task/2/sd"
+          }
+         ],
+         [
+          "drop",
+          [
+           "task"
+          ]
+         ],
+         [
+          "dev_loss",
+          0.30503201484680176
+         ],
+         [
+          "epoch",
+          28
+         ],
+         [
+          "seconds",
+          2.7279696464538574
+         ],
+         [
+          "theta",
+          null
+         ]
+        ]
+       }
+      ]
+     ]
+    ]
+   }
+  ],
+  [
+   "gb",
+   0.046137344
+  ]
+ ]
+}

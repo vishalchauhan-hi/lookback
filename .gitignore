@@ -2,3 +2,9 @@ models/
 __pycache__/
 .DS_Store
 *.zip
+archived_gaze/cache/
+archived_gaze/rerun/
+archived_gaze/.venv/
+models/
+__pycache__/
+*.pyc
