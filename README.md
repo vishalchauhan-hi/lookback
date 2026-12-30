@@ -76,7 +76,7 @@ Recall / unnecessary lists, in %. If the error is constant and the reader has be
 
 ### Neon glasses
 
-`neon/` holds the experiment page for the equipment check. One wearer, the first author, recorded three runs of six tasks. After a correction with eight dots, the median vertical error was 0.6, 1.5 and 0.7 degrees, and visits could be counted in 17 of 18 tasks. Recentering agreed with the dot correction on the rewritten sentence in all 18 tasks, and in 85.2 % of all 216 decisions (six sentences, both versions). This is a check of the equipment, not of a benefit for readers. The numbers are in `results/neon_check.json`; the recordings are not published.
+`neon/` holds the experiment page for the equipment check. One wearer, the first author, recorded three runs of six tasks. After a correction with eight dots, the median vertical error was 0.6, 1.5 and 0.7 degrees, and visits could be counted in 17 of 18 tasks. Recentering agreed with the dot correction on the rewritten sentence in all 18 tasks, and in 85.2 % of all 216 decisions (six sentences, both versions). Without vertical correction it was 12 tasks and 59.7 %. The horizontal shift from the dots is applied in all cases. This is a check of the equipment, not of a benefit for readers. The numbers are in `results/neon_check.json`; the recordings are not published.
 
 ### Limits of the network
 
