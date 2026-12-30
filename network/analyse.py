@@ -6,6 +6,9 @@ The edge can match a gaze sample to a text version in three ways:
   stamped   the glasses write the version on the screen into the packet
   confirmed the version whose "shown" message has reached the edge when the packet arrives
   own clock the version that the edge has sent out last when the packet arrives
+
+The time from request to list is not taken from these sessions: hundreds of them end in the same second, and
+their rankings wait for the processor. list_requests.py measures it.
 """
 
 from __future__ import annotations
@@ -101,8 +104,6 @@ def evaluate(corpus: Corpus, row: dict, thresholds: dict[str, float]) -> dict:
     sent = np.array(row["sent_at"])
     result["loss"] = [len(sent) - len(row["number"]), len(sent)]
     result["delay_ms"] = ((np.array(row["arrival"]) - sent[row["number"]]) / 1e6).round(2).tolist()
-    result["list_ms"] = row["list_ms"]
-    result["compute_ms"] = row["compute_ms"]
     result["late_ms"] = float(
         np.abs(shown / 1e6 - 1000 * simulate(corpus, row["doc"], row["session"], Settings()).edit_times).max()
     )
@@ -126,8 +127,6 @@ def summarize(rows: list[dict], reference: list[dict]) -> dict:
         "with_target": sum(r["targets"] > 0 for r in rows),
         "measured_loss": lost / sent,
         "one_way_ms": quantiles(np.concatenate([r["delay_ms"] for r in rows])),
-        "list_ms": quantiles([r["list_ms"] for r in rows]),
-        "ranking_ms": quantiles([r["compute_ms"] for r in rows]),
         "edit_shown_late_ms_max": max(r["late_ms"] for r in rows),
         "live_list_differs": sum(r.get("list_differs", False) for r in rows),
         "recall": {}, "loss_of_recall": {}, "wrong_visits": {}, "missed_visits": {},
@@ -166,8 +165,6 @@ def main() -> None:
             *cells,
             "wrong visits",
             *wrong,
-            "list",
-            s["list_ms"],
         )
 
 

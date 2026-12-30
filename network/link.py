@@ -11,7 +11,6 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-ETHERNET = 14  # bytes per packet that the loopback counter adds to the IP packet
 PACKETS_PER_S = 20  # of the gaze stream; sets the length of a burst
 
 
@@ -59,7 +58,8 @@ class Link:
 
 
 def device_bytes() -> tuple[int, int]:
-    """Bytes (IP level) and packets that the link has delivered so far."""
+    """Bytes and packets that the link has delivered so far. The loopback device counts IP packets without
+    an Ethernet header: 22 bytes sent by UDP count as 50."""
     line = next(row for row in Path("/proc/net/dev").read_text().splitlines() if "lo:" in row)
     total, packets = map(int, line.split(":")[1].split()[:2])
-    return total - ETHERNET * packets, packets
+    return total, packets

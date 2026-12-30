@@ -21,6 +21,7 @@ from messages import connect, open_edge, pack_gaze, receive, send
 from sessions import RATE, in_child, result_of, sleep_until, stream_of
 
 SECONDS = 20
+AT_ONCE = 20  # messages measured side by side, each on its own link
 ETHERNET_ON_WIRE = 38  # header, checksum, preamble and gap per packet on a cable; not on the loopback device
 
 
@@ -78,7 +79,10 @@ def main() -> None:
         top = session.candidates[:2]
         lists.append({"list": top, "text": [texts[-1][i] for i in top]})
     for name, messages in (("edit", edits[::10]), ("request_with_record", records), ("list", lists)):
-        sizes = [result_of(in_child(lambda m=m: one_message(m))) for m in messages]
+        sizes = []
+        for first in range(0, len(messages), AT_ONCE):
+            batch = [in_child(lambda m=m: one_message(m)) for m in messages[first : first + AT_ONCE]]
+            sizes += [result_of(child) for child in batch]
         results[f"{name}_ip_bytes"] = {
             "median": float(np.median(sizes)),
             "max": max(sizes),

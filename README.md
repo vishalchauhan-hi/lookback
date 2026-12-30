@@ -22,7 +22,7 @@ The controls are explained in [`demo/README.md`](demo/README.md).
 
 ![Results](docs/results.png)
 
-In 10,000 simulated sessions with two review slots, LookBack finds 92.9 % of the relevant edits without a look since the edit. Gaze stored per paragraph finds 89.8 %, and no gaze 86.3 %. When gaze is off by two text lines, the lead over paragraphs is only 0.9 points. The sessions are simulated and do not show what readers would notice.
+In 10,000 simulated sessions with two review slots, LookBack finds 92.9 % of the relevant edits without a look since the edit. Gaze stored per paragraph finds 89.8 %, and no gaze 86.3 %. When gaze is off by two text lines, the lead over paragraphs is only 0.9 points. With one slot the lead is 11.8 points, with three 0.3 (both exploratory): gaze is worth most when few edits can be shown. The sessions are simulated and do not show what readers would notice.
 
 On text written and edited by a language model, the classifier finds about two thirds of the changed answers. Simple rules do as well as long as values keep a common format.
 
@@ -63,6 +63,30 @@ Final test on ten new templates, 10,000 sessions. Each cell gives recall / unnec
 With a constant error, recentering beats the network. It fails if only part of the page was read or the reader often looks at empty places. With half a line of error the simple rule is as good as the network. Recentering was added after the final test of the network; its rule was fixed before it was run on test sessions (`PROTOCOL.md`).
 
 Intervals and all other conditions: `results/adaptive_results.csv`, `results/adaptive_compare.csv` and `results/recenter_fresh.csv`. For the network without gaze inputs, one of three runs met no cutoff, so its mean covers two.
+
+### Glasses and edge computer over a network
+
+`network/` runs glasses and edge computer as two programs over an emulated link (200 sessions for each of 13 settings, 133 or 134 with a target). The gaze is simulated, delay and loss are emulated, arrival times and bytes are measured.
+
+| Link | Recall, LookBack | Recall if visited edits are hidden: version stamped / by arrival | Wrong visits: stamped / by arrival |
+|---|---|---|---|
+| no delay | 94.3 | 92.6 / 92.6 | 3.6 / 3.6 |
+| 100 ms one way | 94.3 | 92.6 / 91.6 | 3.6 / 3.8 |
+| 500 ms one way | 94.3 | 92.1 / 90.6 | 3.8 / 8.0 |
+| 50 ms, 30 % of gaze packets lost | 94.0 | 92.8 / 92.8 | 2.4 / 2.4 |
+| 50 ms, 30 % lost in bursts of 1 s | 93.7 | 93.2 / 93.2 | 2.1 / 2.1 |
+
+So the network matters little for the order of the list. Delay matters if visited edits are hidden and gaze is matched to the text by its arrival; a version number in each packet avoids most of that. The gaze stream takes 31 kbit/s (IP level, ten samples per packet). If the glasses keep the gaze record, a request takes about 190 bytes and no stream is needed. No radio link and no real glasses were tested.
+
+Time from request to list, 500 requests per cell, record kept on the glasses, classifier on an RTX 4000 Ada (median / P95 / P99 in ms):
+
+| Link | small | base | large |
+|---|---|---|---|
+| no delay | 19 / 29 / 32 | 35 / 54 / 59 | 84 / 119 / 130 |
+| 50 ms one way | 147 / 223 / 284 | 160 / 193 / 202 | 206 / 253 / 269 |
+| 50 ms, 5 % of packets lost | 150 / 490 / 581 | 168 / 507 / 631 | 210 / 552 / 633 |
+
+Computing takes longer with a delay on the link, probably because the GPU lowers its clock while it waits. On the link alone (1,200 requests per setting) 5, 10 and 20 % loss leave the median near 100 ms and raise P99 to 0.7, 1.3 and 5.2 s: TCP repeats a lost packet only after a pause. The live lists equal those of the simulation in 99, 97 and 96 % of cases; the scores differ slightly with the batch size in half precision.
 
 ### Archived gaze of 24 readers
 

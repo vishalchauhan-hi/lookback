@@ -7,7 +7,7 @@ What happens to LookBack if the glasses and the edge computer are two machines? 
 | `sessions.py` | 200 simulated reading sessions per link setting, sent in real time (90 s each) | delay and loss are **emulated**; arrival times, bytes and lists are **measured**; the gaze is **simulated** |
 | `analyse.py` | recall and wrong visits for three ways to match gaze to a text version | from the measured arrivals |
 | `bandwidth.py` | bytes of the 200 Hz gaze stream and of the messages | IP bytes **measured** at the network device; bytes on an Ethernet cable **calculated** |
-| `list_requests.py` | time from the request to the list with DeBERTa small, base and large on the edge GPU | computing time **measured**, link **emulated** |
+| `list_requests.py` | time from the request to the list with DeBERTa small, base and large on the edge GPU | computing time **measured**, link **emulated**; the link alone on 40 links side by side |
 
 ```bash
 export PYTHONPATH=scripts        # start in the main folder
@@ -29,7 +29,7 @@ The edge can match a sample to a text version in three ways: by the version numb
 
 ## Limits
 
-The programs do not find the page in the video of real glasses, and no radio link is involved, so interference, roaming and battery use are not covered. P95 and P99 of the delay mostly follow from the emulated jitter. An edit is sent earlier by the expected delay, so that it appears when the simulated reader looks at it; it was then at most a few dozen ms off.
+The programs do not find the page in the video of real glasses, and no radio link is involved, so interference, roaming and battery use are not covered. P95 and P99 of the delay mostly follow from the emulated jitter. An edit is sent earlier by the expected delay, so that it appears when the simulated reader looks at it; it was then at most 183 ms off.
 
 ## With real glasses
 

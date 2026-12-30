@@ -2,6 +2,10 @@
 
     python network/list_requests.py [requests per condition]    # Linux with a GPU; results/network_requests.json
 
+Two parts: the link alone on 40 links side by side, where the edge answers at once with the known list,
+and the complete request with each classifier, one after the other. Lost packets are independent. Bursts
+are not tested here: netem counts their length in packets, and a request has only a few.
+
 The glasses keep the gaze record and send it with three questions. The edge scores every changed
 sentence for each question, ranks, and answers with two edits. Loss acts on this connection as well.
 """
@@ -17,7 +21,8 @@ import numpy as np
 from link import Link
 from lookback.corpus import Corpus, load_corpus, load_json, load_jsonl, save_json
 from lookback.reading import Settings
-from lookback.session import Session, simulate
+from lookback.record import VISIT_S
+from lookback.session import LATEST, Session, simulate
 from messages import connect, open_edge, receive, send
 from sessions import SLOTS, in_child, ranked, result_of
 
@@ -26,8 +31,13 @@ LINKS = (
     Link(0),
     Link(50),
     Link(50, 0.05, loss_on_tcp=True),
-    Link(50, 0.05, burst_s=1, loss_on_tcp=True),
 )
+LINKS_ALONE = (
+    *(Link(delay) for delay in (0, 50, 100, 250, 500)),
+    *(Link(50, loss, loss_on_tcp=True) for loss in (0.05, 0.1, 0.2)),
+)
+SIDE_BY_SIDE = 40
+REQUESTS_ALONE = 30  # on each link
 WARM_UP = 10
 
 
@@ -42,7 +52,7 @@ def edge(corpus: Corpus, model: str, threshold: float, listener, requests: int) 
     connection, _ = listener.accept()
     connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
     send(connection, {"ready": True})
-    computing, sizes = [], []
+    computing, sizes, scores = [], [], []
     for _ in range(requests):
         message = receive(connection)
         start = time.perf_counter()
@@ -56,16 +66,29 @@ def edge(corpus: Corpus, model: str, threshold: float, listener, requests: int) 
         seconds = {int(i): s for i, s in message["seconds"].items()}
         relevant = [i for i in candidates if highest[i] >= threshold]
         order = sorted(
-            relevant, key=lambda i: (seconds[i] < 0.2, highest[i] + 1e-6 * latest[str(i)]), reverse=True
+            relevant, key=lambda i: (seconds[i] < VISIT_S, highest[i] + LATEST * latest[str(i)]), reverse=True
         )
         texts = corpus.docs[doc_id]["texts"][-1]
         send(connection, {"list": order[:SLOTS], "text": [texts[i] for i in order[:SLOTS]]})
         computing.append(1000 * (time.perf_counter() - start))
         sizes.append(len(asked))
-    return {"compute_ms": computing, "pairs": sizes}
+        scores.append(highest)
+    return {"compute_ms": computing, "pairs": sizes, "scores": scores}
 
 
-def glasses(sessions: list[Session], address: tuple, requests: int) -> dict:
+def edge_without_classifier(corpus: Corpus, expected: dict[str, list], listener, requests: int) -> dict:
+    """Answers with the known list, so that only the link takes time."""
+    connection, _ = listener.accept()
+    connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    send(connection, {"ready": True})
+    for _ in range(requests):
+        doc_id = receive(connection)["doc"]
+        texts = corpus.docs[doc_id]["texts"][-1]
+        send(connection, {"list": expected[doc_id], "text": [texts[i] for i in expected[doc_id]]})
+    return {}
+
+
+def glasses(sessions: list[Session], address: tuple, requests: int, pause_s: float = 0.02) -> dict:
     connection = connect(address)
     receive(connection)
     waiting, lists = [], []
@@ -80,7 +103,7 @@ def glasses(sessions: list[Session], address: tuple, requests: int) -> dict:
         )
         lists.append(receive(connection)["list"])
         waiting.append(1000 * (time.perf_counter() - start))
-        time.sleep(0.02)
+        time.sleep(pause_s)
     return {"wait_ms": waiting, "list": lists}
 
 
@@ -91,6 +114,35 @@ def measure(corpus: Corpus, sessions: list, model: str, threshold: float, link: 
     client = in_child(lambda: glasses(sessions, address, requests))
     seen, computed = result_of(client), result_of(server)
     return {**seen, **computed}
+
+
+def measure_alone(corpus: Corpus, sessions: list, expected: dict, link: Link) -> dict:
+    link.enter()
+    listener, _, address = open_edge()
+    server = in_child(lambda: edge_without_classifier(corpus, expected, listener, REQUESTS_ALONE))
+    client = in_child(lambda: glasses(sessions, address, REQUESTS_ALONE, pause_s=0.2))
+    seen = result_of(client)
+    result_of(server)
+    return seen
+
+
+def links_alone(corpus: Corpus, sessions: list, threshold: float) -> list[dict]:
+    known = {s.doc_id: ranked(s, s.by_statement, threshold, MODELS["small"])[:SLOTS] for s in sessions}
+    rows = []
+    for link in LINKS_ALONE:
+        children = [
+            in_child(lambda link=link, n=n: measure_alone(corpus, sessions[n:] + sessions[:n], known, link))
+            for n in range(SIDE_BY_SIDE)
+        ]
+        found = [result_of(child) for child in children]
+        if any("error" in f for f in found):
+            raise RuntimeError([f["error"] for f in found if "error" in f][0])
+        waits = [w for f in found for w in f["wait_ms"]]
+        rows.append(
+            {"link": link.name, "requests": len(waits), "wait_ms": quantiles(waits), "max": max(waits)}
+        )
+        print(rows[-1], flush=True)
+    return rows
 
 
 def quantiles(values: list[float]) -> dict[str, float]:
@@ -107,6 +159,7 @@ def main() -> None:
         if name not in corpus.scores:
             corpus.scores[name] = load_json(f"results/size_{name}.json")["replay"]
     results = {"requests": requests, "runs": []}
+    results["link_alone"] = links_alone(corpus, sessions, thresholds[MODELS["small"]])
     for size, model in MODELS.items():
         expected = [ranked(s, s.by_statement, thresholds[model], model)[:SLOTS] for s in sessions]
         for link in LINKS:
@@ -119,6 +172,11 @@ def main() -> None:
             if "error" in found:
                 raise RuntimeError(found["error"])
             same = sum(x == expected[n % len(sessions)] for n, x in enumerate(found["list"]))
+            shift = max(
+                abs(score - sessions[n % len(sessions)].task_scores(model)[int(i)])
+                for n, scores in enumerate(found["scores"])
+                for i, score in scores.items()
+            )
             row = {
                 "model": size,
                 "link": link.name,
@@ -126,6 +184,7 @@ def main() -> None:
                 "compute_ms": quantiles(found["compute_ms"][WARM_UP:]),
                 "median_pairs": float(np.median(found["pairs"])),
                 "same_list_as_simulation": same / len(found["list"]),
+                "largest_score_difference": shift,
             }
             results["runs"].append(row)
             print(row, flush=True)
