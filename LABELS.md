@@ -8,4 +8,6 @@ For the known-answers test, Qwen2.5-7B-Instruct writes and revises the text. The
 
 On 30 December 2026 a new Claude session labelled the same edits again without access to the first labels or any prediction (`data/external_second_labels.json`, reasons in `data/external_second_reasons.txt`). It gave the same label for 750 of the 751 pairs. It called the other one unclear (`x1-t`: "Stopped at 14:00" became "Running from 09:00 to 14:00"; the first label is "not changed"). It also called `x52-c` unclear, the pair that was already left out. Agreement between two sessions of one model says little about whether a person would agree.
 
-**No person has checked these labels.** 11 edits changed 13 answers without being asked to: nine changed one answer, two (`x1`, `x99`) changed two.
+**Check by the first author.** On 31 December 2026 the first author judged 200 of the 751 pairs (all 59 "changed" and 141 drawn "same", `annotation/sample.json`) on the sheet in `annotation/`, which does not show the labels. Four pairs were called unclear (`x36-y`, `x83-y`, `x79-t`, `x1-y`), all of them labelled "changed". The other 196 answers equal the labels (Cohen's kappa 1.0). The answers are in `annotation/answers_first_author.csv`, the scores in `results/human_labels.json`. The first author knows the study and is not an independent judge; nobody else has checked the labels. No label was changed.
+
+11 edits changed 13 answers without being asked to: nine changed one answer, two (`x1`, `x99`) changed two.

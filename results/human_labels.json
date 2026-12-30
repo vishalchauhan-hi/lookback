@@ -1,0 +1,74 @@
+{
+ "person": {
+  "pairs": 200,
+  "unclear": [
+   "x36-y",
+   "x83-y",
+   "x79-t",
+   "x1-y"
+  ],
+  "drawn_of_total": {
+   "same": [
+    141,
+    692
+   ],
+   "changed": [
+    59,
+    59
+   ]
+  },
+  "confusion_rows_first_label_columns_person_same_changed": [
+   [
+    141,
+    0
+   ],
+   [
+    0,
+    55
+   ]
+  ],
+  "sample": {
+   "agreement": 1.0,
+   "kappa": 1.0
+  },
+  "weighted_to_all_pairs": {
+   "agreement": 1.0,
+   "agreement_ci": [
+    1.0,
+    1.0
+   ],
+   "kappa": 1.0,
+   "kappa_ci": [
+    1.0,
+    1.0
+   ]
+  },
+  "models_against_person_weighted": {
+   "main_17": {
+    "precision": 0.8828905060077847,
+    "recall": 0.6727272727272727,
+    "f1": 0.7636124121779859,
+    "macro_f1": 0.8736078203841349
+   },
+   "main_29": {
+    "precision": 0.7857585139318884,
+    "recall": 0.6545454545454545,
+    "f1": 0.7141751670770313,
+    "macro_f1": 0.8467459507670192
+   },
+   "main_43": {
+    "precision": 0.7857585139318884,
+    "recall": 0.6545454545454545,
+    "f1": 0.7141751670770313,
+    "macro_f1": 0.8467459507670192
+   },
+   "rules": {
+    "precision": 0.2273911425381466,
+    "recall": 0.4727272727272727,
+    "f1": 0.3070737529840432,
+    "macro_f1": 0.6092460912240282
+   }
+  },
+  "differences": []
+ }
+}
