@@ -78,7 +78,7 @@ Recall / unnecessary lists, in %. If the error is constant and the reader has be
 
 ### Neon glasses
 
-`neon/` holds the experiment page for the equipment check. One wearer, the first author, recorded three runs. The numbers are in `results/neon_check.json`; the recordings are not published.
+`neon/` holds the experiment page for the equipment check. One wearer, the first author, recorded three runs of six tasks. After a correction with eight dots, the median vertical error was 0.6, 1.5 and 0.7 degrees, and visits could be counted in 17 of 18 tasks. This shows that the equipment works, not that readers notice more. The numbers are in `results/neon_check.json`; the recordings are not published.
 
 ### More on the network
 
@@ -170,7 +170,7 @@ The gaze-error variant that is told the true size of the offset (`Error-aware` i
 
 ## Limits
 
-One simulated reader with simple habits. Short generated documents on one screen, none from a company. One language model wrote all AI text. No person has checked the labels of the 94 free edits; two sessions of the same language model made them. The early equipment check of the glasses has one wearer and eight dots.
+One simulated reader with simple habits. Short generated documents on one screen, none from a company. One language model wrote all AI text. No person has checked the labels of the 94 free edits; two sessions of the same language model made them. The equipment check of the glasses has one wearer, the first author, and 18 tasks.
 
 ## Licence
 
