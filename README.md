@@ -10,7 +10,7 @@ When an AI edits a document that somebody has already read, LookBack chooses whi
 
 Open `demo/index.html` in a browser and press Play. A simulated reader looks at a work order while an AI edits it, and LookBack lists the two edits that most need a look.
 
-![The document and the LookBack list in the browser simulation](docs/simulation.png)
+![The document and the LookBack list in the browser simulation](docs/demo.png)
 
 The controls are explained in [`demo/README.md`](demo/README.md).
 
