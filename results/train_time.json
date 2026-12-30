@@ -1,0 +1,17 @@
+{
+ "note": "training seconds with no other job on the GPU, seeds 17, 29 and 43 (base: 29 and 43)",
+ "small": [
+  76.7,
+  79.0,
+  79.2
+ ],
+ "base": [
+  124.6,
+  129.0
+ ],
+ "large": [
+  362.3,
+  361.8,
+  372.4
+ ]
+}

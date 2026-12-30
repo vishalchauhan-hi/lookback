@@ -32,6 +32,18 @@ In 10,000 simulated sessions with two review slots, LookBack finds 92.9 % of the
 
 On text written and edited by a language model, the classifier finds about two thirds of the changed answers. Simple rules do as well as long as values keep a common format.
 
+Larger models help (three seeds each, mean and SD; planned after the main results, so exploratory):
+
+| DeBERTa-v3 | Macro-F1, known answers | Changed answers found | Recall in the sessions: LookBack / paragraph | Training | Training memory | 16 pairs |
+|---|---|---|---|---|---|---|
+| small (main model) | .85 (.05) | 66 % | 92.9 / 89.8 % | 1.3 min | 4.2 GB | 45 ms |
+| base | .88 (.01) | 76 % | 96.2 / 93.2 % | 2.1 min | 7.2 GB | 77 ms |
+| large | .93 (.04) | 92 % | 98.3 / 95.6 % | 6.1 min | 13.9 GB | 199 ms |
+
+Training times are from an RTX 4000 Ada without other jobs (`results/train_time.json`). The other values are in `results/size.json`; the `train_s` values there for small and for base seed 17 were measured while other jobs ran.
+
+The sessions use template text, where the classifier is rarely wrong. With task scores drawn from the test on AI text, recall at half a line falls to 73.4 % for LookBack, 71.1 % for paragraphs and 69.1 % without gaze (large model: 91.1, 88.2 and 86.2 %).
+
 In the 3,846 sessions without such an edit, every method that uses the task score still shows something in 86 % of cases. Hiding visited edits cuts this to 10 %, but when gaze is off by two lines it lowers recall from 89.8 to 70.6 %.
 
 ### Adaptive LookBack and recentering
@@ -83,7 +95,7 @@ Intervals and all other conditions: `results/adaptive_results.csv`, `results/ada
 
 ### Classifier weights
 
-The five classifiers (3 GB) are in the release [weights-v1](https://github.com/vishalchauhan-hi/lookback/releases/tag/weights-v1). In the main folder:
+The five classifiers (3 GB) are in the release [weights-v1](https://github.com/vishalchauhan-hi/lookback/releases/tag/weights-v1). In the main folder: The other base and large runs are not included; `scripts/train_size.py` makes them in minutes.
 
 ```bash
 gh release download weights-v1 --dir weights
@@ -110,7 +122,8 @@ pip install -r requirements.txt
 export PYTHONPATH=scripts
 python scripts/build.py                 # documents and pairs
 python scripts/train.py 17              # also 29 and 43; "17 noq" trains without the question
-python scripts/train_base.py 17         # the larger model
+python scripts/train_base.py 17         # the base model, first run
+python scripts/train_size.py base 29    # also base 43, and large 17, 29 and 43 (large needs 16 GB)
 python scripts/train_curves.py 17       # the same training with the loss written down
 python scripts/loss_curves.py           # loss table and picture
 python scripts/replay_pairs.py          # sentence pairs for the sessions
@@ -126,6 +139,9 @@ python scripts/external_labels.py       # the 94 free edits (texts: external.py)
 python scripts/score_ext.py main_17 main_29 main_43 noq_17 base_17
 python scripts/ext_base.py && python scripts/qwen_ext.py   # rules and Qwen on the free edits
 python scripts/rq1_more.py              # precision, recall, confusion counts, errors by type
+python scripts/size_eval.py main_17 main_29 main_43 base_17 base_29 base_43 large_17 large_29 large_43
+python scripts/size_table.py            # the three model sizes compared
+python scripts/ai_error_sessions.py && python scripts/ai_error_sessions.py large   # sessions with the errors made on AI text
 python scripts/long_input.py            # check: does a longer input limit change the result?
 python scripts/release_tables.py        # results/predictions.csv and data/splits.json
 python scripts/build_demo.py            # the browser page

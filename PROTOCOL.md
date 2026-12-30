@@ -83,4 +83,4 @@ Sessions with the errors made on AI text (exploratory): planned on 2026-12-30 af
 - The 10,000 sessions use template text, where the classifier is almost always right. Here every pair of edit and question gets a score drawn at random from the scores that the same model gave to the "known answers" test, from pairs with the same true label. Everything else, including the thresholds, stays the same. Five draws, mean of the three small models, offsets of 0.5 and 2 lines.
 - Reported: recall of LookBack, paragraph and no gaze, and the differences, whatever they are.
 
-Own threshold for every policy (check, same day): each policy gets the ranking threshold that is best for it on the development documents, from the same six values.
+Added after the size comparison was seen (2026-12-30): the sessions with AI-text errors were also run with the scores of the large model.
