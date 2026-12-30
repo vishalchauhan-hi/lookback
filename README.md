@@ -1,42 +1,42 @@
 # LookBack
 
-An AI edits a work document that somebody has already read. Which edits should this person look at first?
+Code, data and weights for the paper *LookBack: Prioritizing AI-Generated Document Revisions Using Version-Aware Gaze Tracking* (Vishal Chauhan and Manabu Tsukada).
 
-LookBack stores, for every sentence, which version was on the screen when it was looked at. A small language model judges whether an edit changes the answer to the reader's question. The review list then starts with the edits that matter and got no look since they were made.
+When an AI edits a document that somebody has already read, LookBack chooses which edits to show first. It stores which version of each sentence was looked at, and a small language model judges whether an edit changes the answer to the reader's question.
 
 ![How LookBack works](docs/how_it_works.png)
 
 ## Try it
 
-Open `demo/index.html` in a browser. Nothing to install, no glasses, no camera, no internet connection.
+Open `demo/index.html` in a browser. It needs no installation, glasses or internet connection.
 
 ![The simulation](docs/simulation.png)
 
 - **Play** runs a 90-second session: ten AI edits and a simulated reader.
-- **my mouse** as reader: move the mouse over the text as you read. It stands in for your eyes.
-- **Gaze error** shifts the recorded gaze by up to three text lines. Watch the lists change.
+- **my mouse** as reader: move the mouse over the text as you read.
+- **Gaze error** shifts the recorded gaze by up to three text lines.
 - **Run 500 sessions** compares four ways to fill the list on new random sessions, and counts how often each shows a list when nothing needs a look.
-- **Own gaze file** takes a CSV with the columns `seconds,x,y` (pixels in the text area), or a surface export with nanosecond timestamps and normalised positions as Pupil Labs software writes it. A file without a usable sample is refused and the session on the screen stays. For your own file the page adds no error, shows how much of the time the gaze data covers, and shows no truth, since the true gaze is not known. We tested this input with generated files only, not with a recording from glasses.
+- **Own gaze file** takes a CSV with the columns `seconds,x,y` (pixels in the text area), or a surface export with nanosecond timestamps and normalised positions as Pupil Labs software writes it. The page adds no error to it and shows how much of the time it covers. Tested with generated files only.
 
-The page uses the task scores of one trained model (seed 17) for ten of the 100 test documents. These scores exist only for the final text, so before the last edit the page uses a rule based on the known facts and labels its score as provisional. A batch of 500 sessions is an illustration: one training run, ten documents and the mean over sessions, whereas the paper uses 100 documents, three training runs and the mean over documents and templates. On the same ten documents it gives 91.5, 93.7 and 95.9 % recall (no gaze, paragraphs, LookBack), and the Python code gives 91.5, 93.4 and 96.2 %.
+The page uses one training run (seed 17) and ten of the 100 test documents, so its numbers differ from the paper. Before the last edit it scores with a rule and marks the score as provisional. On the same ten documents it gives 91.5, 93.7 and 95.9 % recall (no gaze, paragraphs, LookBack), and the Python code gives 91.5, 93.4 and 96.2 %.
 
 ## The experiment
 
 ![The experiment step by step](docs/experiment.png)
 
-## Results in short
+## Results
 
 ![Results](docs/results.png)
 
-In 10,000 simulated sessions with two review slots, LookBack finds 92.9 % of the relevant edits without a look since the edit. Gaze stored per paragraph finds 89.8 %, and no gaze 86.3 %. All of this is simulation. When gaze is off by two text lines, the lead over paragraphs is only 0.9 points. All reading sessions were simulated, so we cannot say what readers would notice.
+In 10,000 simulated sessions with two review slots, LookBack finds 92.9 % of the relevant edits without a look since the edit. Gaze stored per paragraph finds 89.8 %, and no gaze 86.3 %. When gaze is off by two text lines, the lead over paragraphs is only 0.9 points. The sessions are simulated and do not show what readers would notice.
 
 On text written and edited by a language model, the classifier finds about two thirds of the changed answers. Simple rules do as well as long as values keep a common format.
 
-In the 3,846 sessions without such an edit, every method that uses the task score still shows something in 86 % of cases, since gaze only changes the order of the list. Hiding visited edits cuts this to 10 %, but when gaze is off by two lines it lowers recall from 89.8 to 70.6 %.
+In the 3,846 sessions without such an edit, every method that uses the task score still shows something in 86 % of cases. Hiding visited edits cuts this to 10 %, but when gaze is off by two lines it lowers recall from 89.8 to 70.6 %.
 
 ### Adaptive LookBack
 
-A small network (5,633 weights) decides for every changed sentence whether it is worth showing, and may show nothing. It sees only what a running system could observe: the task score, the recorded gaze, times, text length and position, and signs of poor tracking. It never sees true gaze, the size of the gaze error or the labels. It was trained on 50,000 new simulated sessions, tuned on development documents, and tested once on ten templates written for this test.
+A small network (5,633 weights) decides which changed sentences to show, and may show none. Its inputs are the task score, the recorded gaze, times, text length and position, and signs of poor tracking. It does not get the true gaze, the size of the gaze error or the labels. It was trained on 50,000 new simulated sessions, tuned on development documents, and tested once on ten new templates.
 
 ![Recall against unnecessary lists](docs/adaptive.png)
 
@@ -48,18 +48,16 @@ A small network (5,633 weights) decides for every changed sentence whether it is
 | Logistic regression | 96.1 % | 66 % | 90.9 % | 68 % |
 | Adaptive LookBack | 95.0 % | 14 % | 89.4 % | 40 % |
 
-The same sessions compared directly, in percentage points with 95 % intervals over templates (`results/adaptive_compare.csv`):
+Differences on the same sessions, in percentage points with 95 % intervals over templates (`results/adaptive_compare.csv`):
 
 | Adaptive LookBack minus | Recall, 0.5 lines | Lists, 0.5 lines | Recall, 2 lines | Lists, 2 lines |
 |---|---|---|---|---|
 | simple rule | +0.2 [-0.8, 1.2] | -0.1 [-2.1, 1.5] | -0.1 [-1.0, 0.8] | -24.8 [-27.0, -22.2] |
 | LookBack | -0.6 [-1.8, 0.6] | -71.3 [-73.7, -69.2] | -2.3 [-3.6, -0.9] | -44.8 [-47.3, -41.9] |
 
-At two lines the network shows about 25 fewer unnecessary lists per 100 such sessions than the rule. The difference in recall is -0.1 points [-1.0, 0.8].
+### Recentering
 
-### Recentering: no training, and often better
-
-The gaze is shifted so that the middle of its vertical range lies on the middle of the text. Then every sentence with 0.2 s of gaze since its last edit is hidden. This was added after the final test of the network, with a rule fixed before it was run on test sessions (see `PROTOCOL.md`). Same 10,000 sessions on new templates, nothing retrained:
+The gaze is shifted so that the middle of its vertical range lies on the middle of the text. Then every sentence with 0.2 s of gaze since its last edit is hidden. This needs no training. It was added after the final test of the network, and its rule was fixed before it was run on test sessions (see `PROTOCOL.md`). Results on the same 10,000 sessions:
 
 | Gaze | LookBack | Simple rule | Adaptive | Recentering |
 |---|---|---|---|---|
@@ -74,36 +72,52 @@ Recall / unnecessary lists, in %. If the error is constant and the reader has be
 
 ### Archived gaze of 24 readers
 
-`archived_gaze/` is a separate test on 87 readings from the public OASST-ETC data (Lopez-Cardona et al., 2025) with artificial edits and artificial gaze error. The texts never changed while people read them. At an offset of two lines a new network finds 89.68 % of the unvisited lines and wrongly flags 18.08 % of the visited ones; recentering reaches 90.75 and 1.19 %. The texts are short and 87 % of the readings reach the first and the last line, which suits recentering. These numbers must not be mixed with the tables above.
+`archived_gaze/` is a separate test on 87 readings from the public OASST-ETC data (Lopez-Cardona et al., 2025) with artificial edits and artificial gaze error. The texts never changed while people read them. At an offset of two lines a new network finds 89.68 % of the unvisited lines and wrongly flags 18.08 % of the visited ones; recentering reaches 90.75 and 1.19 %. The texts are short and 87 % of the readings reach the first and the last line, which suits recentering. The task differs from the one in the tables above, so the numbers cannot be compared.
 
 ### Neon glasses
 
-`neon/` holds the experiment page for the equipment check. One wearer, the first author, recorded three runs of six tasks. After a correction with eight dots, the median vertical error was 0.6, 1.5 and 0.7 degrees, and visits could be counted in 17 of 18 tasks. This shows that the equipment works, not that readers notice more. The numbers are in `results/neon_check.json`; the recordings are not published.
+`neon/` holds the experiment page for the equipment check. One wearer, the first author, recorded three runs of six tasks. After a correction with eight dots, the median vertical error was 0.6, 1.5 and 0.7 degrees, and visits could be counted in 17 of 18 tasks. This is a check of the equipment, not of a benefit for readers. The numbers are in `results/neon_check.json`; the recordings are not published.
 
-### More on the network
+### Limits of the network
 
-What speaks against it: with half a line of error the simple rule is as good. At two lines the network loses 2.3 points of recall against LookBack, at three lines 4.9. When the reader often looks at empty parts of the page, which never happened in training, the rule is better. Training and test use the same simulated reader. In one of three runs, the version without gaze inputs reached no cutoff that met our condition, so its mean covers two runs.
+With half a line of error the simple rule is as good. At two lines the network loses 2.3 points of recall against LookBack, at three lines 4.9. When the reader often looks at empty parts of the page, which never happened in training, the rule is better. Training and test use the same simulated reader. In one of three runs, the version without gaze inputs reached no cutoff that met our condition, so its mean covers two runs.
 
 Training time from the logs (RTX 4000 Ada): 22 to 23 minutes per run for the five extra classifiers, with three runs side by side, and under two seconds for the network.
 
 All conditions, measures, runs and intervals are in `results/adaptive_results.csv` (first test documents and new templates).
 
-## What is in here
+## Files
 
-| Folder | Content |
+| Place | Content |
 |---|---|
 | `demo/` | the browser simulation (`template.html` plus data gives `index.html`) |
 | `data/` | 400 documents, 8,000 labelled pairs, splits, both tests with AI-written text, text layouts |
 | `scripts/` | generation, training, scoring, simulation, figures |
 | `results/` | every prediction (`predictions.csv`), results per session, summaries, loss curves, errors of the equipment check |
-| `checkpoints/` | weights of Adaptive LookBack, logistic regression, cutoffs; checksums of the classifiers |
+| `checkpoints/` | weights of Adaptive LookBack and logistic regression, cutoffs, checksums of the classifiers |
 | `archived_gaze/` | the test on archived gaze: code, fold weights, results, list of source files (no source gaze or texts) |
-| `neon/` | the experiment page for Neon glasses and its tests |
+| `neon/` | the experiment page for Neon glasses, the analysis and the tests |
 | `logs/` | training logs of all runs |
 | `PROTOCOL.md` | what was fixed before the experiments and what was added later |
 | `LABELS.md` | where each label comes from |
 
-The five trained classifiers (2.9 GB) are too large for git. Training one takes under four minutes on an RTX 4000 Ada. `checkpoints/classifiers.sha256` identifies the files behind the paper.
+### Classifier weights
+
+The five classifiers (3 GB) are in the release [weights-v1](https://github.com/vishalchauhan-hi/lookback/releases/tag/weights-v1). In the main folder:
+
+```bash
+gh release download weights-v1 --dir weights
+for f in weights/*.tar; do tar -xf "$f"; done      # writes models/
+shasum -a 256 -c checkpoints/classifiers.sha256
+```
+
+| File | Model |
+|---|---|
+| `main_17.tar`, `main_29.tar`, `main_43.tar` | DeBERTa-v3-small, three training runs |
+| `noq_17.tar` | the same without the question |
+| `base_17.tar` | the larger model |
+
+Training one takes under four minutes on an RTX 4000 Ada.
 
 ![Loss curves](docs/loss_curves.png)
 
@@ -164,9 +178,9 @@ python neon/build.py && python neon/test.py
 
 ## A correction
 
-In the first version, a deleted sentence could still count as visited in the paragraph and position records, but not in LookBack. That made the comparison unfair and gave a lead over paragraphs of 5.0 points. Now all policies follow the same rule and the lead is 3.2 points. The first results are kept in `results/*_first_version.json`.
+In the first version, a deleted sentence could still count as visited in the paragraph and position records, but not in LookBack. This was unfair and gave a lead over paragraphs of 5.0 points. With the same rule for all, the lead is 3.2 points. The first results are kept in `results/*_first_version.json`.
 
-The gaze-error variant that is told the true size of the offset (`Error-aware` in the results) was planned before the first sessions. The paper now gives it one sentence, because a real system does not know that size. Its results stay in `results/replay_more.json`.
+The gaze-error variant that is told the true size of the offset (`Error-aware` in the results) was planned before the first sessions. A real system does not know that size. Its results are in `results/replay_more.json`.
 
 ## Limits
 
