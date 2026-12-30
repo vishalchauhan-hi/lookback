@@ -8,17 +8,11 @@ When an AI edits a document that somebody has already read, LookBack chooses whi
 
 ## Try it
 
-Open `demo/index.html` in a browser. It needs no installation, glasses or internet connection.
+Open `demo/index.html` in a browser and press Play. A simulated reader looks at a work order while an AI edits it, and LookBack lists the two edits that most need a look.
 
-![The simulation](docs/simulation.png)
+![The document and the LookBack list in the browser simulation](docs/simulation.png)
 
-- **Play** runs a 90-second session: ten AI edits and a simulated reader.
-- **my mouse** as reader: move the mouse over the text as you read.
-- **Gaze error** shifts the recorded gaze by up to three text lines.
-- **Run 500 sessions** compares four ways to fill the list on new random sessions, and counts how often each shows a list when nothing needs a look.
-- **Own gaze file** takes a CSV with the columns `seconds,x,y` (pixels in the text area) or a surface export from Pupil Labs software. Tested with generated files only.
-
-The page uses one training run and ten of the 100 test documents, so its numbers differ slightly from the paper.
+The controls are explained in [`demo/README.md`](demo/README.md).
 
 ## The experiment
 
@@ -95,7 +89,7 @@ Intervals and all other conditions: `results/adaptive_results.csv`, `results/ada
 
 ### Classifier weights
 
-The five classifiers (3 GB) are in the release [weights-v1](https://github.com/vishalchauhan-hi/lookback/releases/tag/weights-v1). In the main folder: The other base and large runs are not included; `scripts/train_size.py` makes them in minutes.
+The five classifiers (3 GB) are in the release [weights-v1](https://github.com/vishalchauhan-hi/lookback/releases/tag/weights-v1). The other base and large runs are not included; `scripts/train_size.py` makes them in minutes. To load the five, run this in the main folder:
 
 ```bash
 gh release download weights-v1 --dir weights
