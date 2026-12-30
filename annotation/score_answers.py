@@ -72,8 +72,7 @@ def stratified_interval(statistic, strata: np.ndarray, seed: int = 7) -> list[fl
     rng = np.random.default_rng(seed)
     groups = [np.flatnonzero(strata == value) for value in np.unique(strata)]
     values = [
-        statistic(np.concatenate([rng.choice(group, len(group)) for group in groups]))
-        for _ in range(DRAWS)
+        statistic(np.concatenate([rng.choice(group, len(group)) for group in groups])) for _ in range(DRAWS)
     ]
     return [float(v) for v in np.nanquantile(values, [0.025, 0.975])]
 
@@ -96,13 +95,22 @@ def compare(answers: dict[str, str], pairs: dict[str, dict], scores: dict[str, d
         "sample": {"agreement": agreement(sample_table), "kappa": cohen_kappa(sample_table)},
         "weighted_to_all_pairs": {
             "agreement": agreement(full_table),
-            "agreement_ci": stratified_interval(lambda i: agreement(confusion(first[i], person[i], weight[i])), first),
+            "agreement_ci": stratified_interval(
+                lambda i: agreement(confusion(first[i], person[i], weight[i])), first
+            ),
             "kappa": cohen_kappa(full_table),
-            "kappa_ci": stratified_interval(lambda i: cohen_kappa(confusion(first[i], person[i], weight[i])), first),
+            "kappa_ci": stratified_interval(
+                lambda i: cohen_kappa(confusion(first[i], person[i], weight[i])), first
+            ),
         },
         "models_against_person_weighted": {},
         "differences": [
-            {"id": i, "question": pairs[i]["question"], "first": ANSWERS[1 - pairs[i]["label"]], "person": answers[i]}
+            {
+                "id": i,
+                "question": pairs[i]["question"],
+                "first": ANSWERS[1 - pairs[i]["label"]],
+                "person": answers[i],
+            }
             for i in clear
             if pairs[i]["label"] != int(answers[i] == "changed")
         ],
@@ -134,8 +142,10 @@ def main() -> None:
             *(np.array([int(a[i] == "changed") for i in both]) for a in (answers, other)), np.ones(len(both))
         )
         report["between_persons"] = {
-            "pairs": len(both), "table": table.astype(int).tolist(),
-            "agreement": agreement(table), "kappa": cohen_kappa(table),
+            "pairs": len(both),
+            "table": table.astype(int).tolist(),
+            "agreement": agreement(table),
+            "kappa": cohen_kappa(table),
         }
     args.output.write_text(json.dumps(report, indent=1) + "\n")
     print(json.dumps(report, indent=1))

@@ -1,7 +1,10 @@
 """Tests of the experiment page in Chrome. python neon/test.py [chrome path]"""
-import http.server,json,pathlib,subprocess,sys,tempfile,threading,time
-C=sys.argv[1] if len(sys.argv)>1 else '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';H=pathlib.Path(__file__).parent
-JS=r'''<script>(async()=>{const o=[],t=(n,c,x)=>o.push([n,!!c,x??'']),bad=f=>{try{f();return ''}catch(e){return e.message}};try{
+
+import http.server, json, pathlib, subprocess, sys, tempfile, threading, time
+
+C = sys.argv[1] if len(sys.argv) > 1 else "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+H = pathlib.Path(__file__).parent
+JS = r"""<script>(async()=>{const o=[],t=(n,c,x)=>o.push([n,!!c,x??'']),bad=f=>{try{f();return ''}catch(e){return e.message}};try{
 for(let r=1;r<=3;r++){const T=TASKS[r-1],s=k=>T.map(t=>t[k]).sort().join('');t(`run ${r}: every row asked once and edited once`,s(2)==='012345'&&s(3)==='012345');t(`run ${r}: three edits change the answer`,T.filter(t=>t[2]===t[3]).length===3);
  t(`run ${r}: one correct choice each, old answer among the choices`,T.every(t=>{const hit=(x)=>t[6].filter(v=>x.toLowerCase().includes(v.toLowerCase())).length;return hit(sentences(t,1)[t[2]])===1&&hit(t[1][t[2]])===1}));
  t(`run ${r}: every edit rewrites its sentence`,T.every(t=>t[4]!==t[1][t[3]]))}
@@ -25,15 +28,58 @@ document.querySelector('[data-p=demo]').click();await view.demoResult;t('demonst
 t('PNG figure',(await png(figRun(R1))).size>20000);const cv=document.createElement('canvas');cv.width=1280;cv.height=860;(await replayFrames(R1,[1])).draw(cv,3000);t('replay frame can be saved',cv.toDataURL().length>10000);
 let saved=[];save=(n,b)=>saved.push([n,b]);$('swidth').value=34;$('run').value='1';const press=setInterval(()=>{if(live&&live.P[live.i]&&live.P[live.i].type==='answer')dispatchEvent(new KeyboardEvent('keydown',{key:'1'}))},5);await start(1);await new Promise(r=>{const w=setInterval(()=>{if(!live){clearInterval(w);r()}},20)});clearInterval(press);await new Promise(r=>setTimeout(r,900));
 t('live run finished, both logs saved',last&&saved.length===2&&saved[0][0].endsWith('.json')&&saved[1][0].endsWith('.csv'),saved.map(s=>s[0]).join(' ')+$('msg').textContent);const LL=bad(()=>readLog(saved[0][1]));t('saved log can be read again',!LL,LL);t('six answers',last.answers.length===6);t('log keeps clock, size and test speed',last.events[0].unix_ms>1.7e12&&last.stage_px[0]>900&&last.test_speed===40);t('page asks to stop the recording',!$('done').hidden&&$('done').textContent.includes('Stop the Neon recording'));t('next run is offered',$('run').value==='2');t('run kept in the browser',stored().length>0);
-}catch(e){o.push(['the test page stopped: '+e.stack,false,''])}await fetch('/r',{method:'POST',body:JSON.stringify(o)})})()</script></body>'''
+}catch(e){o.push(['the test page stopped: '+e.stack,false,''])}await fetch('/r',{method:'POST',body:JSON.stringify(o)})})()</script></body>"""
+
+
 class S(http.server.BaseHTTPRequestHandler):
-    def log_message(s,*a):pass
-    def do_GET(s):s.send_response(200);s.send_header('Content-Type','text/html; charset=utf-8');s.end_headers();s.wfile.write(PAGE if s.path=='/' else b'')
-    def do_POST(s):out.append(json.loads(s.rfile.read(int(s.headers['Content-Length']))));s.send_response(200);s.end_headers();done.set()
-out=[];done=threading.Event();PAGE=(H/'LookBack_Neon_Experiment.html').read_text().replace("default-src 'none'","default-src 'none'; connect-src 'self'").replace('</body>',JS).encode()
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),S);threading.Thread(target=srv.serve_forever,daemon=True).start();d=tempfile.mkdtemp()
-p=subprocess.Popen([C,'--headless=new','--disable-gpu','--window-size=1400,900','--no-first-run',f'--user-data-dir={d}',f'http://127.0.0.1:{srv.server_port}/#speed=40'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);done.wait(90);p.terminate();p.wait()
-if not out:sys.exit('the test page did not finish')
-R=out[0]
-for n,k,x in R:print('ok  ' if k else 'FAIL',n,f'({x})' if x!='' else '')
-print(sum(k for _,k,_ in R),'of',len(R),'passed');sys.exit(any(not k for _,k,_ in R))
+    def log_message(s, *a):
+        pass
+
+    def do_GET(s):
+        s.send_response(200)
+        s.send_header("Content-Type", "text/html; charset=utf-8")
+        s.end_headers()
+        s.wfile.write(PAGE if s.path == "/" else b"")
+
+    def do_POST(s):
+        out.append(json.loads(s.rfile.read(int(s.headers["Content-Length"]))))
+        s.send_response(200)
+        s.end_headers()
+        done.set()
+
+
+out = []
+done = threading.Event()
+PAGE = (
+    (H / "LookBack_Neon_Experiment.html")
+    .read_text()
+    .replace("default-src 'none'", "default-src 'none'; connect-src 'self'")
+    .replace("</body>", JS)
+    .encode()
+)
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), S)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+d = tempfile.mkdtemp()
+p = subprocess.Popen(
+    [
+        C,
+        "--headless=new",
+        "--disable-gpu",
+        "--window-size=1400,900",
+        "--no-first-run",
+        f"--user-data-dir={d}",
+        f"http://127.0.0.1:{srv.server_port}/#speed=40",
+    ],
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL,
+)
+done.wait(90)
+p.terminate()
+p.wait()
+if not out:
+    sys.exit("the test page did not finish")
+R = out[0]
+for n, k, x in R:
+    print("ok  " if k else "FAIL", n, f"({x})" if x != "" else "")
+print(sum(k for _, k, _ in R), "of", len(R), "passed")
+sys.exit(any(not k for _, k, _ in R))
