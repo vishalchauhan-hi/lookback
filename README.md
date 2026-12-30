@@ -230,11 +230,11 @@ Scores in `results/` come from an RTX 4000 Ada; a run on a CPU differs in the fi
 
 ## Check of the labels
 
-`annotation/` has a sheet with 200 of the 751 free-edit pairs (all 59 "changed" and 141 drawn "same") for a person to judge without seeing the labels. `annotation/score_answers.py` gives agreement, Cohen's kappa and estimates weighted back to all pairs. The first author judged them: four were unclear, the other 196 equal the labels (`annotation/answers_first_author.csv`, `results/human_labels.json`). An independent person has not judged them.
+`annotation/` has a sheet with 200 of the 751 free-edit pairs (all 59 "changed" and 141 drawn "same") for a person to judge without seeing the labels. `annotation/score_answers.py` gives agreement, Cohen's kappa and estimates weighted back to all pairs. We labelled them by hand: four were unclear, the other 196 match the labels (`annotation/answers_first_author.csv`, `results/human_labels.json`). No independent annotator was involved.
 
 ## Limits
 
-One simulated reader with simple habits, the same in training and test. Short generated documents on one screen, none from a company. One language model wrote all AI text. The labels of the 94 free edits come from two sessions of the same language model; the first author checked 200 of the 751 pairs, and no independent person has. The equipment check of the glasses has one wearer, the first author, and 18 tasks.
+One simulated reader with simple habits, the same in training and test. Short generated documents on one screen, none from a company. One language model wrote all AI text. The labels of the 94 free edits come from two sessions of the same language model; we checked 200 of the 751 pairs by hand, without an independent annotator. The equipment check of the glasses has one wearer, the first author, and 18 tasks.
 
 ## Licence
 
