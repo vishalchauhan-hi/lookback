@@ -86,3 +86,9 @@ Sessions with the errors made on AI text (exploratory): planned on 2026-12-30 af
 Added after the size comparison was seen (2026-12-30): the sessions with AI-text errors were also run with the scores of the large model.
 
 Added after all other results were known (2026-12-30, exploratory, on a reviewer's request): the list rate of the three model sizes with visited edits lowered or hidden (`scripts/size_lists.py`), and the time per question on a CPU (`scripts/size_cpu.py`). No model, threshold or label was changed.
+
+Network experiment and code clean-up: planned on 2026-12-31 after an internal review, before the network programs were run. The main results were known. No model was trained and no threshold was changed.
+- Question: what do delay and packet loss between glasses and edge computer do to the list, and does the way of matching gaze to a text version matter? Plan: 13 link settings, 200 sessions each (sessions 0 and 1 of every test document), offset of half a line, two slots. Outcomes: recall with visited edits lowered (as in the main experiment) and hidden, share of wrong visits, bytes, time from request to list. Reference: the setting without delay and loss. The result is reported whichever way it goes.
+- `scripts/exploratory.py`: delays up to 5 s in the simulation, and a paragraph baseline whose visit time is chosen on development documents. Both were first calculated during the review, so they are exploratory.
+- The code was reorganised. The sessions, documents, scores and tables are the same as before, except for the logistic regression: its features depended on the random order of a Python set, so every run gave slightly different scores. The words are now sorted. Macro-F1 on new templates was .658 and is .657; on free edits .542 and .556; on known answers .532 and .532.
+- 200 of the free-edit pairs were prepared for a check by a person (`annotation/`). No answers by a person are included yet.

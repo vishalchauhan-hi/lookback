@@ -1,5 +1,5 @@
 [tool.ruff]
-src = ["scripts", "annotation"]
+src = ["scripts", "annotation", "network"]
 line-length = 110
 target-version = "py312"
 

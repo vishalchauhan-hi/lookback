@@ -11,3 +11,4 @@ __pycache__/
 results/sessions_main.json
 data/*.npz
 docs/loss_curves.html
+results/network_sessions.json.gz

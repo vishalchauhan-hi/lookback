@@ -82,6 +82,9 @@ Intervals and all other conditions: `results/adaptive_results.csv`, `results/ada
 | `results/` | every prediction (`predictions.csv`), results per session, summaries, loss curves, errors of the equipment check |
 | `checkpoints/` | weights of Adaptive LookBack and logistic regression, cutoffs, checksums of the classifiers |
 | `archived_gaze/` | the test on archived gaze: code, fold weights, results, list of source files (no source gaze or texts) |
+| `network/` | glasses and edge computer as two programs over an emulated link |
+| `annotation/` | sheet and scoring for a check of the labels by a person |
+| `tests/` | automatic tests |
 | `neon/` | the experiment page for Neon glasses, the analysis and the tests |
 | `logs/` | logs of the training runs |
 | `PROTOCOL.md` | what was fixed before the experiments and what was added later |
@@ -89,7 +92,7 @@ Intervals and all other conditions: `results/adaptive_results.csv`, `results/ada
 
 ### Classifier weights
 
-The five classifiers (3 GB) are in the release [weights-v1](https://github.com/vishalchauhan-hi/lookback/releases/tag/weights-v1). The other base and large runs are not included; `scripts/train_size.py` makes them in minutes. To load the five, run this in the main folder:
+The five classifiers (3 GB) are in the release [weights-v1](https://github.com/vishalchauhan-hi/lookback/releases/tag/weights-v1). The other base and large runs are not included; `scripts/train.py --size` makes them in minutes. To load the five, run this in the main folder:
 
 ```bash
 gh release download weights-v1 --dir weights
@@ -109,72 +112,99 @@ Training one takes under four minutes on an RTX 4000 Ada.
 
 ## Run it again
 
-Python 3.12, one GPU with 8 GB. Commands start in the main folder.
+Python 3.12. Commands start in the main folder. The simulation, the tables and the tests need only a CPU; training, scoring and the texts by Qwen need a GPU with 8 GB (16 GB for the large model).
 
 ```bash
+python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-export PYTHONPATH=scripts
-python scripts/build.py                 # documents and pairs
-python scripts/train.py 17              # also 29 and 43; "17 noq" trains without the question
-python scripts/train_base.py 17         # the base model, first run
-python scripts/train_size.py base 29    # also base 43, and large 17, 29 and 43 (large needs 16 GB)
-python scripts/train_curves.py 17       # the same training with the loss written down
-python scripts/loss_curves.py           # loss table and picture
-python scripts/replay_pairs.py          # sentence pairs for the sessions
-python scripts/baselines.py             # rules, detector, logistic regression
-python scripts/qwen.py                  # Qwen2.5-7B on part of the test pairs
-python scripts/score.py main_17         # task scores for the sessions, once per model
-python scripts/replay.py                # main experiment
+pytest                                  # about 5 seconds, no GPU
+```
+
+**Main results from the stored data** (CPU, under a minute each on an 8-core laptop):
+
+```bash
+python scripts/replay.py                # main experiment: thresholds, 10,000 sessions, sweeps
 python scripts/summary.py               # differences between the methods, with intervals
-python scripts/own_threshold.py         # check: own best threshold for every policy
 python scripts/replay_more.py           # offsets, drift, target definitions, readers, layouts
-scripts/run_known.sh                    # test with known answers (writes text with Qwen2.5-7B)
-python scripts/external_labels.py       # the 94 free edits (texts: external.py)
-python scripts/score_ext.py main_17 main_29 main_43 noq_17 base_17
-python scripts/ext_base.py && python scripts/qwen_ext.py   # rules and Qwen on the free edits
+python scripts/session_log.py && python scripts/check_log.py    # the main results calculated a second time
+python scripts/exploratory.py           # late gaze, and a paragraph baseline with its own visit time
+python scripts/own_threshold.py         # own best threshold for every policy
 python scripts/rq1_more.py              # precision, recall, confusion counts, errors by type
-python scripts/size_eval.py main_17 main_29 main_43 base_17 base_29 base_43 large_17 large_29 large_43
-python scripts/size_table.py            # the three model sizes compared
-python scripts/size_lists.py            # how often each size shows a list when nothing needs a look
-python scripts/size_cpu.py main_17 base_17 large_17   # time per question on four CPU threads (Linux)
-python scripts/ai_error_sessions.py && python scripts/ai_error_sessions.py large   # sessions with the errors made on AI text
-python scripts/long_input.py            # check: does a longer input limit change the result?
+python scripts/size_table.py && python scripts/size_lists.py    # the three model sizes
+python scripts/ai_error_sessions.py && python scripts/ai_error_sessions.py large    # with the errors made on AI text
 python scripts/release_tables.py        # results/predictions.csv and data/splits.json
-python scripts/build_demo.py            # the browser page
-python scripts/test_demo.py             # tests of the page in Chrome: bad gaze files, own files, labels
-python scripts/session_log.py           # targets and ranked lists of every session
-python scripts/check_log.py             # main results calculated a second time from that log
-python scripts/split_score.py           # each changed passage scored alone (needs the trained models)
-python scripts/check_demo.py 300        # do the page and the main code rank alike? (needs Chrome)
+python scripts/loss_curves.py           # loss table and picture
+```
 
-# Adaptive LookBack
-python scripts/adaptive_docs.py         # new templates, and layouts for training documents (needs Chrome)
-python scripts/train_fold.py 17         # also 29 and 43; task scores from models that never saw the template
-python scripts/adaptive_sim.py train dev test
-python scripts/adaptive.py fit          # network, logistic regression, rule, versions with inputs left out
-python scripts/adaptive.py test test
-python scripts/adaptive_sim.py fresh && python scripts/adaptive.py test fresh   # the final test
-python scripts/adaptive_compare.py      # against the rule and LookBack, same sessions, nothing trained or tuned
-python scripts/adaptive_table.py        # results/adaptive_results.csv
-python scripts/adaptive_cost.py         # time and memory
-python scripts/adaptive_export.py       # weights for the browser page
-python scripts/check_adaptive_demo.py   # page and main code: same adaptive lists?
+**Data** (output is in `data/`; the layouts need Chrome, set `CHROME` to its path if it is not found):
 
-# Recentering (needs the output of adaptive_sim.py; the weights come from checkpoints/ if nothing was trained)
-python scripts/checkpoints.py load      # writes models/adaptive.pkl unless it exists
+```bash
+python scripts/build.py                 # documents and pairs
+python scripts/layout.py && python scripts/layout_more.py       # position of every line of text
+python scripts/replay_pairs.py          # sentence pairs for the sessions
+python scripts/baselines.py             # rules, detector, logistic regression on all tests
+python scripts/external.py              # free edits by Qwen2.5-7B (GPU); external_labels.py adds the labels
+python scripts/known.py gen && python scripts/known.py build    # texts with known answers (gen: GPU)
+```
+
+**Models** (GPU):
+
+```bash
+python scripts/train.py 17              # also 29 and 43; --size base or large, --no-question
+python scripts/score.py sessions main_17                        # also free and known; several runs at once
+python scripts/qwen.py templates        # also free and known
+python scripts/size_eval.py main_17 main_29 main_43 base_17 base_29 base_43 large_17 large_29 large_43
+python scripts/size_cpu.py main_17 base_17 large_17             # time on four CPU threads (Linux)
+python scripts/cost.py                  # input length, time and memory
+python scripts/long_input.py && python scripts/split_score.py   # longer input; each passage scored alone
+```
+
+**Adaptive LookBack and recentering**:
+
+```bash
+python scripts/adaptive_docs.py         # new templates, and layouts for training documents (Chrome)
+python scripts/train_fold.py 17         # also 29 and 43 (GPU); scores from models that never saw the template
+python scripts/checkpoints.py load      # stored weights, instead of the next line
+python scripts/adaptive_sim.py train dev && python scripts/adaptive.py fit
+python scripts/adaptive_sim.py test fresh
+python scripts/adaptive.py test test && python scripts/adaptive.py test fresh
+python scripts/adaptive_compare.py && python scripts/adaptive_table.py
 python scripts/recenter_sim.py dev test fresh
 python scripts/recenter.py dev && python scripts/recenter.py test && python scripts/recenter.py fresh
+```
 
-# Archived gaze (downloads the public source files, about 30 seconds on a CPU)
+**Network** (Linux; see [`network/README.md`](network/README.md)), **browser page**, **archived gaze** and **Neon page**:
+
+```bash
+python network/sessions.py && python network/analyse.py         # 15 minutes, in real time
+python network/bandwidth.py && python network/list_requests.py  # the second needs a GPU
+python scripts/build_demo.py && python scripts/test_demo.py && python scripts/check_demo.py
 (cd archived_gaze && pip install -r requirements.txt && python replay.py --out rerun)
-
-# Neon page
 python neon/build.py && python neon/test.py
 ```
 
-`scripts/layout.py` and `scripts/layout_more.py` measure the text with Chrome. Their output is in `data/`, so this step can be skipped.
+Scores in `results/` come from an RTX 4000 Ada; a run on a CPU differs in the fifth decimal.
 
-The logistic regression on words gives slightly different scores in every run, because Python orders the words of a set at random. In four new runs its macro-F1 on the test pairs was .657 to .662; the stored run has .658. The files in `results/` hold the stored run.
+## Code
+
+`scripts/lookback/` holds what the scripts share:
+
+| Module | Content |
+|---|---|
+| `documents.py`, `passages.py` | documents, edits and answers; changed passages of free text |
+| `corpus.py` | loads documents, layouts and task scores |
+| `reading.py` | the simulated reader and the errors of the tracker |
+| `record.py` | gaze time per statement or paragraph since the last edit |
+| `session.py` | one session: targets, records, rankings |
+| `stats.py` | means over templates and bootstrap intervals |
+| `inputs.py` | inputs of Adaptive LookBack |
+| `classifier.py`, `qwen.py` | training and scoring of DeBERTa; Qwen |
+
+`tests/` compares 119 sessions with the output of the code before it was reorganised (commit 97539b3) and checks edge cases: no gaze, deleted sentences, a visit of exactly 200 ms, late samples, gaze beside the text.
+
+## Check of the labels
+
+`annotation/` has a sheet with 200 of the 751 free-edit pairs (all 59 "changed" and 141 drawn "same") for a person to judge without seeing the labels. `annotation/score_answers.py` gives agreement, Cohen's kappa and estimates weighted back to all pairs. Its result is not in this repository yet.
 
 ## Limits
 
