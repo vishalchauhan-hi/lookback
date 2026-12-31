@@ -211,7 +211,7 @@ def build() -> None:
         wrong = wrong_facts(text, entry["v"], domain)
         counts["docs"] += 1
         counts["docs ok"] += not wrong
-        reasons.update(f"doc {fact}" for fact in wrong)
+        reasons.update(f"doc {fact}" for fact in sorted(wrong))
         for j, edit in enumerate(entry["edits"]):
             counts["edits"] += 1
             if wrong:
@@ -221,7 +221,7 @@ def build() -> None:
             passages = changed_passages(text, edit["text"])
             if wrong_after:
                 counts["edit rejected"] += 1
-                reasons.update(f"edit {fact}" for fact in wrong_after)
+                reasons.update(f"edit {fact}" for fact in sorted(wrong_after))
                 continue
             if not passages:
                 counts["identical"] += 1

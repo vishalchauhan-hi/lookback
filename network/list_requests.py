@@ -1,7 +1,7 @@
 """Time from asking for the list to receiving it, with the classifier running on the edge computer.
 
     python network/list_requests.py link          # Linux; writes results/network_link_alone.json
-    python network/list_requests.py classifier    # also needs a GPU; writes results/network_requests.json
+    python network/list_requests.py classifier    # also needs a GPU; writes results/network_requests_new.json
 
 link: 40 links side by side, where the edge answers at once with the known list. classifier: the complete
 request with each model, one after the other. Every single time is stored. Lost packets are independent.
@@ -19,6 +19,7 @@ import time
 
 import numpy as np
 
+from analyse import quantiles
 from link import Link
 from lookback.corpus import Corpus, load_corpus, load_json, load_jsonl, save_json
 from lookback.reading import Settings
@@ -148,11 +149,6 @@ def links_alone(corpus: Corpus, sessions: list, threshold: float) -> list[dict]:
     return rows
 
 
-def quantiles(values: list[float]) -> dict[str, float]:
-    chosen = np.quantile(values, (0.5, 0.95, 0.99))
-    return dict(zip(("median", "p95", "p99"), map(float, chosen), strict=True))
-
-
 def rounded(values: list[float]) -> list[float]:
     return [round(v, 2) for v in values]
 
@@ -207,7 +203,7 @@ def main() -> None:
     import torch
 
     results["gpu"] = torch.cuda.get_device_name(0)
-    save_json("results/network_requests.json", results, indent=1)
+    save_json("results/network_requests_new.json", results, indent=1)
 
 
 if __name__ == "__main__":

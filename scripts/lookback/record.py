@@ -49,27 +49,27 @@ def by_version(corpus: Corpus, doc_id: str, gaze: Gaze) -> list[tuple[Page, np.n
 
 def statement_seconds(corpus: Corpus, doc_id: str, gaze: Gaze, since: np.ndarray) -> np.ndarray:
     """Seconds of gaze per statement after `since`; a sample goes to the nearest one within a line."""
-    seconds = np.zeros(len(since))
+    samples = np.zeros(len(since))  # whole samples are added, so ten of them are exactly 0.2 s
     for page, chosen in by_version(corpus, doc_id, gaze):
         gap = distance(gaze.x[chosen], gaze.y[chosen], page.lines)
         nearest = page.owner[gap.argmin(1)]
         counted = (gap.min(1) <= LINE_PX) & (gaze.t[chosen] >= since[nearest])
-        seconds += np.bincount(nearest[counted], minlength=len(since)) / SAMPLE_HZ
-    return seconds
+        samples += np.bincount(nearest[counted], minlength=len(since))
+    return samples / SAMPLE_HZ
 
 
 def paragraph_seconds(corpus: Corpus, doc_id: str, gaze: Gaze, since: dict[int, float]) -> np.ndarray:
     """Seconds of gaze on the paragraph of each statement after the last edit anywhere in it."""
     paragraph_of = np.array(corpus.docs[doc_id]["par"])
-    seconds = np.zeros(len(paragraph_of))
+    samples = np.zeros(len(paragraph_of))
     for page, chosen in by_version(corpus, doc_id, gaze):
         gap = distance(gaze.x[chosen], gaze.y[chosen], page.paragraphs)
         nearest = page.paragraph_ids[gap.argmin(1)]
         close = gap.min(1) <= LINE_PX
         for p in page.paragraph_ids:
             counted = (nearest == p) & close & (gaze.t[chosen] >= since[p])
-            seconds[paragraph_of == p] += counted.sum() / SAMPLE_HZ
-    return seconds
+            samples[paragraph_of == p] += counted.sum()
+    return samples / SAMPLE_HZ
 
 
 def expected_seconds(

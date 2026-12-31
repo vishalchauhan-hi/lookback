@@ -17,13 +17,14 @@ from sklearn.linear_model import LogisticRegression
 from adaptive_sim import CONDITIONS
 from lookback.corpus import MODELS, ROOT, SEEDS, load_json, save_json
 from lookback.inputs import NAMES, transform
+from lookback.record import VISIT_S
 from lookback.session import LATEST
 from lookback.stats import resamples
 
 MODEL_FILE = ROOT / "models/adaptive.pkl"
 THRESHOLDS = [load_json("results/replay.json")["thr"][model] for model in MODELS]
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-VISIT_S = 0.2
+
 UNVISITED_FIRST = 10  # added to the score (at most 1) of statements without a visit
 SLOTS = 2
 TUNING = ("0.5", "2")  # gaze offsets of the development sessions on which every policy is tuned
@@ -322,7 +323,7 @@ def calibration_error(probability: np.ndarray, target: np.ndarray, bins: int = 1
     return float(error)
 
 
-def quantiles(values: np.ndarray) -> list[float]:
+def interval_95(values: np.ndarray) -> list[float]:
     return [float(v) for v in np.quantile(values, [0.025, 0.975])]
 
 
@@ -353,14 +354,14 @@ def evaluate(models: dict, data: Data, draws: np.ndarray) -> dict:
 
     def difference(name: str, k: str) -> dict:
         mean = float(np.mean(seeds[name][k]) - np.mean(seeds["LookBack"][k]))
-        return {"mean": mean, "ci": quantiles(sampled[name][k] - sampled["LookBack"][k])}
+        return {"mean": mean, "ci": interval_95(sampled[name][k] - sampled["LookBack"][k])}
 
     return {
         "sessions": int(data["S"]),
         "with_target": int((data["nt"] > 0).sum()),
         "policy": {
             name: {
-                k: {"mean": float(np.mean(v)), "seeds": v, "ci": quantiles(sampled[name][k])}
+                k: {"mean": float(np.mean(v)), "seeds": v, "ci": interval_95(sampled[name][k])}
                 for k, v in values.items()
             }
             for name, values in seeds.items()

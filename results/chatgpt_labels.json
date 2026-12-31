@@ -1,5 +1,5 @@
 {
- "person": {
+ "answers": {
   "pairs": 200,
   "unclear": [
    "x36-y",
@@ -17,7 +17,7 @@
     59
    ]
   },
-  "confusion_rows_first_label_columns_person_same_changed": [
+  "confusion_rows_first_label_columns_answers_same_changed": [
    [
     141,
     0
@@ -43,7 +43,7 @@
     1.0
    ]
   },
-  "models_against_person_weighted": {
+  "models_against_answers_weighted": {
    "main_17": {
     "precision": 0.8828905060077847,
     "recall": 0.6727272727272727,

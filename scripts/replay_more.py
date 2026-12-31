@@ -12,6 +12,7 @@ import numpy as np
 
 from lookback.corpus import MODELS, SAMPLE_HZ, Corpus, load_corpus, load_json, save_json
 from lookback.reading import Settings
+from lookback.record import VISIT_S
 from lookback.session import Session, Workers, simulate
 from lookback.stats import interval, mean_and_interval, template_means
 
@@ -38,7 +39,7 @@ LAYOUTS = ("w360", "orig", "w900", "one", "two")
 def phrase_seconds(session: Session) -> np.ndarray:
     """True gaze on the changed words themselves, after the last edit of their statement."""
     gaze, changed_at = session.true_gaze, session.history.statement
-    seconds = np.zeros(len(changed_at))
+    samples = np.zeros(len(changed_at))
     layouts = session.corpus.changed_phrases[session.doc_id]
     for version in np.unique(gaze.version):
         x, y, t = (a[gaze.version == version] for a in (gaze.x, gaze.y, gaze.t))
@@ -49,8 +50,8 @@ def phrase_seconds(session: Session) -> np.ndarray:
             for left, top, width, height in phrase[0]:
                 across = (x >= left - PHRASE_MARGIN_PX) & (x <= left + width + PHRASE_MARGIN_PX)
                 inside |= across & (y >= top) & (y < top + height)
-            seconds[statement] += (inside & (t >= changed_at[statement])).sum() / SAMPLE_HZ
-    return seconds
+            samples[statement] += (inside & (t >= changed_at[statement])).sum()
+    return samples / SAMPLE_HZ
 
 
 def targets_by_definition(session: Session, definitions: tuple[str, ...]) -> dict[str, list[int]]:
@@ -59,7 +60,7 @@ def targets_by_definition(session: Session, definitions: tuple[str, ...]) -> dic
     for name in definitions:
         if name == "phrase":
             seconds = phrase_seconds(session)
-            targets[name] = [i for i in session.needed if seconds[i] < 0.2]
+            targets[name] = [i for i in session.needed if seconds[i] < VISIT_S]
         else:
             targets[name] = session.targets(VISIT_OF_TARGET[name])
     return targets

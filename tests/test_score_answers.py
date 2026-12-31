@@ -26,7 +26,7 @@ def test_rare_stratum_is_weighted_back():
     assert report["sample"]["agreement"] == pytest.approx(8 / 9)
     assert report["weighted_to_all_pairs"]["agreement"] == pytest.approx(20 / 24)
     # the pair stands for four pairs, so the model misses 4 of 8 changes
-    assert report["models_against_person_weighted"]["first"]["recall"] == pytest.approx(0.5)
+    assert report["models_against_answers_weighted"]["first"]["recall"] == pytest.approx(0.5)
     assert [d["id"] for d in report["differences"]] == ["p8"]
 
 

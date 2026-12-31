@@ -5,7 +5,7 @@ import pytest
 
 from lookback.corpus import Corpus
 from lookback.reading import Gaze, Recording, Settings
-from lookback.record import EditHistory, paragraph_seconds, statement_seconds
+from lookback.record import VISIT_S, EditHistory, paragraph_seconds, statement_seconds
 from lookback.session import Session
 
 EDIT_TIMES = np.arange(10, 101, 10) * 0.8  # 8, 16, ... 80 s
@@ -62,6 +62,13 @@ def test_gaze_after_the_edit_counts(small):
 @pytest.mark.parametrize("samples, visited", [(9, False), (10, True)])
 def test_visit_needs_exactly_200_ms(small, samples, visited):
     assert (0 not in session(small, look(0, 20, samples)).targets()) == visited
+
+
+def test_ten_samples_are_a_visit_across_an_edit_elsewhere(small):
+    """One sample before the edit at 16 s and nine after it; 1/50 + 9/50 is just below 0.2 as a float."""
+    seen = session(small, look(1, 16 - 1 / 50, 10))
+    assert len(np.unique(seen.true_gaze.version)) == 2
+    assert seen.by_statement[1] == seen.by_paragraph[1] == VISIT_S
 
 
 def test_paragraph_record_mixes_neighbours(small):

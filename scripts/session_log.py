@@ -10,6 +10,7 @@ import json
 
 from lookback.corpus import MODELS, ROOT, Corpus, load_corpus, load_json
 from lookback.reading import Settings
+from lookback.record import VISIT_S
 from lookback.session import Session, Workers, simulate
 
 SCORERS = (*MODELS, "rules")
@@ -22,7 +23,7 @@ def rank_everything(session: Session, thresholds: dict[str, float], tau: float) 
     seen = session.by_statement
     ranked = {
         "Recency": session.rank(items, lambda i: latest[i]),
-        "Gaze only": session.rank(items, lambda i: (seen[i] < 0.2, latest[i])),
+        "Gaze only": session.rank(items, lambda i: (seen[i] < VISIT_S, latest[i])),
     }
     records = {name: session.records[name] for name in ("LookBack", "Paragraph", "Position")}
     expected = session.expected()
@@ -33,7 +34,7 @@ def rank_everything(session: Session, thresholds: dict[str, float], tau: float) 
         ranked[f"No gaze/{scorer}"] = by_task
         for name, seconds in records.items():
             ranked[f"{name}/{scorer}"] = session.rank_unvisited_first(scores, relevant, seconds)
-            ranked[f"{name}, visited hidden/{scorer}"] = [i for i in by_task if seconds[i] < 0.2]
+            ranked[f"{name}, visited hidden/{scorer}"] = [i for i in by_task if seconds[i] < VISIT_S]
         ranked[f"Error-aware/{scorer}"] = session.rank_error_aware(scores, relevant, expected, tau)
     return ranked
 

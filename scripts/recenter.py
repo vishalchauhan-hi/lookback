@@ -20,12 +20,12 @@ from adaptive import (
     cut,
     fill_slots,
     fixed_policy,
+    interval_95,
     load,
     load_models,
     measures,
     network_probability,
     per_template,
-    quantiles,
     recall_of_lookback,
     tune,
 )
@@ -122,7 +122,11 @@ def evaluate(models: dict, data: Data, tuned: list, stored: dict | None, draws: 
     def difference(a: str, b: str) -> dict:
         gaps = {k: seeds[a][k] - seeds[b][k] for k in MEASURES}
         return {
-            k: {"mean": float(g.mean()), "ci": quantiles(sampled[a][k] - sampled[b][k]), "seeds": g.tolist()}
+            k: {
+                "mean": float(g.mean()),
+                "ci": interval_95(sampled[a][k] - sampled[b][k]),
+                "seeds": g.tolist(),
+            }
             for k, g in gaps.items()
         }
 
@@ -134,7 +138,7 @@ def evaluate(models: dict, data: Data, tuned: list, stored: dict | None, draws: 
         "vertical_error_left": [float(v) for v in np.quantile(error_left, [0.5, 0.9])],
         "policy": {
             name: {
-                k: {"mean": float(v.mean()), "seeds": v.tolist(), "ci": quantiles(sampled[name][k])}
+                k: {"mean": float(v.mean()), "seeds": v.tolist(), "ci": interval_95(sampled[name][k])}
                 for k, v in values.items()
             }
             for name, values in seeds.items()

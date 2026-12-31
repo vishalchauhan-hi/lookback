@@ -22,7 +22,7 @@ The controls are explained in [`demo/README.md`](demo/README.md).
 
 ![Results](docs/results.png)
 
-In 10,000 simulated sessions with two review slots, LookBack finds 92.9 % of the relevant edits without a look since the edit. Gaze stored per paragraph finds 89.8 %, and no gaze 86.3 %. When gaze is off by two text lines, the lead over paragraphs is only 0.9 points. With one slot the lead is 11.8 points, with three 0.3; with one slot and gaze off by two lines it is 2.9 (all exploratory, `results/slots_by_offset.json`). Gaze is worth most when few edits can be shown. A third of the relevant unseen edits are deleted sentences, which nobody can look at; on those LookBack has no lead (two slots) or is 4.3 points behind paragraphs (one slot). The sessions are simulated and do not show what readers would notice.
+In 10,000 simulated sessions with two review slots, LookBack finds 92.9 % of the relevant edits without a look since the edit. Gaze stored per paragraph finds 89.8 %, and no gaze 86.3 %. When gaze is off by two text lines, the lead over paragraphs is only 0.9 points. With one slot the lead is 11.8 points, with three 0.3; with one slot and gaze off by two lines it is 3.0 (all exploratory, `results/slots_by_offset.json`). Gaze is worth most when few edits can be shown. A third of the relevant unseen edits are deleted sentences, which nobody can look at; on those LookBack has no lead (two slots) or is 4.3 points behind paragraphs (one slot). The sessions are simulated and do not show what readers would notice.
 
 On text written and edited by a language model, the classifier finds about two thirds of the changed answers. Simple rules do as well as long as values keep a common format.
 
@@ -111,7 +111,7 @@ The table comes from the first run (`network_requests.json`), whose request held
 | `checkpoints/` | weights of Adaptive LookBack and logistic regression, cutoffs, checksums of the classifiers |
 | `archived_gaze/` | the test on archived gaze: code, fold weights, results, list of source files (no source gaze or texts) |
 | `network/` | glasses and edge computer as two programs over an emulated link |
-| `annotation/` | sheet and scoring for a check of the labels by a person |
+| `annotation/` | sheet and scoring for a check of the labels; the stored answers come from ChatGPT |
 | `tests/` | automatic tests |
 | `neon/` | the experiment page for Neon glasses, the analysis and the tests |
 | `logs/` | logs of the training runs |
@@ -148,7 +148,7 @@ pip install -r requirements.txt
 pytest                                  # about 5 seconds, no GPU
 ```
 
-**Main results from the stored data** (CPU, under a minute each on an 8-core laptop):
+**Main results from the stored data** (CPU, one to two minutes for `replay_more.py`, less for the others):
 
 ```bash
 python scripts/replay.py                # main experiment: thresholds, 10,000 sessions, sweeps
@@ -198,6 +198,7 @@ python scripts/adaptive_sim.py train dev && python scripts/adaptive.py fit
 python scripts/adaptive_sim.py test fresh
 python scripts/adaptive.py test test && python scripts/adaptive.py test fresh
 python scripts/adaptive_compare.py && python scripts/adaptive_table.py
+python scripts/adaptive_cost.py         # size and computing time of the filter
 python scripts/recenter_sim.py dev test fresh
 python scripts/recenter.py dev && python scripts/recenter.py test && python scripts/recenter.py fresh
 ```
@@ -205,10 +206,11 @@ python scripts/recenter.py dev && python scripts/recenter.py test && python scri
 **Network** (Linux; see [`network/README.md`](network/README.md)), **browser page**, **archived gaze** and **Neon page**:
 
 ```bash
-python network/sessions.py && python network/analyse.py         # 15 minutes, in real time
+export PYTHONPATH=scripts              # needed by the programs in network/
+python network/sessions.py && python network/analyse.py         # about 13 minutes, in real time
 python network/bandwidth.py && python network/list_requests.py link
-python network/list_requests.py classifier                       # needs a GPU
-python scripts/build_demo.py && python scripts/test_demo.py && python scripts/check_demo.py
+python network/list_requests.py classifier                       # GPU; writes network_requests_new.json
+python scripts/adaptive_export.py && python scripts/build_demo.py && python scripts/test_demo.py && python scripts/check_demo.py
 (cd archived_gaze && pip install -r requirements.txt && python replay.py --out rerun)
 python neon/build.py && python neon/test.py
 ```
@@ -234,11 +236,11 @@ Scores in `results/` come from an RTX 4000 Ada; a run on a CPU differs in the fi
 
 ## Check of the labels
 
-`annotation/` has a sheet with 200 of the 751 free-edit pairs (all 59 "changed" and 141 drawn "same") for a person to judge without seeing the labels. `annotation/score_answers.py` gives agreement, Cohen's kappa and estimates weighted back to all pairs. We labelled them by hand: four were unclear, the other 196 match the labels (`annotation/answers_first_author.csv`, `results/human_labels.json`). No independent annotator was involved.
+`annotation/` has a sheet with 200 of the 751 free-edit pairs (all 59 "changed" and 141 drawn "same") for a person to judge without seeing the labels. `annotation/score_answers.py` gives agreement, Cohen's kappa and estimates weighted back to all pairs. The repository has no answers documented as made by a person. The stored ones were exported from ChatGPT: it called four pairs unclear, the other 196 match the labels (`annotation/answers_chatgpt.csv`, `results/chatgpt_labels.json`). This is agreement between two AI systems, not human validation.
 
 ## Limits
 
-One simulated reader with simple habits, the same in training and test. Short generated documents on one screen, none from a company. One language model wrote all AI text. The labels of the 94 free edits come from two sessions of the same language model; we checked 200 of the 751 pairs by hand, without an independent annotator. The equipment check of the glasses has one wearer, the first author, and 18 tasks.
+One simulated reader with simple habits, the same in training and test. Short generated documents on one screen, none from a company. One language model wrote all AI text. The labels of the 94 free edits come from two sessions of the same language model; ChatGPT checked 200 of the 751 pairs, and there is no human validation. The equipment check of the glasses has one wearer, the first author, and 18 tasks.
 
 ## Licence
 

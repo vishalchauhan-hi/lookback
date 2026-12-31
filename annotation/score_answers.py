@@ -1,4 +1,4 @@
-"""Compare a person's answers with the first labels, and score the models against them.
+"""Compare a second set of answers with the first labels, and score the models against them.
 
 The sample is stratified: every "changed" pair was drawn, but only some of the
 "same" pairs. Sample figures therefore say nothing about all 751 pairs until each
@@ -81,35 +81,35 @@ def compare(answers: dict[str, str], pairs: dict[str, dict], scores: dict[str, d
     """Everything that is reported about one annotator."""
     clear = [i for i in answers if answers[i] != "unclear"]
     first = np.array([pairs[i]["label"] for i in clear])
-    person = np.array([int(answers[i] == "changed") for i in clear])
+    given = np.array([int(answers[i] == "changed") for i in clear])
     drawn = np.bincount([pairs[i]["label"] for i in answers], minlength=2)
     total = np.bincount([p["label"] for p in pairs.values()], minlength=2)
     weight = (total / np.maximum(drawn, 1))[first]
     ones = np.ones(len(clear))
-    sample_table, full_table = confusion(first, person, ones), confusion(first, person, weight)
+    sample_table, full_table = confusion(first, given, ones), confusion(first, given, weight)
     report = {
         "pairs": len(answers),
         "unclear": [i for i in answers if answers[i] == "unclear"],
         "drawn_of_total": {"same": [int(drawn[0]), int(total[0])], "changed": [int(drawn[1]), int(total[1])]},
-        "confusion_rows_first_label_columns_person_same_changed": sample_table.astype(int).tolist(),
+        "confusion_rows_first_label_columns_answers_same_changed": sample_table.astype(int).tolist(),
         "sample": {"agreement": agreement(sample_table), "kappa": cohen_kappa(sample_table)},
         "weighted_to_all_pairs": {
             "agreement": agreement(full_table),
             "agreement_ci": stratified_interval(
-                lambda i: agreement(confusion(first[i], person[i], weight[i])), first
+                lambda i: agreement(confusion(first[i], given[i], weight[i])), first
             ),
             "kappa": cohen_kappa(full_table),
             "kappa_ci": stratified_interval(
-                lambda i: cohen_kappa(confusion(first[i], person[i], weight[i])), first
+                lambda i: cohen_kappa(confusion(first[i], given[i], weight[i])), first
             ),
         },
-        "models_against_person_weighted": {},
+        "models_against_answers_weighted": {},
         "differences": [
             {
                 "id": i,
                 "question": pairs[i]["question"],
                 "first": ANSWERS[1 - pairs[i]["label"]],
-                "person": answers[i],
+                "second": answers[i],
             }
             for i in clear
             if pairs[i]["label"] != int(answers[i] == "changed")
@@ -117,15 +117,15 @@ def compare(answers: dict[str, str], pairs: dict[str, dict], scores: dict[str, d
     }
     for name, model in scores.items():
         predicted = np.array([int(model[i] > 0.5) for i in clear])
-        report["models_against_person_weighted"][name] = detection_scores(person, predicted, weight)
+        report["models_against_answers_weighted"][name] = detection_scores(given, predicted, weight)
     return report
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("answers", type=Path)
-    parser.add_argument("--second", type=Path, help="answers of a second person")
-    parser.add_argument("--output", type=Path, default=ROOT / "results" / "human_labels.json")
+    parser.add_argument("--second", type=Path, help="another file of answers")
+    parser.add_argument("--output", type=Path, default=ROOT / "results" / "recheck.json")
     args = parser.parse_args()
     sample = json.loads(SAMPLE.read_text())
     pairs = {p["id"]: p for p in read_pairs()}
@@ -133,15 +133,15 @@ def main() -> None:
     scores = {name: stored[name] for name in MODELS}
     scores["rules"] = json.loads((ROOT / "results" / "ext_base.json").read_text())["rules"]
     answers = read_answers(args.answers, sample)
-    report = {"person": compare(answers, pairs, scores)}
+    report = {"answers": compare(answers, pairs, scores)}
     if args.second:
         other = read_answers(args.second, sample)
-        report["second_person"] = compare(other, pairs, scores)
+        report["second_answers"] = compare(other, pairs, scores)
         both = [i for i in sample if "unclear" not in (answers[i], other[i])]
         table = confusion(
             *(np.array([int(a[i] == "changed") for i in both]) for a in (answers, other)), np.ones(len(both))
         )
-        report["between_persons"] = {
+        report["between_answer_files"] = {
             "pairs": len(both),
             "table": table.astype(int).tolist(),
             "agreement": agreement(table),

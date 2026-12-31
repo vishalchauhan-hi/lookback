@@ -146,9 +146,8 @@ class Recording:
     """What the tracker delivers, and the constant error it had (dx, dy in lines; no system sees this)."""
 
     gaze: Gaze
-    arrival: (
-        np.ndarray | None
-    )  # arrival time of each sample; not modelled together with looks beside the text
+    # arrival time of each sample; not modelled together with looks beside the text
+    arrival: np.ndarray | None
     true_offset: tuple[float, float]
 
 

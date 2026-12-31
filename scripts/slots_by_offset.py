@@ -59,6 +59,22 @@ def only(rows: list[dict], deleted: dict[str, set[int]], wanted: bool) -> list[d
     return [r for r in chosen if r["targets"]]
 
 
+def missed_deletions(rows: list[dict], deleted: dict[str, set[int]]) -> dict:
+    """One slot: how often only Paragraph shows a deleted target, and what LookBack shows instead."""
+    only_paragraph = another_target = 0
+    for row in rows:
+        gone = set(row["targets"]) & deleted[row["doc"]]
+        for run in MODELS:
+            ours, theirs = (set(row["ranked"][f"{p}/{run}"][:1]) for p in ("LookBack", "Paragraph"))
+            if theirs & gone and not ours & gone:
+                only_paragraph += 1
+                another_target += bool(ours & set(row["targets"]))
+    return {
+        "only Paragraph shows a deleted target": only_paragraph,
+        "LookBack shows another target": another_target,
+    }
+
+
 def main() -> None:
     documents = load_corpus().docs
     deleted = {name: {i for i, t in enumerate(d["texts"][-1]) if not t} for name, d in documents.items()}
@@ -67,6 +83,7 @@ def main() -> None:
     results = {}
     for offset in sorted({r["offset"] for r in rows}):
         chosen = [r for r in rows if r["offset"] == offset and r["targets"]]
+        results[f"offset {offset:g}, 1 slot, deleted targets missed"] = missed_deletions(chosen, deleted)
         for slots in SLOTS:
             name = f"offset {offset:g}, {slots} slot{'s' if slots > 1 else ''}"
             results[name] = compare(chosen, slots)
@@ -74,6 +91,9 @@ def main() -> None:
             results[f"{name}, deleted"] = compare(only(chosen, deleted, True), slots)
     save_json("results/slots_by_offset.json", results, indent=1)
     for name, row in results.items():
+        if "recall" not in row:
+            print(name, row)
+            continue
         lead = [round(100 * v, 2) for v in row["LookBack - Paragraph"]["mean_and_interval"]]
         print(name, {p: round(100 * v, 2) for p, v in row["recall"].items()}, "lead over paragraph", lead)
 

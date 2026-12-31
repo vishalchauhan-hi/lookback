@@ -10,7 +10,7 @@ import csv
 
 import numpy as np
 
-from adaptive import all_policies, load, load_models, measures, per_template, quantiles
+from adaptive import all_policies, interval_95, load, load_models, measures, per_template
 from lookback.corpus import ROOT, SEEDS, load_json, save_json
 from lookback.stats import resamples
 
@@ -52,7 +52,7 @@ def main() -> None:
                 gap = seeds[a][k] - seeds[b][k]
                 templates = np.mean([by_template(c, k) for c in counts[a]], 0)
                 templates = templates - np.mean([by_template(c, k) for c in counts[b]], 0)
-                interval = quantiles(sampled[a][k] - sampled[b][k])
+                interval = interval_95(sampled[a][k] - sampled[b][k])
                 differences[f"{a} - {b}"][k] = {
                     "mean": float(gap.mean()), "ci": interval,
                     "seeds": gap.tolist(), "templates": templates.tolist(),
@@ -64,7 +64,9 @@ def main() -> None:
             "sessions": int(data["S"]),
             "with_target": int((data["nt"] > 0).sum()),
             "value": {
-                n: {k: {"mean": float(seeds[n][k].mean()), "ci": quantiles(sampled[n][k])} for k in MEASURES}
+                n: {
+                    k: {"mean": float(seeds[n][k].mean()), "ci": interval_95(sampled[n][k])} for k in MEASURES
+                }
                 for n in POLICIES
             },
             "diff": differences,

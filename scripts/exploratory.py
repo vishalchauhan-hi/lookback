@@ -1,6 +1,7 @@
 """Exploratory checks added on 2026-12-31, with the main results known. Nothing was tuned on test sessions.
 
 delay: how much is lost if gaze is matched to the text by its arrival instead of its capture time?
+    All samples are used, also those that arrive after the review at 90 s; this isolates the matching error.
 paragraph: is the paragraph baseline weak only because it uses the visit time of LookBack? It gets its
 own visit time, chosen on development documents, for the whole paragraph or per sentence in it.
 
