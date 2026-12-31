@@ -44,8 +44,8 @@ In the 3,846 sessions without such an edit, every method that uses the task scor
 
 Two ways to avoid lists when nothing needs a look:
 
-- **Adaptive LookBack** is a small network (5,633 weights) that decides which changed sentences to show, and may show none. It was trained on 50,000 other simulated sessions and never gets the true gaze, the size of the gaze error or the labels.
-- **Recentering** needs no training. It shifts the gaze so that the middle of its vertical range lies on the middle of the text, then hides every sentence with 0.2 s of gaze since its last edit.
+- Adaptive LookBack is a small network (5,633 weights) that decides which changed sentences to show, and may show none. It was trained on 50,000 other simulated sessions and never gets the true gaze, the size of the gaze error or the labels.
+- Recentering needs no training. It shifts the gaze so that the middle of its vertical range lies on the middle of the text, then hides every sentence with 0.2 s of gaze since its last edit.
 
 Final test on ten new templates, 10,000 sessions. Each cell gives recall / unnecessary lists in %.
 
@@ -148,7 +148,7 @@ pip install -r requirements.txt
 pytest                                  # about 5 seconds, no GPU
 ```
 
-**Main results from the stored data** (CPU, one to two minutes for `replay_more.py`, less for the others):
+These commands calculate the main results from the stored data. They need only a CPU. `replay_more.py` takes one to two minutes, the others less.
 
 ```bash
 python scripts/replay.py                # main experiment: thresholds, 10,000 sessions, sweeps
@@ -165,7 +165,7 @@ python scripts/release_tables.py        # results/predictions.csv and data/split
 python scripts/loss_curves.py           # loss table and picture
 ```
 
-**Data** (output is in `data/`; the layouts need Chrome, set `CHROME` to its path if it is not found):
+These commands make the data and write to `data/`. The layouts need Chrome. If it is not found, set `CHROME` to its path.
 
 ```bash
 python scripts/build.py                 # documents and pairs
@@ -176,7 +176,7 @@ python scripts/external.py              # free edits by Qwen2.5-7B (GPU); extern
 python scripts/known.py gen && python scripts/known.py build    # texts with known answers (gen: GPU)
 ```
 
-**Models** (GPU):
+Training and scoring the models need a GPU.
 
 ```bash
 python scripts/train.py 17              # also 29 and 43; --size base or large, --no-question
@@ -188,7 +188,7 @@ python scripts/cost.py                  # input length, time and memory
 python scripts/long_input.py && python scripts/split_score.py   # longer input; each passage scored alone
 ```
 
-**Adaptive LookBack and recentering**:
+These commands repeat the tests of Adaptive LookBack and recentering.
 
 ```bash
 python scripts/adaptive_docs.py         # new templates, and layouts for training documents (Chrome)
@@ -203,7 +203,7 @@ python scripts/recenter_sim.py dev test fresh
 python scripts/recenter.py dev && python scripts/recenter.py test && python scripts/recenter.py fresh
 ```
 
-**Network** (Linux; see [`network/README.md`](network/README.md)), **browser page**, **archived gaze** and **Neon page**:
+The last block covers the network (Linux only, see [`network/README.md`](network/README.md)), the browser page, the archived gaze and the Neon page.
 
 ```bash
 export PYTHONPATH=scripts              # needed by the programs in network/
@@ -240,7 +240,7 @@ Scores in `results/` come from an RTX 4000 Ada; a run on a CPU differs in the fi
 
 ## Limits
 
-One simulated reader with simple habits, the same in training and test. Short generated documents on one screen, none from a company. One language model wrote all AI text. The labels of the 94 free edits come from two sessions of the same language model; ChatGPT checked 200 of the 751 pairs, and there is no human validation. The equipment check of the glasses has one wearer, the first author, and 18 tasks.
+The reader is a program with simple habits, and these are the same in training and test. The documents are short and generated, fit on one screen, and do not come from a company. One language model wrote all AI text. The labels of the 94 free edits come from two sessions of the same language model; ChatGPT checked 200 of the 751 pairs, and there is no human validation. The equipment check of the glasses has one wearer, the first author, and 18 tasks.
 
 ## Licence
 

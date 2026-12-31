@@ -1,10 +1,10 @@
-# LookBack | Archived gaze replay
+# Archived gaze
 
-This is a separate exploratory line classifier. It tests recovery of a dwell label after adding measurement error. The original LookBack task classifier, adaptive weights, ranking and interface are outside this experiment. No new participants were recruited.
+This separate, exploratory test asks whether a method can still tell which lines were read after we add gaze error to recordings of real readers. It uses public data, and nobody was recruited for it. The classifier, the ranking and the filter of the main experiment are not used here.
 
 ## Reproduce
 
-Use Python 3.12 in the extracted directory. The first run downloads the public source CSVs from the pinned GitHub revision. Internet is needed only to fill the cache. The result tables and trained fold weights are already included.
+Use Python 3.12 in this folder. The first run downloads the public source files from a fixed GitHub revision; later runs need no internet connection. The result tables and trained weights are already included.
 
 ```bash
 python3 -m venv .venv
@@ -38,4 +38,4 @@ This is a convenience subset. For each of 8 user sets, take session 1, ascending
 - results/results.csv contains pooled counts and percentages. folds.csv breaks down the eight held-out groups. timing.csv stratifies by artificial edit fraction. cutoffs.csv contains development thresholds.
 - results/fold_1.npz through fold_8.npz contain MLP weights and biases for each seed, feature order, standardization parameters, cutoff and split IDs. Use numpy.load with allow_pickle=False. See the reconstruction check in replay.py. They are research checkpoints for this replay only.
 
-The recentering comparison is exploratory and was added after inspection. At two lines the new MLP achieved 89.68% recall and 18.08% false flags. Recentering yielded 90.75% and 1.19%. At half a line the MLP reached 87.71% and 33.62%, versus 90.75% and 1.19% after recentering. These results describe a line-level proxy. They cannot establish edit awareness, reading comprehension, user preference or the effectiveness of two-slot ranking. Do not merge them into the original results table.
+The recentering comparison is exploratory and was added after inspection. At two lines the new MLP achieved 89.68% recall and 18.08% false flags. Recentering yielded 90.75% and 1.19%. At half a line the MLP reached 87.71% and 33.62%, versus 90.75% and 1.19% after recentering. These results are about lines, not about people. They do not show that a reader noticed or understood an edit, and they cannot be compared with the main results.
