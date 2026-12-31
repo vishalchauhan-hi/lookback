@@ -33,6 +33,56 @@
    0.0919359545287825
   ]
  },
+ "offset 0.5, 1 slot, in the text": {
+  "recall": {
+   "LookBack": 0.7688501012554745,
+   "Paragraph": 0.5965611140847822,
+   "No gaze": 0.5765315482721572,
+   "Deleted, then latest": 0.5485569289590454,
+   "Latest": 0.6717478000051281,
+   "Deleted, then LookBack": 0.6306979012264835
+  },
+  "LookBack - Deleted, then latest": [
+   0.22029317229642906,
+   0.20048598516880506,
+   0.23716083301674304
+  ],
+  "LookBack - Latest": [
+   0.09710230125034627,
+   0.07364939872597483,
+   0.11937904851630732
+  ],
+  "Deleted, then LookBack - Deleted, then latest": [
+   0.08214097226743808,
+   0.07190697183729008,
+   0.09322023094678672
+  ]
+ },
+ "offset 0.5, 1 slot, deleted": {
+  "recall": {
+   "LookBack": 0.7595505063894264,
+   "Paragraph": 0.8022822429026364,
+   "No gaze": 0.4685230509797842,
+   "Deleted, then latest": 0.9386752013641485,
+   "Latest": 0.4123612778355866,
+   "Deleted, then LookBack": 0.9627136629026101
+  },
+  "LookBack - Deleted, then latest": [
+   -0.17912469497472225,
+   -0.2258332688185231,
+   -0.1226477209716007
+  ],
+  "LookBack - Latest": [
+   0.34718922855383966,
+   0.2828093055677838,
+   0.4105348838766539
+  ],
+  "Deleted, then LookBack - Deleted, then latest": [
+   0.024038461538461533,
+   0.0,
+   0.06848290598290599
+  ]
+ },
  "offset 0.5, 2 slots": {
   "recall": {
    "LookBack": 0.9291195129426882,
@@ -56,6 +106,56 @@
    0.023564753555223653,
    0.018382591890235386,
    0.029197008710732865
+  ]
+ },
+ "offset 0.5, 2 slots, in the text": {
+  "recall": {
+   "LookBack": 0.9054152594608574,
+   "Paragraph": 0.8570726788062327,
+   "No gaze": 0.8490922066347996,
+   "Deleted, then latest": 0.8376759414897361,
+   "Latest": 0.8696851345151867,
+   "Deleted, then LookBack": 0.8857675630441403
+  },
+  "LookBack - Deleted, then latest": [
+   0.06773931797112123,
+   0.05178201097248544,
+   0.08305919841590782
+  ],
+  "LookBack - Latest": [
+   0.03573012494567091,
+   0.021600909595093545,
+   0.05004812839572624
+  ],
+  "Deleted, then LookBack - Deleted, then latest": [
+   0.04809162155440409,
+   0.036157014686532214,
+   0.059462850384352006
+  ]
+ },
+ "offset 0.5, 2 slots, deleted": {
+  "recall": {
+   "LookBack": 0.9757876238988801,
+   "Paragraph": 0.9769151371857324,
+   "No gaze": 0.8735422993692372,
+   "Deleted, then latest": 0.998000708968451,
+   "Latest": 0.8298103711421326,
+   "Deleted, then LookBack": 0.998000708968451
+  },
+  "LookBack - Deleted, then latest": [
+   -0.022213085069570978,
+   -0.03148174916976435,
+   -0.013491755602629024
+  ],
+  "LookBack - Latest": [
+   0.14597725275674728,
+   0.10411680628715343,
+   0.18746187957776597
+  ],
+  "Deleted, then LookBack - Deleted, then latest": [
+   0.0,
+   0.0,
+   0.0
   ]
  },
  "offset 0.5, 3 slots": {
@@ -83,6 +183,56 @@
    0.004576499993474957
   ]
  },
+ "offset 0.5, 3 slots, in the text": {
+  "recall": {
+   "LookBack": 0.9225983803139708,
+   "Paragraph": 0.91770306692873,
+   "No gaze": 0.9170673990097556,
+   "Deleted, then latest": 0.9164536926025497,
+   "Latest": 0.9191408414248182,
+   "Deleted, then LookBack": 0.9222160752805029
+  },
+  "LookBack - Deleted, then latest": [
+   0.0061446877114210334,
+   0.0024869946109489067,
+   0.010709032295020912
+  ],
+  "LookBack - Latest": [
+   0.00345753888915256,
+   0.000942530476647637,
+   0.006926629791909189
+  ],
+  "Deleted, then LookBack - Deleted, then latest": [
+   0.005762382677953222,
+   0.0024483871565703806,
+   0.009891362433112224
+  ]
+ },
+ "offset 0.5, 3 slots, deleted": {
+  "recall": {
+   "LookBack": 0.997948717948718,
+   "Paragraph": 0.9976800976800977,
+   "No gaze": 0.9873436556606537,
+   "Deleted, then latest": 0.9981440781440781,
+   "Latest": 0.9708417953535873,
+   "Deleted, then LookBack": 0.9981440781440781
+  },
+  "LookBack - Deleted, then latest": [
+   -0.00019536019536019466,
+   -0.0004884004884004867,
+   0.0
+  ],
+  "LookBack - Latest": [
+   0.027106922595130707,
+   0.008903730606337961,
+   0.04799510372421709
+  ],
+  "Deleted, then LookBack - Deleted, then latest": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
  "offset 2, 1 slot": {
   "recall": {
    "LookBack": 0.6745566987177548,
@@ -106,6 +256,56 @@
    -0.022085981969030086,
    -0.03899551957913002,
    -0.005057215703146864
+  ]
+ },
+ "offset 2, 1 slot, in the text": {
+  "recall": {
+   "LookBack": 0.6099031602874149,
+   "Paragraph": 0.5493934771659124,
+   "No gaze": 0.5765315482721572,
+   "Deleted, then latest": 0.5485569289590454,
+   "Latest": 0.6717478000051281,
+   "Deleted, then LookBack": 0.514918169555184
+  },
+  "LookBack - Deleted, then latest": [
+   0.061346231328369485,
+   0.03429338302525263,
+   0.0832279334168885
+  ],
+  "LookBack - Latest": [
+   -0.0618446397177133,
+   -0.08675873020380592,
+   -0.03805059917364624
+  ],
+  "Deleted, then LookBack - Deleted, then latest": [
+   -0.03363875940386134,
+   -0.05121003067772393,
+   -0.016637540795392494
+  ]
+ },
+ "offset 2, 1 slot, deleted": {
+  "recall": {
+   "LookBack": 0.7172443012812437,
+   "Paragraph": 0.7652624008778164,
+   "No gaze": 0.4685230509797842,
+   "Deleted, then latest": 0.9386752013641485,
+   "Latest": 0.4123612778355866,
+   "Deleted, then LookBack": 0.9627136629026101
+  },
+  "LookBack - Deleted, then latest": [
+   -0.2214309000829049,
+   -0.28390340316787327,
+   -0.14792635994510586
+  ],
+  "LookBack - Latest": [
+   0.30488302344565704,
+   0.2487608230600627,
+   0.35972004630554455
+  ],
+  "Deleted, then LookBack - Deleted, then latest": [
+   0.024038461538461533,
+   0.0,
+   0.06848290598290599
   ]
  },
  "offset 2, 2 slots": {
@@ -133,6 +333,56 @@
    0.0006702344206833871
   ]
  },
+ "offset 2, 2 slots, in the text": {
+  "recall": {
+   "LookBack": 0.858830256689138,
+   "Paragraph": 0.839951188656269,
+   "No gaze": 0.8490922066347996,
+   "Deleted, then latest": 0.8376759414897361,
+   "Latest": 0.8696851345151867,
+   "Deleted, then LookBack": 0.8434675860540354
+  },
+  "LookBack - Deleted, then latest": [
+   0.021154315199401794,
+   0.00937725176522192,
+   0.03279738895981044
+  ],
+  "LookBack - Latest": [
+   -0.010854877826048522,
+   -0.02392924997801352,
+   0.0048195171514861185
+  ],
+  "Deleted, then LookBack - Deleted, then latest": [
+   0.005791644564299139,
+   -0.0033152612202225398,
+   0.016443384231318057
+  ]
+ },
+ "offset 2, 2 slots, deleted": {
+  "recall": {
+   "LookBack": 0.9656477553069658,
+   "Paragraph": 0.97346658379987,
+   "No gaze": 0.8735422993692372,
+   "Deleted, then latest": 0.998000708968451,
+   "Latest": 0.8298103711421326,
+   "Deleted, then LookBack": 0.998000708968451
+  },
+  "LookBack - Deleted, then latest": [
+   -0.032352953661485155,
+   -0.04998031128181209,
+   -0.017261347433069445
+  ],
+  "LookBack - Latest": [
+   0.1358373841648331,
+   0.09424058530480094,
+   0.1791471398571745
+  ],
+  "Deleted, then LookBack - Deleted, then latest": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
  "offset 2, 3 slots": {
   "recall": {
    "LookBack": 0.9373392549278357,
@@ -156,6 +406,56 @@
    -1.2531976041703797e-05,
    -0.0007668007894105378,
    0.0006818801503624868
+  ]
+ },
+ "offset 2, 3 slots, in the text": {
+  "recall": {
+   "LookBack": 0.9172688517308367,
+   "Paragraph": 0.9153981279075041,
+   "No gaze": 0.9170673990097556,
+   "Deleted, then latest": 0.9164536926025497,
+   "Latest": 0.9191408414248182,
+   "Deleted, then LookBack": 0.9167465854527566
+  },
+  "LookBack - Deleted, then latest": [
+   0.0008151591282869686,
+   -0.00038627308757927523,
+   0.0020848522477291166
+  ],
+  "LookBack - Latest": [
+   -0.0018719896939815052,
+   -0.003766872920639886,
+   -0.00010835116605219014
+  ],
+  "Deleted, then LookBack - Deleted, then latest": [
+   0.00029289285020673845,
+   -0.0006087293662326129,
+   0.0011932258624229876
+  ]
+ },
+ "offset 2, 3 slots, deleted": {
+  "recall": {
+   "LookBack": 0.9978449328449327,
+   "Paragraph": 0.9975702075702076,
+   "No gaze": 0.9873436556606537,
+   "Deleted, then latest": 0.9981440781440781,
+   "Latest": 0.9708417953535873,
+   "Deleted, then LookBack": 0.9981440781440781
+  },
+  "LookBack - Deleted, then latest": [
+   -0.00029914529914529806,
+   -0.0007448107448107422,
+   0.0
+  ],
+  "LookBack - Latest": [
+   0.027003137491345603,
+   0.008873609230830398,
+   0.04791813694699942
+  ],
+  "Deleted, then LookBack - Deleted, then latest": [
+   0.0,
+   0.0,
+   0.0
   ]
  }
 }

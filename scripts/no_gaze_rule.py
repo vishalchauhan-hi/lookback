@@ -3,7 +3,8 @@
 The rule keeps the edits above the ranking threshold, as every policy with task scores does, puts deleted
 sentences first and orders the rest by their latest edit. It benefits from the definition of a target: a
 needed deletion is always one. Uses the ranked lists in results/session_log.jsonl.gz, so no session is
-simulated again. Also counts the targets per session.
+simulated again. "in the text" and "deleted" give the two kinds of targets separately. Also counts the targets
+per session.
 
     python scripts/no_gaze_rule.py       # writes results/no_gaze_rule.json
 """
@@ -63,6 +64,12 @@ def compare(rows: list[dict], slots: int, deleted: dict[str, set[int]]) -> dict:
     return result
 
 
+def only(rows: list[dict], deleted: dict[str, set[int]], wanted: bool) -> list[dict]:
+    """The sessions with their deleted targets only, or with the others only."""
+    chosen = [{**r, "targets": [i for i in r["targets"] if (i in deleted[r["doc"]]) == wanted]} for r in rows]
+    return [r for r in chosen if r["targets"]]
+
+
 def main() -> None:
     documents = load_corpus().docs
     deleted = {name: {i for i, t in enumerate(d["texts"][-1]) if not t} for name, d in documents.items()}
@@ -82,6 +89,8 @@ def main() -> None:
             row = results[name] = compare(chosen, slots, deleted)
             lead = [round(100 * v, 2) for v in row[f"LookBack - {RULES[0]}"]]
             print(name, {p: round(100 * v, 2) for p, v in row["recall"].items()}, "LookBack minus rule", lead)
+            results[f"{name}, in the text"] = compare(only(chosen, deleted, False), slots, deleted)
+            results[f"{name}, deleted"] = compare(only(chosen, deleted, True), slots, deleted)
     save_json("results/no_gaze_rule.json", results, indent=1)
     print(results["sessions by number of targets"], results["share with more than two targets"])
 
