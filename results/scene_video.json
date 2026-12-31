@@ -1,0 +1,21 @@
+{
+ "note": "Scene videos of the Neon check, as exported from Pupil Cloud. The files are not published.",
+ "recordings": [
+  {
+   "seconds": 213.362,
+   "bytes": 108114050,
+   "mbit_per_s": 4.05
+  },
+  {
+   "seconds": 210.553,
+   "bytes": 106567773,
+   "mbit_per_s": 4.05
+  },
+  {
+   "seconds": 215.168,
+   "bytes": 109260910,
+   "mbit_per_s": 4.06
+  }
+ ],
+ "mean_mbit_per_s": 4.06
+}

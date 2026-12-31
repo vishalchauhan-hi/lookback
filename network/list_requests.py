@@ -1,10 +1,11 @@
 """Time from asking for the list to receiving it, with the classifier running on the edge computer.
 
-    python network/list_requests.py [requests per condition]    # Linux with a GPU; results/network_requests.json
+    python network/list_requests.py link          # Linux; writes results/network_link_alone.json
+    python network/list_requests.py classifier    # also needs a GPU; writes results/network_requests.json
 
-Two parts: the link alone on 40 links side by side, where the edge answers at once with the known list,
-and the complete request with each classifier, one after the other. Lost packets are independent. Bursts
-are not tested here: netem counts their length in packets, and a request has only a few.
+link: 40 links side by side, where the edge answers at once with the known list. classifier: the complete
+request with each model, one after the other. Every single time is stored. Lost packets are independent.
+Bursts are not tested here: netem counts their length in packets, and a request has only a few.
 
 The glasses keep the gaze record and send it with three questions. The edge scores every changed
 sentence for each question, ranks, and answers with two edits. Loss acts on this connection as well.
@@ -12,8 +13,8 @@ sentence for each question, ranks, and answers with two edits. Loss acts on this
 
 from __future__ import annotations
 
+import argparse
 import socket
-import sys
 import time
 
 import numpy as np
@@ -37,7 +38,7 @@ LINKS_ALONE = (
     *(Link(50, loss, loss_on_tcp=True) for loss in (0.05, 0.1, 0.2)),
 )
 SIDE_BY_SIDE = 40
-REQUESTS_ALONE = 30  # on each link
+REQUESTS_ALONE = 120  # on each link
 WARM_UP = 10
 
 
@@ -136,9 +137,14 @@ def links_alone(corpus: Corpus, sessions: list, threshold: float) -> list[dict]:
             raise RuntimeError([f["error"] for f in found if "error" in f][0])
         waits = [w for f in found for w in f["wait_ms"]]
         rows.append(
-            {"link": link.name, "requests": len(waits), "wait_ms": quantiles(waits), "max": max(waits)}
+            {
+                "link": link.name,
+                "requests": len(waits),
+                "wait_ms": quantiles(waits),
+                "each_ms": rounded(waits),
+            }
         )
-        print(rows[-1], flush=True)
+        print(link.name, rows[-1]["wait_ms"], flush=True)
     return rows
 
 
@@ -147,16 +153,27 @@ def quantiles(values: list[float]) -> dict[str, float]:
     return dict(zip(("median", "p95", "p99"), map(float, chosen), strict=True))
 
 
+def rounded(values: list[float]) -> list[float]:
+    return [round(v, 2) for v in values]
+
+
 def main() -> None:
-    requests = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("part", choices=("link", "classifier"))
+    parser.add_argument("--requests", type=int, default=500, help="per model and link")
+    options = parser.parse_args()
+    requests = options.requests
     corpus = load_corpus()
     thresholds = {name: run["threshold"] for name, run in load_json("results/size.json")["runs"].items()}
     sessions = [simulate(corpus, doc_id, 0, Settings()) for doc_id in corpus.in_split("test")]
     for name in MODELS.values():
         if name not in corpus.scores:
             corpus.scores[name] = load_json(f"results/size_{name}.json")["replay"]
+    if options.part == "link":
+        rows = links_alone(corpus, sessions, thresholds[MODELS["small"]])
+        save_json("results/network_link_alone.json", rows, indent=None)
+        return
     results = {"requests": requests, "runs": []}
-    results["link_alone"] = links_alone(corpus, sessions, thresholds[MODELS["small"]])
     for size, model in MODELS.items():
         expected = [ranked(s, s.by_statement, thresholds[model], model)[:SLOTS] for s in sessions]
         for link in LINKS:
@@ -179,12 +196,14 @@ def main() -> None:
                 "link": link.name,
                 "wait_ms": quantiles(found["wait_ms"][WARM_UP:]),
                 "compute_ms": quantiles(found["compute_ms"][WARM_UP:]),
+                "each_wait_ms": rounded(found["wait_ms"][WARM_UP:]),
+                "each_compute_ms": rounded(found["compute_ms"][WARM_UP:]),
                 "median_pairs": float(np.median(found["pairs"])),
                 "same_list_as_simulation": same / len(found["list"]),
                 "largest_score_difference": shift,
             }
             results["runs"].append(row)
-            print(row, flush=True)
+            print(size, link.name, row["wait_ms"], row["compute_ms"], flush=True)
     import torch
 
     results["gpu"] = torch.cuda.get_device_name(0)

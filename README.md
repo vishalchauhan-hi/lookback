@@ -22,7 +22,7 @@ The controls are explained in [`demo/README.md`](demo/README.md).
 
 ![Results](docs/results.png)
 
-In 10,000 simulated sessions with two review slots, LookBack finds 92.9 % of the relevant edits without a look since the edit. Gaze stored per paragraph finds 89.8 %, and no gaze 86.3 %. When gaze is off by two text lines, the lead over paragraphs is only 0.9 points. With one slot the lead is 11.8 points, with three 0.3 (both exploratory): gaze is worth most when few edits can be shown. The sessions are simulated and do not show what readers would notice.
+In 10,000 simulated sessions with two review slots, LookBack finds 92.9 % of the relevant edits without a look since the edit. Gaze stored per paragraph finds 89.8 %, and no gaze 86.3 %. When gaze is off by two text lines, the lead over paragraphs is only 0.9 points. With one slot the lead is 11.8 points, with three 0.3; with one slot and gaze off by two lines it is 2.9 (all exploratory, `results/slots_by_offset.json`). Gaze is worth most when few edits can be shown. A third of the relevant unseen edits are deleted sentences, which nobody can look at; on those LookBack has no lead (two slots) or is 4.3 points behind paragraphs (one slot). The sessions are simulated and do not show what readers would notice.
 
 On text written and edited by a language model, the classifier finds about two thirds of the changed answers. Simple rules do as well as long as values keep a common format.
 
@@ -66,7 +66,9 @@ Intervals and all other conditions: `results/adaptive_results.csv`, `results/ada
 
 ### Glasses and edge computer over a network
 
-`network/` runs glasses and edge computer as two programs over an emulated link (200 sessions for each of 13 settings; recall over the 133 that have a target on every link). Edits are sent earlier by the mean delay, so the test concerns the gaze record and not late edits. The gaze is simulated, delay and loss are emulated, arrival times and bytes are measured.
+`network/` runs glasses and edge computer as two programs over an emulated link (200 sessions for each of 13 settings; recall over the 133 that have a target on every link). Edits are sent earlier by the mean delay, so the test concerns the gaze record and not late edits. The gaze is simulated, delay and loss are emulated, arrival times and bytes are measured. The simulated gaze has 50 samples per second; each is sent four times, which gives the traffic of a 200 Hz tracker but not its resolution in time.
+
+With delays of 250 and 500 ms, 134 sessions have a target instead of 133. In session 0 of `maintenance-7-5`, the jitter of the delay moved an edit by 22 and 115 ms, so the reader had looked at the new sentence for 180 and 120 ms instead of 200, and the edit became a target. Losses of recall are calculated over the 133 common sessions.
 
 | Link | Recall, LookBack | Recall if visited edits are hidden: version stamped / by arrival | Wrong visits: stamped / by arrival |
 |---|---|---|---|
@@ -76,7 +78,7 @@ Intervals and all other conditions: `results/adaptive_results.csv`, `results/ada
 | 50 ms, 30 % of gaze packets lost | 94.0 | 92.8 / 92.8 | 2.4 / 2.4 |
 | 50 ms, 30 % lost in bursts of 1 s | 93.7 | 93.2 / 93.2 | 2.1 / 2.1 |
 
-So the network matters little for the order of the list. Delay matters if visited edits are hidden and gaze is matched to the text by its arrival; a version number in each packet avoids most of that. The gaze stream takes 31 kbit/s (IP level, ten samples per packet). If the glasses keep the gaze record, a request with the questions takes about 390 bytes and no stream is needed. No radio link and no real glasses were tested.
+So the network matters little for the order of the list. Delay matters if visited edits are hidden and gaze is matched to the text by its arrival; a version number in each packet avoids most of that. The gaze stream takes 31 kbit/s (IP level, ten samples per packet); our recorded scene video has about 4.1 Mbit/s (`results/scene_video.json`, calculated from size and duration). If the glasses keep the gaze record, a request with the questions takes about 390 bytes and no stream is needed. No radio link and no real glasses were tested.
 
 Time from request to list, 500 requests per cell, record kept on the glasses, classifier on an RTX 4000 Ada (median / P95 / P99 in ms):
 
@@ -86,9 +88,9 @@ Time from request to list, 500 requests per cell, record kept on the glasses, cl
 | 50 ms one way | 147 / 223 / 284 | 160 / 193 / 202 | 206 / 253 / 269 |
 | 50 ms, 5 % of packets lost | 150 / 490 / 581 | 168 / 507 / 631 | 210 / 552 / 633 |
 
-Computing takes longer with a delay on the link, probably because the GPU lowers its clock while it waits. On the link alone (1,200 requests per setting) 5, 10 and 20 % loss leave the median near 100 ms and raise P99 to 0.6, 1.1 and 3.9 s: TCP repeats a lost packet only after a pause. P99 rests on few requests; in the first run it was 0.7, 1.3 and 5.2 s.
+Computing takes longer with a delay on the link, probably because the GPU lowers its clock while it waits. On the link alone (4,800 requests per setting, `network_link_alone.json`) 5, 10 and 20 % loss leave the median near 100 ms and raise P99 to 0.6, 1.1 and 3.7 s: TCP repeats a lost packet only after a pause. Two earlier runs with 1,200 requests gave 0.7, 1.3 and 5.2 s, and 0.6, 1.1 and 3.9 s, so P99 at 20 % loss is unsteady. The slowest request took 23 s.
 
-The table comes from the first run (`network_requests.json`), whose request held letter codes instead of the question texts. The rerun with the full request (`network_requests_rerun.json`) shared the GPU with a training job, so its computing times are longer without a delay, for example 153 instead of 84 ms for large. Both requests fit in one packet. The link-alone values above come from the rerun. The live lists equal those of the simulation in 99, 97 and 96 % of cases; the scores differ slightly with the batch size in half precision.
+The table comes from the first run (`network_requests.json`), whose request held letter codes instead of the question texts. The rerun with the full request (`network_requests_rerun.json`) shared the GPU with a training job, so its computing times are longer without a delay, for example 153 instead of 84 ms for large. Both requests fit in one packet. The live lists equal those of the simulation in 99, 97 and 96 % of cases; the scores differ slightly with the batch size in half precision.
 
 ### Archived gaze of 24 readers
 
@@ -153,6 +155,7 @@ python scripts/replay.py                # main experiment: thresholds, 10,000 se
 python scripts/summary.py               # differences between the methods, with intervals
 python scripts/replay_more.py           # offsets, drift, target definitions, readers, layouts
 python scripts/session_log.py && python scripts/check_log.py    # the main results calculated a second time
+python scripts/slots_by_offset.py       # one to three slots at offsets of half a line and two lines
 python scripts/exploratory.py           # late gaze, and a paragraph baseline with its own visit time
 python scripts/own_threshold.py         # own best threshold for every policy
 python scripts/rq1_more.py              # precision, recall, confusion counts, errors by type
@@ -203,7 +206,8 @@ python scripts/recenter.py dev && python scripts/recenter.py test && python scri
 
 ```bash
 python network/sessions.py && python network/analyse.py         # 15 minutes, in real time
-python network/bandwidth.py && python network/list_requests.py  # the second needs a GPU
+python network/bandwidth.py && python network/list_requests.py link
+python network/list_requests.py classifier                       # needs a GPU
 python scripts/build_demo.py && python scripts/test_demo.py && python scripts/check_demo.py
 (cd archived_gaze && pip install -r requirements.txt && python replay.py --out rerun)
 python neon/build.py && python neon/test.py
@@ -226,7 +230,7 @@ Scores in `results/` come from an RTX 4000 Ada; a run on a CPU differs in the fi
 | `inputs.py` | inputs of Adaptive LookBack |
 | `classifier.py`, `qwen.py` | training and scoring of DeBERTa; Qwen |
 
-`tests/` compares 119 sessions with the output of the code before it was reorganised (commit 97539b3) and checks edge cases: no gaze, deleted sentences, a visit of exactly 200 ms, late samples, gaze beside the text.
+`tests/` compares 119 sessions with the output of the code before it was reorganised (commit 97539b3), compares numbers that are stored in more than one result file, and checks edge cases: no gaze, deleted sentences, a visit of exactly 200 ms, late samples, gaze beside the text.
 
 ## Check of the labels
 

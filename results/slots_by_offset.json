@@ -1,0 +1,452 @@
+{
+ "offset 0.5, 1 slot": {
+  "sessions": 6154,
+  "targets": 8024,
+  "recall": {
+   "LookBack": 0.8071947341081729,
+   "Paragraph": 0.6892405010522107,
+   "No gaze": 0.5558405615109318
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    0.11795423305596228,
+    0.10535266948346506,
+    0.13214696774203508
+   ],
+   "ahead_in_pairs_of_template_and_run": 30
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.2513541725972412,
+    0.2230403136586879,
+    0.2797885826841357
+   ],
+   "ahead_in_pairs_of_template_and_run": 30
+  }
+ },
+ "offset 0.5, 1 slot, in the text": {
+  "sessions": 4418,
+  "targets": 5347,
+  "recall": {
+   "LookBack": 0.7688501012554745,
+   "Paragraph": 0.5965611140847822,
+   "No gaze": 0.5765315482721572
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    0.17228898717069224,
+    0.1581149172005311,
+    0.18627708026808015
+   ],
+   "ahead_in_pairs_of_template_and_run": 30
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.19231855298331718,
+    0.16881312009663826,
+    0.21502860139638533
+   ],
+   "ahead_in_pairs_of_template_and_run": 30
+  }
+ },
+ "offset 0.5, 1 slot, deleted": {
+  "sessions": 2428,
+  "targets": 2677,
+  "recall": {
+   "LookBack": 0.7595505063894264,
+   "Paragraph": 0.8022822429026364,
+   "No gaze": 0.4685230509797842
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    -0.042731736513209925,
+    -0.05825503023820266,
+    -0.02739108966994608
+   ],
+   "ahead_in_pairs_of_template_and_run": 2
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.29102745540964214,
+    0.252430959924477,
+    0.33099413572611536
+   ],
+   "ahead_in_pairs_of_template_and_run": 30
+  }
+ },
+ "offset 0.5, 2 slots": {
+  "sessions": 6154,
+  "targets": 8024,
+  "recall": {
+   "LookBack": 0.9291195129426882,
+   "Paragraph": 0.8976002434144998,
+   "No gaze": 0.8630438746909533
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    0.0315192695281886,
+    0.02320689296757723,
+    0.03976856147622796
+   ],
+   "ahead_in_pairs_of_template_and_run": 30
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.066075638251735,
+    0.05180914854579833,
+    0.08196813296877752
+   ],
+   "ahead_in_pairs_of_template_and_run": 30
+  }
+ },
+ "offset 0.5, 2 slots, in the text": {
+  "sessions": 4418,
+  "targets": 5347,
+  "recall": {
+   "LookBack": 0.9054152594608574,
+   "Paragraph": 0.8570726788062327,
+   "No gaze": 0.8490922066347996
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    0.04834258065462464,
+    0.037788255890713794,
+    0.05950630837672776
+   ],
+   "ahead_in_pairs_of_template_and_run": 30
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.05632305282605778,
+    0.04726813743668733,
+    0.0677099816375562
+   ],
+   "ahead_in_pairs_of_template_and_run": 30
+  }
+ },
+ "offset 0.5, 2 slots, deleted": {
+  "sessions": 2428,
+  "targets": 2677,
+  "recall": {
+   "LookBack": 0.9757876238988801,
+   "Paragraph": 0.9769151371857324,
+   "No gaze": 0.8735422993692372
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    -0.001127513286852551,
+    -0.006841044814726597,
+    0.005511542090016655
+   ],
+   "ahead_in_pairs_of_template_and_run": 8
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.10224532452964263,
+    0.07324830622403823,
+    0.13527718250009274
+   ],
+   "ahead_in_pairs_of_template_and_run": 30
+  }
+ },
+ "offset 0.5, 3 slots": {
+  "sessions": 6154,
+  "targets": 8024,
+  "recall": {
+   "LookBack": 0.9402005587882478,
+   "Paragraph": 0.9373261052082389,
+   "No gaze": 0.9339997299797523
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    0.002874453580008799,
+    0.0010765096713247454,
+    0.004885202573616511
+   ],
+   "ahead_in_pairs_of_template_and_run": 20
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.006200828808495562,
+    0.003209265009907003,
+    0.009407350071768588
+   ],
+   "ahead_in_pairs_of_template_and_run": 23
+  }
+ },
+ "offset 0.5, 3 slots, in the text": {
+  "sessions": 4418,
+  "targets": 5347,
+  "recall": {
+   "LookBack": 0.9225983803139708,
+   "Paragraph": 0.91770306692873,
+   "No gaze": 0.9170673990097556
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    0.004895313385240634,
+    0.0018644980539960947,
+    0.008399345145227643
+   ],
+   "ahead_in_pairs_of_template_and_run": 20
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.005530981304215073,
+    0.0031841697216340543,
+    0.007998847461494315
+   ],
+   "ahead_in_pairs_of_template_and_run": 22
+  }
+ },
+ "offset 0.5, 3 slots, deleted": {
+  "sessions": 2428,
+  "targets": 2677,
+  "recall": {
+   "LookBack": 0.997948717948718,
+   "Paragraph": 0.9976800976800977,
+   "No gaze": 0.9873436556606537
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    0.00026862026862027133,
+    -0.0001098901098901095,
+    0.0009157509157509236
+   ],
+   "ahead_in_pairs_of_template_and_run": 2
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.010605062288064192,
+    0.0029396349774256677,
+    0.020513462837709627
+   ],
+   "ahead_in_pairs_of_template_and_run": 13
+  }
+ },
+ "offset 2, 1 slot": {
+  "sessions": 6154,
+  "targets": 8024,
+  "recall": {
+   "LookBack": 0.674441756189019,
+   "Paragraph": 0.6450486609849422,
+   "No gaze": 0.5558405615109318
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    0.029393095204076986,
+    0.01918236641714482,
+    0.03833412405196602
+   ],
+   "ahead_in_pairs_of_template_and_run": 28
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.11860119467808732,
+    0.09405211909333937,
+    0.14340370865325827
+   ],
+   "ahead_in_pairs_of_template_and_run": 30
+  }
+ },
+ "offset 2, 1 slot, in the text": {
+  "sessions": 4418,
+  "targets": 5347,
+  "recall": {
+   "LookBack": 0.60998252536678,
+   "Paragraph": 0.5493934771659124,
+   "No gaze": 0.5765315482721572
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    0.060589048200867454,
+    0.044820096468554275,
+    0.07426084408194157
+   ],
+   "ahead_in_pairs_of_template_and_run": 29
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.03345097709462268,
+    0.012854456708197461,
+    0.05243695060471178
+   ],
+   "ahead_in_pairs_of_template_and_run": 26
+  }
+ },
+ "offset 2, 1 slot, deleted": {
+  "sessions": 2428,
+  "targets": 2677,
+  "recall": {
+   "LookBack": 0.7168290820918309,
+   "Paragraph": 0.7652624008778164,
+   "No gaze": 0.4685230509797842
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    -0.04843331878598534,
+    -0.06458422933222159,
+    -0.03105361304687686
+   ],
+   "ahead_in_pairs_of_template_and_run": 2
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.24830603111204672,
+    0.22268654971540783,
+    0.2704668539298364
+   ],
+   "ahead_in_pairs_of_template_and_run": 30
+  }
+ },
+ "offset 2, 2 slots": {
+  "sessions": 6154,
+  "targets": 8024,
+  "recall": {
+   "LookBack": 0.8975996188356116,
+   "Paragraph": 0.888556251327482,
+   "No gaze": 0.8630438746909533
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    0.009043367508129717,
+    0.0055343926249461035,
+    0.012370472225672738
+   ],
+   "ahead_in_pairs_of_template_and_run": 27
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.034555744144658215,
+    0.02391747023092576,
+    0.045797384340032304
+   ],
+   "ahead_in_pairs_of_template_and_run": 30
+  }
+ },
+ "offset 2, 2 slots, in the text": {
+  "sessions": 4418,
+  "targets": 5347,
+  "recall": {
+   "LookBack": 0.858830256689138,
+   "Paragraph": 0.839951188656269,
+   "No gaze": 0.8490922066347996
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    0.018879068032868852,
+    0.011901239905367742,
+    0.026233371891491872
+   ],
+   "ahead_in_pairs_of_template_and_run": 28
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.009738050054338358,
+    0.001830874417368729,
+    0.01744931127138618
+   ],
+   "ahead_in_pairs_of_template_and_run": 21
+  }
+ },
+ "offset 2, 2 slots, deleted": {
+  "sessions": 2428,
+  "targets": 2677,
+  "recall": {
+   "LookBack": 0.9656477553069658,
+   "Paragraph": 0.97346658379987,
+   "No gaze": 0.8735422993692372
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    -0.007818828492904184,
+    -0.021428145248120305,
+    0.0017303341037375865
+   ],
+   "ahead_in_pairs_of_template_and_run": 10
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.09210545593772847,
+    0.06962416607254508,
+    0.11792081430147945
+   ],
+   "ahead_in_pairs_of_template_and_run": 30
+  }
+ },
+ "offset 2, 3 slots": {
+  "sessions": 6154,
+  "targets": 8024,
+  "recall": {
+   "LookBack": 0.9373392549278357,
+   "Paragraph": 0.9360937352337857,
+   "No gaze": 0.9339997299797523
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    0.0012455196940500493,
+    0.0005274888712085998,
+    0.002130700204978811
+   ],
+   "ahead_in_pairs_of_template_and_run": 20
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.0033395249480833687,
+    0.0014685801497535693,
+    0.005483704469404826
+   ],
+   "ahead_in_pairs_of_template_and_run": 18
+  }
+ },
+ "offset 2, 3 slots, in the text": {
+  "sessions": 4418,
+  "targets": 5347,
+  "recall": {
+   "LookBack": 0.9172688517308367,
+   "Paragraph": 0.9153981279075041,
+   "No gaze": 0.9170673990097556
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    0.001870723823332569,
+    0.0008370047741462818,
+    0.003049225120346292
+   ],
+   "ahead_in_pairs_of_template_and_run": 19
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.0002014527210810079,
+    -0.0017070024339646407,
+    0.0017587423973732966
+   ],
+   "ahead_in_pairs_of_template_and_run": 12
+  }
+ },
+ "offset 2, 3 slots, deleted": {
+  "sessions": 2428,
+  "targets": 2677,
+  "recall": {
+   "LookBack": 0.9978449328449327,
+   "Paragraph": 0.9975702075702076,
+   "No gaze": 0.9873436556606537
+  },
+  "LookBack - Paragraph": {
+   "mean_and_interval": [
+    0.00027472527472527744,
+    0.0,
+    0.0008241758241758323
+   ],
+   "ahead_in_pairs_of_template_and_run": 2
+  },
+  "LookBack - No gaze": {
+   "mean_and_interval": [
+    0.01050127718427909,
+    0.0028870700697487344,
+    0.02040022588244204
+   ],
+   "ahead_in_pairs_of_template_and_run": 13
+  }
+ }
+}

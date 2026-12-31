@@ -1,6 +1,8 @@
 """What delay and loss on the link do to the list of LookBack.
 
-    python network/analyse.py          # reads results/network_sessions.json.gz, writes network_summary.json
+    python network/analyse.py          # reads results/network_sessions.json.gz
+
+Writes results/network_summary.json, and one row per session and link to results/network_per_session.csv.
 
 The edge can match a gaze sample to a text version in three ways:
   stamped   the glasses write the version on the screen into the packet
@@ -13,6 +15,7 @@ their rankings wait for the processor. list_requests.py measures it.
 
 from __future__ import annotations
 
+import csv
 import gzip
 import json
 from collections import defaultdict
@@ -163,6 +166,24 @@ def summarize(rows: list[dict], reference: list[dict]) -> dict:
     return summary
 
 
+def save_rows(results: list[dict]) -> None:
+    """Per session: targets, packets, recall with two slots and [wrong, only before] visits per matching."""
+    methods = ["no gaze", *(m + ending for m in MATCHINGS for ending in ("", ", hidden"))]
+    with open(ROOT / "results/network_per_session.csv", "w", newline="") as file:
+        table = csv.writer(file)
+        table.writerow(
+            ["link", "document", "session", "targets", "packets_lost", "packets_sent"]
+            + [f"recall {m}" for m in methods]
+            + [f"{what} {m}" for m in MATCHINGS for what in ("wrong visits", "seen only before")]
+        )
+        for r in results:
+            table.writerow(
+                [r["link"], r["doc"], r["session"], r["targets"], *r["loss"]]
+                + [round(r["recall"][m], 4) if r["targets"] else "" for m in methods]
+                + [count for m in MATCHINGS for count in r["visits"][m][:2]]
+            )
+
+
 def main() -> None:
     fixed = load_json("results/replay.json")["thr"]
     thresholds = {name: fixed[name] for name in MODELS}
@@ -171,6 +192,7 @@ def main() -> None:
     corpus = load_corpus()
     with Workers(corpus) as workers:
         found = workers.map(evaluate, [(row, thresholds) for row in rows])
+    save_rows(found)
     groups = defaultdict(list)
     for result in found:
         groups[result["link"]].append(result)
