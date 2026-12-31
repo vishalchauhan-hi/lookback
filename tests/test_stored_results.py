@@ -38,3 +38,12 @@ def test_network_rows_agree_with_the_summary():
     for link, summary in load("network_summary.json").items():
         assert targets[link] == summary["with_target"]
         assert wrong[link] == summary["wrong_visit_counts"]["own clock"][0]
+
+
+@pytest.mark.parametrize("offset", ["0.5", "2"])
+@pytest.mark.parametrize("slots", ["1 slot", "2 slots", "3 slots"])
+def test_rule_without_gaze_uses_the_same_sessions(offset, slots):
+    name = f"offset {offset}, {slots}"
+    rule, stored = load("no_gaze_rule.json")[name], load("slots_by_offset.json")[name]
+    for policy, recall in stored["recall"].items():
+        assert rule["recall"][policy] == pytest.approx(recall, abs=1e-9)

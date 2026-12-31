@@ -99,6 +99,7 @@ Network experiment and code clean-up: planned on 2026-12-31 after an internal re
 
 Final revision (2026-12-31, on a reviewer's request, with all results known). No model, label, threshold or earlier result was changed.
 - `scripts/slots_by_offset.py` calculates recall with one, two and three slots at offsets of half a line and two lines from the stored session log. Exploratory, except for two slots.
+- `scripts/no_gaze_rule.py` was added on 31 December 2026, after all other results were known and after an outside review of the public logs. It compares LookBack with a rule without gaze: edits above the ranking threshold, deleted sentences first, then the latest edit. It also counts the targets per session (1.8 % of the sessions have more than two). Exploratory. No session was simulated again and no threshold was changed.
 - `network/list_requests.py link` was run a third time with 4,800 instead of 1,200 requests per setting, because P99 rested on few requests, and every single time is now stored. The paper uses these link-alone times. The times with classifier are still those of the first run; the GPU was in use, so they were not measured again.
 - `network/analyse.py` also writes one row per session and link.
 - Lines and degrees: a line is 24 px, which is 6.35 mm at 96 px per inch, or 0.6 degrees seen straight on from 60 cm.

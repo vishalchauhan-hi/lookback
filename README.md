@@ -22,7 +22,7 @@ The controls are explained in [`demo/README.md`](demo/README.md).
 
 ![Results](docs/results.png)
 
-In 10,000 simulated sessions with two review slots, LookBack finds 92.9 % of the relevant edits without a look since the edit. Gaze stored per paragraph finds 89.8 %, and no gaze 86.3 %. When gaze is off by two text lines, the lead over paragraphs is only 0.9 points. With one slot the lead is 11.8 points, with three 0.3; with one slot and gaze off by two lines it is 3.0 (all exploratory, `results/slots_by_offset.json`). Gaze is worth most when few edits can be shown. A third of the relevant unseen edits are deleted sentences, which nobody can look at; on those LookBack has no lead (two slots) or is 4.3 points behind paragraphs (one slot). The sessions are simulated and do not show what readers would notice.
+In 10,000 simulated sessions with two review slots, LookBack finds 92.9 % of the relevant edits without a look since the edit. Gaze stored per paragraph finds 89.8 %, and no gaze 86.3 %. When gaze is off by two text lines, the lead over paragraphs is only 0.9 points. With one slot the lead is 11.8 points, with three 0.3; with one slot and gaze off by two lines it is 3.0 (all exploratory, `results/slots_by_offset.json`). Gaze is worth most when few edits can be shown. A third of the relevant unseen edits are deleted sentences, which nobody can look at; on those LookBack has no lead (two slots) or is 4.3 points behind paragraphs (one slot). A rule without gaze that we added later (edits that matter for the task, deleted sentences first, then the latest edit) finds 90.2 % with two slots and 72.1 % with one. LookBack is 2.7 and 8.6 points ahead of it at half a line, and 0.4 and 4.6 points behind it at two lines (exploratory, `results/no_gaze_rule.json`). The rule gains from the definition of a target, since every needed deletion is one. The sessions are simulated and do not show what readers would notice.
 
 On text written and edited by a language model, the classifier finds about two thirds of the changed answers. Simple rules do as well as long as values keep a common format.
 
@@ -156,6 +156,7 @@ python scripts/summary.py               # differences between the methods, with 
 python scripts/replay_more.py           # offsets, drift, target definitions, readers, layouts
 python scripts/session_log.py && python scripts/check_log.py    # the main results calculated a second time
 python scripts/slots_by_offset.py       # one to three slots at offsets of half a line and two lines
+python scripts/no_gaze_rule.py          # a rule without gaze (deleted first, then latest), and targets per session
 python scripts/exploratory.py           # late gaze, and a paragraph baseline with its own visit time
 python scripts/own_threshold.py         # own best threshold for every policy
 python scripts/rq1_more.py              # precision, recall, confusion counts, errors by type
